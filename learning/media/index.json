@@ -1,0 +1,11 @@
+{
+ "loop_closure": {
+  "commit": "bbab903",
+  "date": "2026-12-01 16:26",
+  "model": "nospring",
+  "dt": 0.0005,
+  "g": 0,
+  "hip": "0.1sin(1.0Hz)",
+  "note": "無重力で hip を正弦トルク駆動。Genesis 拘束誤差 max 0.07 mm, 受動関節ずれ max 0.028 rad"
+ }
+}
