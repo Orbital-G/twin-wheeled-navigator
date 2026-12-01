@@ -1,0 +1,12 @@
+# torch は別に入れる (Linux + RTX 5060 Ti は CUDA 12.8 以上のビルドが必要。README 参照)
+genesis-world==1.4.6
+rsl-rl-lib==5.5.2
+tensordict==0.15.6
+mujoco==4.0.1
+numpy==2.5.4
+scipy==1.18.1
+PyYAML==6.0.3
+tensorboard==2.21.0
+opencv-python-headless==5.0.0.93
+imageio==2.38.1
+imageio-ffmpeg==0.8.1
