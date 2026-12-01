@@ -16,7 +16,8 @@ MEDIA = ROOT / "learning" / "media"
 def git_rev():
     try:
         rev = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], text=True).strip()
-        dirty = subprocess.call(["git", "-C", str(ROOT), "diff", "--quiet", "HEAD", "--", "learning", "hardware"])
+        dirty = subprocess.call(["git", "-C", str(ROOT), "diff", "--quiet", "HEAD", "--",
+                                 "learning/twr", "learning/tools", "learning/train.py", "learning/play.py", "hardware"])
         return rev + ("+dirty" if dirty else "")
     except Exception:
         return "nogit"
