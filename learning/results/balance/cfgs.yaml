@@ -1,0 +1,99 @@
+env:
+  model: hardware/v0.5.1/nospring/robot.xml
+  control_dt: 0.01
+  substeps: 4
+  episode_length_s: 20.0
+  simulate_action_latency: true
+  hip_action_scale: 0.5
+  hip_kp: 8.0
+  hip_kd: 0.3
+  max_tilt: 0.8
+  min_base_height: 0.07
+  init_hip_noise: 0.15
+  init_tilt_noise: 0.15
+  init_vel_noise: 0.2
+  drop_margin: 0.003
+obs:
+  scales:
+    ang_vel: 0.25
+    hip_pos: 1.0
+    hip_vel: 0.05
+    wheel_vel: 0.05
+    lin_vel: 2.0
+    yaw_rate: 0.25
+  noise:
+    ang_vel: 0.1
+    gravity: 0.03
+    hip_pos: 0.01
+    hip_vel: 0.3
+    wheel_vel: 0.5
+  add_noise: true
+command:
+  resampling_time_s: 4.0
+  lin_vel_x:
+  - -0.6
+  - 0.6
+  yaw_rate:
+  - -2.0
+  - 2.0
+  zero_prob: 0.15
+reward:
+  tracking_sigma: 0.1
+  scales:
+    tracking_lin_vel: 1.5
+    tracking_yaw_rate: 0.8
+    upright: -2.0
+    ang_vel_xy: -0.05
+    lin_vel_z: -1.0
+    base_height: -30.0
+    hip_pos: -0.5
+    hip_sym: -0.5
+    action_rate: -0.01
+    wheel_torque: -0.02
+    termination: -200.0
+train:
+  algorithm:
+    class_name: PPO
+    clip_param: 0.2
+    desired_kl: 0.01
+    entropy_coef: 0.005
+    gamma: 0.99
+    lam: 0.95
+    learning_rate: 0.001
+    max_grad_norm: 1.0
+    num_learning_epochs: 5
+    num_mini_batches: 4
+    schedule: adaptive
+    use_clipped_value_loss: true
+    value_loss_coef: 1.0
+  actor:
+    class_name: MLPModel
+    hidden_dims:
+    - 256
+    - 128
+    - 64
+    activation: elu
+    obs_normalization: true
+    distribution_cfg:
+      class_name: GaussianDistribution
+      init_std: 0.8
+      std_type: scalar
+  critic:
+    class_name: MLPModel
+    hidden_dims:
+    - 256
+    - 128
+    - 64
+    activation: elu
+    obs_normalization: true
+  obs_groups:
+    actor:
+    - policy
+    critic:
+    - policy
+    - privileged
+  num_steps_per_env: 24
+  save_interval: 100
+  logger: tensorboard
+  run_name: balance
+  multi_gpu: null
