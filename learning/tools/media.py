@@ -36,7 +36,15 @@ def save_video(name, frames, fps, meta: dict, note=""):
     """learning/media/<name>.mp4 に上書き保存し、README.md の一覧を更新する。"""
     MEDIA.mkdir(parents=True, exist_ok=True)
     meta = {"commit": git_rev(), "date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), **meta}
-    head = [f"{name} | " + " ".join(f"{k}={v}" for k, v in meta.items())]
+    # 幅に収まるように折り返す
+    words, head, line = [f"{name} |"] + [f"{k}={v}" for k, v in meta.items()], [], ""
+    max_chars = max(20, frames[0].shape[1] // 9)
+    for w in words:
+        if line and len(line) + 1 + len(w) > max_chars:
+            head.append(line); line = w
+        else:
+            line = f"{line} {w}".strip()
+    head.append(line)
     frames = [stamp(np.ascontiguousarray(fr), head) for fr in frames]
     path = MEDIA / f"{name}.mp4"
     imageio.mimwrite(path, frames, fps=fps, codec="libx264", quality=6, macro_block_size=8)

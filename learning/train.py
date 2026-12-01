@@ -1,0 +1,78 @@
+"""学習。
+
+  python learning/train.py --exp balance                    # 既定: CUDA があれば 4096 env, Mac (Metal) は 2048 env
+  python learning/train.py --exp balance --max_iterations 50 --num_envs 256   # 動作確認
+
+出力:
+  learning/logs/<exp>/     全チェックポイントと tensorboard (git に入れない)。同じ exp 名で再実行すると消して作り直す
+  learning/results/<exp>/  最新の結果だけ (git に入れる): policy.pt (TorchScript), model.pt, cfgs.yaml, summary.json
+"""
+import argparse, shutil, sys, time, pathlib
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from twr.common import LOGS, RESULTS, init_genesis, default_num_envs, git_rev, machine, now, save_yaml, write_json  # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--exp", default="balance")
+    ap.add_argument("--num_envs", type=int, default=None)
+    ap.add_argument("--max_iterations", type=int, default=1500)
+    ap.add_argument("--backend", default="auto", choices=["auto", "gpu", "cpu"])
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--resume", action="store_true", help="logs/<exp>/ の最新チェックポイントから続ける")
+    ap.add_argument("--no_eval", action="store_true")
+    a = ap.parse_args()
+
+    device = init_genesis(a.backend, a.seed)
+    import torch
+    from rsl_rl.runners import OnPolicyRunner
+    from twr.cfg import default_cfgs
+    from twr.env import TwrEnv
+    from twr.evaluate import evaluate
+
+    n = a.num_envs or default_num_envs(device)
+    log_dir = LOGS / a.exp
+    ckpts = sorted(log_dir.glob("model_*.pt"), key=lambda p: int(p.stem.split("_")[1])) if a.resume else []
+    if not a.resume and log_dir.exists():
+        shutil.rmtree(log_dir)
+    log_dir.mkdir(parents=True, exist_ok=True)
+
+    cfgs = default_cfgs()
+    cfgs["train"]["run_name"] = a.exp
+    save_yaml(log_dir / "cfgs.yaml", cfgs)
+    print(f"[train] exp={a.exp} envs={n} device={device} commit={git_rev()}")
+
+    env = TwrEnv(n, cfgs)
+    print("[train] model:", env.info.summary())
+    runner = OnPolicyRunner(env, cfgs["train"], str(log_dir), device=str(device))
+    if ckpts:
+        runner.load(str(ckpts[-1]))
+        print("[train] resume from", ckpts[-1].name)
+    t0 = time.time()
+    runner.learn(num_learning_iterations=a.max_iterations, init_at_random_ep_len=True)
+    train_min = (time.time() - t0) / 60
+
+    # 結果を results/<exp>/ に (最新版だけ)
+    out = RESULTS / a.exp
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    last = sorted(log_dir.glob("model_*.pt"), key=lambda p: int(p.stem.split("_")[1]))[-1]
+    shutil.copy(last, out / "model.pt")
+    runner.export_policy_to_jit(str(out), "policy.pt")
+    save_yaml(out / "cfgs.yaml", cfgs)
+    summary = {"exp": a.exp, "date": now(), "commit": git_rev(), "machine": machine(), "num_envs": n,
+               "iterations": int(last.stem.split("_")[1]), "train_minutes": round(train_min, 1),
+               "model": cfgs["env"]["model"]}
+    if not a.no_eval:
+        policy = torch.jit.load(str(out / "policy.pt"), map_location=str(device)).eval()
+        summary.update(evaluate(env, policy))
+    write_json(out / "summary.json", summary)
+    print("[train] results ->", out)
+    for k, v in summary.items():
+        print(f"  {k}: {v}")
+
+
+if __name__ == "__main__":
+    main()
