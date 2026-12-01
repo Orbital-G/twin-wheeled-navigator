@@ -31,3 +31,6 @@ learning/runs/
 learning/outputs/
 wandb/
 *.mp4
+
+# 録画は learning/media/ の最新版だけ git に入れる
+!learning/media/*.mp4
