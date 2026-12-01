@@ -1,0 +1,33 @@
+# --- OS / editor ---
+.DS_Store
+.vscode/
+.idea/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# --- CAD 出力 (大きい / CAD スクリプトから再生成できる。この Mac にだけ置く) ---
+*.step
+*.STEP
+*.stp
+*.STP
+*.zip
+*.3mf
+hardware/print/
+hardware/**/print_stl/
+
+# --- KiCad の一時ファイル ---
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.lck
+
+# --- 学習の出力 (必要なものは learning/ 内で個別に !許可する) ---
+learning/logs/
+learning/runs/
+learning/outputs/
+wandb/
+*.mp4
