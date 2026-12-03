@@ -1,10 +1,230 @@
 # raspi — Raspberry Pi 4 で動かすコード
 
-これから作る。予定:
+学習した方策を 100 Hz で動かし、TWIN を倒立させる。MKS ESP32 FOC (2 枚) のファームウェアは [`../firmware/mks_esp32_foc/`](../firmware/mks_esp32_foc/README.md)。
 
-- 学習した方策 (`learning/results/<exp>/policy.pt`) を 100 Hz で動かす
-- IMU を読む (統合基板の J11, I2C)
-- MKS ESP32 FOC x2 と USB で通信する (股関節 = モータ 0, 車輪 = モータ 1)
-- 緊急停止 (GPIO26) とキャリブレーションのボタン (GPIO5) を見る。緊急停止を解除しても, キャリブのボタンか PC からの指示があるまで再開しない
+```
+ IMU (I2C) ──┐                         ┌── MKS-R (USB) ── 股関節 R (PD 1 kHz), 車輪 R (トルク)
+             ├─ Pi 4: 姿勢の推定 → 観測 → 方策 (numpy) ─┤
+ ボタン, 緊急停止 (GPIO) ─┘    ↑ 速度指令 (UDP, PC の teleop.py)  └── MKS-L (USB) ── 股関節 L, 車輪 L
+```
 
-ピンの割り当てと配線は [`../electronics/integrated_board/README.md`](../electronics/integrated_board/README.md)。
+- 方策の出力は、股関節の**目標角**と車輪の**トルク**。股関節の PD (kp 8, kd 0.3) は MKS の中で 1 kHz で回す。どちらも学習と同じ。
+- Pi に torch は入れない。方策は `learning/results/<exp>/policy.npz` を numpy で計算する。M3 で 1 回 0.015 ms なので、Pi 4 でも 0.2 ms ほどの見込み (周期は 10 ms)。
+- 関節の向きと原点は、学習のモデルと同じものに MKS のファームがそろえる。そろえるための値は Pi が持っていて、起動のたびに MKS へ送る。
+  - モータの向き (`config.yaml`)
+  - 減速比
+  - 股関節の原点 (キャリブの値)
+
+## 構成
+
+| パス | 中身 |
+|---|---|
+| `run.py` | 本体。`--sim` で Mac のシミュレーション (MuJoCo) |
+| `config.yaml` | 機体ごとの設定。**「仮」の値は実機で確かめてから直す** |
+| `twinpi/controller.py` | 100 Hz のループ、状態の管理、安全のための確認、記録 |
+| `twinpi/robot.py` | MKS x2、IMU、電池、GPIO をまとめる (実機とシミュレーションで共通) |
+| `twinpi/mks.py`, `protocol.py` | MKS との通信 (USB シリアル 921600 bps、CRC 付きのフレーム) |
+| `twinpi/sensors.py` | IMU (LSM6DSO32, 0x6A) と電池 (INA226, 0x40) |
+| `twinpi/attitude.py` | 姿勢の推定 (Mahony)。方策に渡す「重力の向き」を出す |
+| `twinpi/obs.py`, `policy.py` | 観測ベクトル (学習と同じ並びとスケール) と方策 |
+| `twinpi/gpio_io.py`, `commands.py` | ボタン、緊急停止、LED、PC からの指示 (UDP) |
+| `twinpi/sim.py`, `scenario.py` | Mac 用。MuJoCo の世界と、MKS のファームの真似 (FakeMks)、人の操作の台本 |
+| `power.py` | 電源ボタンで Pi を正しく落とす |
+| `tools/check_imu.py` | IMU の向きを確かめる |
+| `tools/check_mks.py` | MKS の左右を決める、モータとエンコーダの向きを確かめる |
+| `tools/teleop.py` | PC のキーボードで動かす |
+| `tools/show_log.py` | 走らせた記録をグラフにする (Mac) |
+| `systemd/` | 起動したら自動で動かす設定 |
+| `tests/` | テスト (`python -m pytest raspi/tests`) |
+
+## 状態とボタン
+
+| 状態 | 青 LED | 中身 | 次へ |
+|---|---|---|---|
+| INIT | 速い点滅 | 起動直後。2 秒動かさずにジャイロのずれを測る。MKS の返事を待つ | 自動 |
+| NEED_CALIB | 2 回ずつ点滅 | 股関節の原点がまだ無い | 脚を縮めてキャリブのボタンを**長押し 3 秒** |
+| IDLE | ゆっくり点滅 | モータは切れている | 手で立てて持ち、キャリブのボタンを**短く押す** (か PC から start) |
+| RUNNING | 点灯 | 方策で倒立している | 短く押す / PC から stop → IDLE |
+| ESTOP | 速い点滅 | 緊急停止 (MKS の電源が無い) | 解除すると IDLE (**自分では動き出さない**) |
+| FAULT | 速い点滅 | MKS か IMU の異常 | 直ると IDLE |
+
+**RUNNING から抜ける条件** (どれでもモータを切る):
+- 緊急停止
+- 転倒 (傾きが 0.8 rad = 46°。学習の終了条件と同じ)
+- MKS の状態が 40 ms 来ない、または MKS からエラーが来た
+- IMU が読めない
+- 股関節が可動域から 0.15 rad 外れた (キャリブの誤り)
+- 電池が少ない (1 セル 3.3 V)
+- 停止の指示
+
+**開始の条件**:
+- 緊急停止が押されていない
+- MKS が 2 枚とも準備できている
+- キャリブ済み
+- 傾きが 0.35 rad (20°) 以内
+- 股関節が可動域の中にある
+
+**キャリブ**: 股関節のエンコーダはモータ側 (5:1 の手前) にある。生の値だけでは、減速機の何回転目かが分からない。
+- **やり方**: 脚をいっぱいに縮めて (車輪を胴体に近づけて) 止まりに押し当てたまま、ボタンを長押しする。その位置を可動域の上の端 (+0.70 rad) として原点を決める。
+- 値は `~/.config/twin/calib.yaml` に残るので、電源を切っても測り直さなくてよい。
+- 電源を入れ直した後も角度を一つに決められるのは、可動域 (1.17 rad) が 2π/5 = 1.26 rad より狭いから。
+- モータか減速機を外したら測り直す。
+
+## Mac でのシミュレーション
+
+```bash
+conda activate garage
+python raspi/run.py --sim             # 人の操作の台本 (twinpi/scenario.py) を流す
+python raspi/run.py --sim --record    # learning/media/raspi_sim.mp4 に録画
+python -m pytest raspi/tests          # テスト (約 40 秒)
+```
+
+**シミュレーションの中身**: Pi のコード (`controller`, `robot`, `mks`, `protocol`) は実機と同じものを使う。外側だけを差し替える。
+- **MuJoCo の世界**: 学習の Genesis とは別の物理エンジン。
+- **FakeMks**: MKS のファームと同じ計算をし、通信も同じバイト列でやり取りする。
+- **人の操作の台本**: 台本の流れは次のとおり。
+  1. 手で持つ → 脚を縮めてキャリブ → ボタンで開始
+  2. 指令: 前進 → 停止 → 旋回 → 後退 → 弧を描く
+  3. 前と横から押す
+  4. 緊急停止 → 起こして持つ → 解除 (動かないこと) → PC から開始 → 停止
+
+**結果** (乱数の種 5 通り、2026-12-04):
+
+| 方策 | 転倒 | 走行中の最大傾き | 速度誤差 | 旋回誤差 |
+|---|---|---|---|---|
+| `balance_dr` (ばらつき + 押しで学習) | **0 / 5** | 13〜16° | 0.05 m/s | 0.10 rad/s |
+| `balance` (ばらつきなし) | 5 / 5 (前から押されて転ぶ) | 60° | — | — |
+
+キャリブで求めた股関節の角度と本当の角度の差は 0.02〜0.03 rad。MuJoCo の可動域の端が少し柔らかいためで、実機の止まりならもっと小さい。
+
+**テストで確かめていること**:
+- 通信の形式が Python とファームで同じ
+- キャリブの計算 (可動域のどの角度でも関節角が一つに決まる)
+- 姿勢の推定
+- 方策の numpy 版と TorchScript 版の一致
+- 観測が学習の環境と同じ
+- シミュレーションで通しで動く
+- 次の場合に開始しない: 傾いている時、キャリブ前
+- 車輪の向きを間違えると転ぶが、すぐにモータを切る
+- Pi が止まると、MKS が 50 ms でモータを切る
+
+## Pi の準備
+
+Raspberry Pi OS Lite (64 bit, bookworm)。ユーザー名は `pi`、ホスト名は `twin` とする (`twin.local` で届く)。
+
+```bash
+sudo apt update
+sudo apt install -y git python3-numpy python3-yaml python3-serial python3-smbus2 python3-gpiozero python3-lgpio i2c-tools
+sudo usermod -aG dialout,i2c,gpio pi
+git clone https://github.com/Orbital-G/twin-wheeled-navigator.git ~/twin-wheeled-navigator
+```
+
+`/boot/firmware/config.txt` の最後に足す:
+
+```
+dtparam=i2c_arm=on
+dtparam=i2c_arm_baudrate=400000
+enable_uart=1                                  # J9 のデバッグ UART
+dtoverlay=gpio-poweroff,gpiopin=17,active_low=0  # 止まったら PWR_KILL で電源を切る
+```
+
+`/boot/firmware/cmdline.txt` の行の最後に ` isolcpus=3` を足す (CPU 3 を制御だけに使う)。
+
+再起動したら確かめる:
+- `i2cdetect -y 1` で `6a` (IMU) と `40` (INA226) が出るか
+- `ls /dev/ttyUSB*` で MKS が 2 つ出るか
+
+自動で起動する設定は、最初に確かめることが全部済んでから入れる:
+
+```bash
+sudo cp ~/twin-wheeled-navigator/raspi/systemd/*.service /etc/systemd/system/
+sudo systemctl enable --now twin-power.service   # 電源ボタン (これは先に入れてよい)
+sudo systemctl enable --now twin.service         # 制御
+journalctl -u twin -f                            # 様子を見る
+```
+
+## 最初に確かめること (この順で)
+
+**1. MKS のファーム**: [`../firmware/mks_esp32_foc/README.md`](../firmware/mks_esp32_foc/README.md) のとおり書き込む。そのあと左右を決める:
+
+```bash
+python3 raspi/tools/check_mks.py                              # 見つかったポートと side
+python3 raspi/tools/check_mks.py --port /dev/ttyUSB0 --set-side R
+python3 raspi/tools/check_mks.py --port /dev/ttyUSB1 --set-side L
+```
+
+**2. IMU の向き**: `python3 raspi/tools/check_imu.py` を実行し、表示の説明どおりに倒してみる。合わなければ `config.yaml` の `imu.R_body_imu` を直す。
+
+**3. エンコーダの向き**: 車輪を浮かせて `python3 raspi/tools/check_mks.py --watch` を実行する。合わなければ `config.yaml` の `mks.hip.sign`、`mks.wheel.sign` を直す。
+- 脚を縮めると、股関節の `dq` が +
+- 車輪を前へ回すと、車輪の `dq` が +
+
+**4. 車輪のトルクの向き**: 車輪を浮かせたまま `--wheel-test 0.03` を実行する。両輪が前へ回ればよい。
+- 3 が合っているのに逆へ回る場合は、モータの線 (相) の順番かファームの設定の問題。ファームの README を見る。
+
+**5. キャリブ**: `python3 raspi/run.py` を動かす。
+1. ロボットを手に持ち、脚をいっぱいに縮めたまま、キャリブのボタンを 3 秒押す。
+2. そのあと `check_mks.py --watch` で、脚を伸ばし切った時に股関節の `q` が約 −0.47、縮め切った時に約 +0.70 になるかを見る。
+
+**6. 股関節の PD**: `check_mks.py --hip-hold` を実行し、手で脚を押してばねのように戻るかを見る。
+- 戻らずに逃げていく場合は、トルクの向きが逆。
+
+**7. 最初の倒立**:
+- 車輪の下にマットを敷く。
+- 胴体を紐で上から吊るすか、すぐ受けられるように手を添える。
+- 手で立てて持ち、ボタンを短く押して開始する。
+- 速度指令は 0 のまま、まず立つかだけを見る。
+- うまくいかなければ記録 (`~/twin_logs/`) を Mac に持ってきて `show_log.py` で見る。
+
+## 動かす
+
+PC で次を実行する。`teleop.py` は curses を使うので、Mac と Linux の端末で動く。
+
+```bash
+python3 raspi/tools/teleop.py twin.local
+```
+
+| キー | 動き |
+|---|---|
+| ↑↓ | 前後 (0.1 m/s ずつ) |
+| ←→ | 旋回 (0.3 rad/s ずつ) |
+| space | 0 にする |
+| Enter | 開始 |
+| x | 停止 |
+| c | キャリブ |
+
+- 速度指令は学習した範囲 (±0.6 m/s、±2 rad/s) に切る。急には変えない (1 m/s²、4 rad/s²)。
+- 指令が 0.5 秒来なければ 0 にする (止まって立つ)。
+
+## 記録
+
+`run.py` を止めるたびに `~/twin_logs/<日時>.npz` を残す。中身は 1 周期ごとの次の値:
+- 傾き、ジャイロ、加速度
+- 股関節の角度、関節の速度
+- 指令、方策の出力、股関節の目標、車輪のトルク
+- MKS の状態の古さ、電池、計算時間
+
+Mac にコピーして、次のように見る:
+
+```bash
+scp pi@twin.local:twin_logs/<日時>.npz .
+python raspi/tools/show_log.py <日時>.npz
+```
+
+## 安全
+
+- **緊急停止はハードウェアで切れる**。MKS 2 枚の電源を切る回路で、Pi のソフトからは解除できない。ソフトは状態を読んで ESTOP にするだけ。
+- **MKS のウォッチドッグ**: Pi からの指令が 50 ms 来なければ、MKS が自分でモータを切る (Pi が固まった時のため)。
+- **ソフトの確認**: 転倒、MKS の異常、可動域の外れでモータを切る。止まってから倒れるので、手で受けられるようにしておく。
+- **起動しても動き出さない**: 動き出すのは、ボタンを押した時か PC から start を送った時だけ。
+
+## 仮の値 (実機で確かめる)
+
+| 値 | 場所 | 確かめ方 |
+|---|---|---|
+| IMU の向き `R_body_imu` | `config.yaml` | `check_imu.py` |
+| モータとエンコーダの向き `sign` | `config.yaml` | `check_mks.py --watch`, `--wheel-test` |
+| トルク定数 `kt` (5010: 0.0265, GM3506: 0.09 N·m/A) | `config.yaml` | モータの KV か、ばねばかりで測る。方策はトルクで学習しているので、ずれると効きが変わる (学習では車輪のトルクの効きを ±25% ばらつかせてある) |
+| 電池のセル数 (4S) | `config.yaml` | 使う電池 |
+| キャリブの姿勢 (縮め切り = +0.698 rad) | `config.yaml` | CAD の可動域と実機の止まりが同じか |
+| MKS のピン、極対数、電流のゲイン | `firmware/mks_esp32_foc/src/main.cpp` | ファームの README |

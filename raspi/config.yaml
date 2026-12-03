@@ -1,0 +1,65 @@
+# TWIN の Raspberry Pi 側の設定。**「仮」と書いた値は実機で確かめてから直す** (README の「最初に確かめること」)。
+# 方策に関わる値 (観測のスケール, 行動のスケール, hip の PD, 可動域, トルク上限) は policy.npz から読むので, ここには書かない。
+
+policy:
+  exp: balance_dr                 # learning/results/<exp>/policy.npz を使う
+
+control:
+  start_tilt_max: 0.35            # rad。これより傾いていたら開始しない (手で立てて持った状態で開始する)
+  fall_tilt: 0.8                  # rad。これより傾いたら転んだとみなしてモータを切る (学習の終了条件と同じ)
+  hip_margin: 0.15                # rad。hip が可動域からこれ以上外れたらキャリブの誤りとみなして止める
+  command_timeout_s: 0.5          # PC からの速度指令がこの間来なければ 0 にする (止まって立つ)
+  vx_accel: 1.0                   # m/s²。速度指令の変化の上限 (急に変えない)
+  yaw_accel: 4.0                  # rad/s²
+  overrun_warn_ms: 3.0            # 1 周期の処理がこれを超えたら記録する
+
+imu:
+  bus: 1
+  addr: 0x6A
+  # センサの軸 → 胴体の軸 (x 前, y 左, z 上) の回転行列。胴体のベクトル = R_body_imu @ センサのベクトル
+  # 仮: センサの x が前, y が左, z が上に向くように付けた場合。tools/check_imu.py で確かめて直す
+  R_body_imu:
+    - [1, 0, 0]
+    - [0, 1, 0]
+    - [0, 0, 1]
+  bias_seconds: 2.0               # 起動した時にジャイロのずれを測る時間 (この間は動かさない)
+  mahony_kp: 1.0
+  mahony_ki: 0.02
+
+battery:
+  enabled: true
+  addr: 0x40
+  shunt_ohm: 0.002
+  cells: 4                        # 仮: 4S リポ (5 V は約 11.0 V で止まる)
+  warn_v_per_cell: 3.5
+  stop_v_per_cell: 3.3            # これを下回ったら RUNNING を止める
+
+mks:
+  ports: []                       # 空なら自動 (/dev/serial/by-path)。MKS は SET_SIDE で書いた R / L で見分ける
+  stream_hz: 250                  # MKS が状態を送る周期
+  watchdog_ms: 50                 # Pi からの指令がこの間来なければ MKS がモータを切る
+  stale_ms: 40                    # MKS の状態がこれより古ければ止める
+  hip:                            # モータ 0 (J4)
+    gear: 5.0                     # 減速比
+    sign: {R: 1, L: -1}           # 仮: モータの正転 → 関節の正の向き。tools/check_joints.py で確かめる
+    kt: 0.0265                    # 仮: N·m/A (5010 360KV なら 60/(2π·360))
+    i_max: 12.0                   # A (2 mΩ に替えたシャントで測れる範囲)
+    vel_tf: 0.002                 # s
+  wheel:                          # モータ 1 (J5)
+    gear: 1.0
+    sign: {R: 1, L: -1}           # 仮
+    kt: 0.09                      # 仮: N·m/A (GM3506)。0.15 N·m で約 1.7 A
+    i_max: 2.5
+    vel_tf: 0.002
+
+calibration:
+  file: ~/.config/twin/calib.yaml # 股関節の原点 (MKS のエンコーダの値)。一度測れば電源を切っても残る
+  hip_ref: 0.6981                 # キャリブの姿勢の関節角: 脚をいっぱいに縮めた止まり (= 可動域の上の端)
+  long_press_s: 3.0               # キャリブのボタンをこれだけ押し続けるとキャリブ
+
+commands:
+  udp_port: 5005                  # PC から {"vx": 0.2, "wz": 0.0} や {"cmd": "start"} を送る (tools/teleop.py)
+
+logging:
+  enabled: true
+  dir: ~/twin_logs                # 走らせるたびに 1 ファイル (npz)

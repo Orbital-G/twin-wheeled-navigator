@@ -13,8 +13,9 @@ Genesis (並列シミュレーション) + rsl_rl (PPO)。モデルは `hardware
 | `play.py` | 学習済みポリシーに決まった指令列を流して録画 → `media/<exp>.mp4` |
 | `tools/check_loop_closure.py` | Genesis のループ拘束を MuJoCo と比較 (モデルを変えたら実行) |
 | `tools/media.py` | 録画の保存 (名前ごとに最新版 1 本) |
+| `tools/export_policy.py` | 方策を Pi 用の `policy.npz` に書き出す (train.py が最後に自動で呼ぶ)。TorchScript と出力が一致するか確かめる |
 | `logs/` | 学習中の全チェックポイントと tensorboard。**git に入れない** |
-| `results/<exp>/` | 最新の結果だけ。**git に入れる**: `policy.pt` (TorchScript, 実機用), `model.pt`, `cfgs.yaml`, `summary.json` |
+| `results/<exp>/` | 最新の結果だけ。**git に入れる**: `policy.pt` (TorchScript), `policy.npz` (Raspberry Pi 用, numpy だけで動く), `model.pt`, `cfgs.yaml`, `summary.json` |
 | `media/` | 録画 (最新版のみ) と一覧 `media/README.md` |
 
 ## タスク (倒立 + 速度指令追従)

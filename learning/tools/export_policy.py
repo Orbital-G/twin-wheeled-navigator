@@ -1,0 +1,102 @@
+"""学習済みの方策を Raspberry Pi 用に書き出す (torch なしで動く numpy 形式)。
+
+  python learning/tools/export_policy.py --exp balance_dr
+
+learning/results/<exp>/policy.npz を作る。中身:
+  重み (mlp の Linear 4 層), 観測の正規化 (平均と標準偏差), 活性化関数の名前,
+  meta (JSON): 観測の並びとスケール, 行動のスケール, hip の PD, 関節の可動域, トルク上限, 制御周期。
+Pi 側 (raspi/twinpi/policy.py) はこのファイルだけを読む。学習のコード (learning/twr) は要らない。
+train.py は学習の最後にこれを自動で呼ぶ。
+"""
+from __future__ import annotations
+
+import argparse, json, pathlib, sys
+
+import numpy as np
+
+HERE = pathlib.Path(__file__).resolve()
+sys.path.insert(0, str(HERE.parents[1]))
+from twr.common import RESULTS, load_yaml  # noqa: E402
+from twr.robot import ROOT, load_info  # noqa: E402
+
+# 観測の並び (learning/twr/env.py の get_observations と同じ順)。名前, 長さ, スケールのキー, ノイズのキー
+OBS_LAYOUT = [
+    ("ang_vel", 3, "ang_vel"),        # 胴体の角速度 (胴体座標, rad/s)
+    ("gravity", 3, None),             # 重力の向き (胴体座標, 単位ベクトル)
+    ("commands", 2, None),            # [vx m/s, yaw rate rad/s] (スケールは lin_vel, yaw_rate)
+    ("hip_pos", 2, "hip_pos"),        # [R, L] rad
+    ("hip_vel", 2, "hip_vel"),        # [R, L] rad/s
+    ("wheel_vel", 2, "wheel_vel"),    # [R, L] rad/s
+    ("last_actions", 4, None),        # 前回の方策の出力 (クリップ後, [-1, 1])
+]
+
+
+def export(exp: str) -> pathlib.Path:
+    import torch
+    res = RESULTS / exp
+    cfgs = load_yaml(res / "cfgs.yaml")
+    ck = torch.load(res / "model.pt", map_location="cpu", weights_only=False)
+    sd = ck["actor_state_dict"]
+    layers = sorted({int(k.split(".")[1]) for k in sd if k.startswith("mlp.") and k.endswith(".weight")})
+    act = cfgs["train"]["actor"]["activation"]
+    eps = 1e-2  # rsl_rl EmpiricalNormalization の既定 (x - mean) / (std + eps)
+    arrays = {
+        "norm_mean": sd["obs_normalizer._mean"].numpy().reshape(-1).astype(np.float32),
+        "norm_std": sd["obs_normalizer._std"].numpy().reshape(-1).astype(np.float32),
+    }
+    for i, l in enumerate(layers):
+        arrays[f"w{i}"] = sd[f"mlp.{l}.weight"].numpy().astype(np.float32)
+        arrays[f"b{i}"] = sd[f"mlp.{l}.bias"].numpy().astype(np.float32)
+
+    info = load_info(ROOT / cfgs["env"]["model"])
+    ec, oc = cfgs["env"], cfgs["obs"]
+    s = oc["scales"]
+    scales = {"ang_vel": s["ang_vel"], "gravity": 1.0, "commands": [s["lin_vel"], s["yaw_rate"]],
+              "hip_pos": s["hip_pos"], "hip_vel": s["hip_vel"], "wheel_vel": s["wheel_vel"], "last_actions": 1.0}
+    meta = {
+        "exp": exp,
+        "n_layers": len(layers),
+        "activation": act,
+        "norm_eps": eps,
+        "obs_layout": [[n, k] for n, k, _ in OBS_LAYOUT],
+        "obs_scales": scales,
+        "num_obs": int(arrays["norm_mean"].shape[0]),
+        "num_actions": int(arrays[f"w{len(layers) - 1}"].shape[0]),
+        "action_order": ["hip_R", "hip_L", "wheel_R", "wheel_L"],
+        "control_dt": ec["control_dt"],
+        "hip_action_scale": ec["hip_action_scale"],
+        "hip_kp": ec["hip_kp"],
+        "hip_kd": ec["hip_kd"],
+        "hip_range": info.hip_range.tolist(),
+        "hip_torque_limit": list(map(float, info.hip_torque_limit)),
+        "wheel_torque_limit": list(map(float, info.wheel_torque_limit)),
+        "wheel_radius": info.wheel_radius,
+        "max_tilt": ec["max_tilt"],
+        "command_ranges": {"lin_vel_x": cfgs["command"]["lin_vel_x"], "yaw_rate": cfgs["command"]["yaw_rate"]},
+        "model": cfgs["env"]["model"],
+        "domain_rand": cfgs.get("domain_rand", {"enabled": False}),
+    }
+    assert meta["num_obs"] == sum(k for _, k, _ in OBS_LAYOUT), "観測の長さが env と合わない"
+    out = res / "policy.npz"
+    np.savez(out, meta=np.array(json.dumps(meta)), **arrays)
+
+    # TorchScript と一致するか確かめる
+    import sys as _s
+    _s.path.insert(0, str(ROOT / "raspi"))
+    from twinpi.policy import NumpyPolicy
+    pol = NumpyPolicy(out)
+    ts = torch.jit.load(str(res / "policy.pt"), map_location="cpu").eval()
+    x = np.random.default_rng(0).normal(size=(256, meta["num_obs"])).astype(np.float32)
+    with torch.inference_mode():
+        ref = ts(torch.from_numpy(x)).numpy()
+    got = np.stack([pol(xi) for xi in x])
+    err = float(np.abs(ref - got).max())
+    assert err < 1e-4, f"numpy と TorchScript の出力が違う (最大差 {err})"
+    print(f"exported {out.relative_to(ROOT)} ({out.stat().st_size / 1e3:.0f} kB), max diff vs TorchScript {err:.1e}")
+    return out
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--exp", default="balance_dr")
+    export(ap.parse_args().exp)

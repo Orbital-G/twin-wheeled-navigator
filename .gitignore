@@ -44,3 +44,7 @@ wandb/
 CLAUDE.md
 NAMING.md
 *.claude.md
+
+# PlatformIO のビルド
+.pio/
+.pytest_cache/

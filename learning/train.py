@@ -5,7 +5,7 @@
 
 出力:
   learning/logs/<exp>/     全チェックポイントと tensorboard (git に入れない)。同じ exp 名で再実行すると消して作り直す
-  learning/results/<exp>/  最新の結果だけ (git に入れる): policy.pt (TorchScript), model.pt, cfgs.yaml, summary.json
+  learning/results/<exp>/  最新の結果だけ (git に入れる): policy.pt (TorchScript), policy.npz (Pi 用), model.pt, cfgs.yaml, summary.json
 """
 import argparse, shutil, sys, time, pathlib
 
@@ -62,6 +62,8 @@ def main():
     shutil.copy(last, out / "model.pt")
     runner.export_policy_to_jit(str(out), "policy.pt")
     save_yaml(out / "cfgs.yaml", cfgs)
+    from tools.export_policy import export as export_npz
+    export_npz(a.exp)  # Raspberry Pi 用 (numpy だけで動く policy.npz)
     summary = {"exp": a.exp, "date": now(), "commit": git_rev(), "machine": machine(), "num_envs": n,
                "iterations": int(last.stem.split("_")[1]), "train_minutes": round(train_min, 1),
                "model": cfgs["env"]["model"]}

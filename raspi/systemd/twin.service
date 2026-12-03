@@ -1,0 +1,21 @@
+# TWIN の制御 (raspi/run.py)。/etc/systemd/system/ にコピーして使う (README の「Pi の準備」)
+[Unit]
+Description=TWIN controller (policy at 100 Hz)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/twin-wheeled-navigator
+ExecStart=/usr/bin/python3 -u raspi/run.py
+Restart=on-failure
+RestartSec=3
+# 制御のスレッドを優先度の高いリアルタイムにし, CPU 3 に固定する (cmdline.txt の isolcpus=3 と組で)
+CPUSchedulingPolicy=fifo
+CPUSchedulingPriority=50
+CPUAffinity=3
+LimitRTPRIO=99
+Nice=-10
+
+[Install]
+WantedBy=multi-user.target

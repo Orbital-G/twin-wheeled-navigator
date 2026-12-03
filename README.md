@@ -17,11 +17,12 @@
 | [`electronics/`](electronics/README.md) | 電装（統合基板 v0.8 (KiCad, 配線済み)） |
 | [`docs/`](docs/README.md) | 資料：全体図, 詳細・分解図, MuJoCo の検証ビデオ, 回路図, MKS の改造図 |
 | [`learning/`](learning/README.md) | 制御の学習 (Genesis + rsl_rl)。学習済みポリシーは `learning/results/`, 録画は [`learning/media/`](learning/media/README.md) |
-| [`raspi/`](raspi/README.md) | Raspberry Pi 4 で動かすコード (これから) |
+| [`raspi/`](raspi/README.md) | Raspberry Pi 4 で動かすコード：方策を 100 Hz で動かす, 状態の管理と安全の確認, MuJoCo でのシミュレーション |
+| [`firmware/`](firmware/mks_esp32_foc/README.md) | MKS ESP32 FOC のファームウェア (SimpleFOC)：股関節の PD と車輪のトルク |
 
 
 ## 現状
 
-- シミュレーション上で倒立 + 速度・旋回指令への追従を学習済み (`learning/media/balance.mp4`)
+- シミュレーション上で倒立 + 速度・旋回指令への追従を学習済み。ドメインランダム化と外乱あり (`learning/media/balance_dr.mp4`)
+- Raspberry Pi 4 と MKS のコードを作った。Pi のコードを MuJoCo で通しで動かして確認済み (`learning/media/raspi_sim.mp4`)。実機ではまだ動かしていない
 - 実機のハードウェアはまだ
-- ドメインランダム化・外乱・車高指令を追加予定
