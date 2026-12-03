@@ -22,7 +22,7 @@ VDIR = f"{OUT}/views"; os.makedirs(VDIR, exist_ok=True)
 D = json.load(open(f"{OUT}/model_data.json"))
 
 # ---- 1. 立ち姿勢の順運動学 (ループは等式拘束で閉じているので PD で少し回して落ち着かせる) ----
-xml = open(f"{OUT}/twin_wheeled_navigater.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"').replace('<freejoint name="root"/>', '')
+xml = open(f"{OUT}/twin.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"').replace('<freejoint name="root"/>', '')
 xml = re.sub(r'<body name="base" pos="0 0 ([0-9.]+)"', lambda g: f'<body name="base" pos="0 0 {float(g.group(1)) + 0.15}"', xml)
 m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m)
 jh = {s: m.joint(f"hip_{s}").qposadr[0] for s in "RL"}

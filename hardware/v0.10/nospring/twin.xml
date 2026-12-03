@@ -1,4 +1,4 @@
-<mujoco model="twin_wheeled_navigater_nospring">
+<mujoco model="twin">
   <!-- 自動生成 (cad/gen_model4.py, nospring)。単位 m, kg。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -45deg) -->
   <compiler angle="radian" meshdir="meshes"/>
   <option timestep="0.0005" integrator="implicitfast"/>

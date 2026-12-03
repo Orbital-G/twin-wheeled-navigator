@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layout3 as LY
 OUT = sys.argv[1]
 D = json.load(open(f"{OUT}/model_data.json"))
-xml = open(f"{OUT}/twin_wheeled_navigater.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"').replace('<freejoint name="root"/>', '')
+xml = open(f"{OUT}/twin.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"').replace('<freejoint name="root"/>', '')
 import re as _re
 xml = _re.sub(r'<body name="base" pos="0 0 ([0-9.]+)"', lambda g: f'<body name="base" pos="0 0 {float(g.group(1))+0.15}"', xml)   # 床に当たらないよう持ち上げる
 m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m)

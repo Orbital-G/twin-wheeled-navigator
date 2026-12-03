@@ -1,5 +1,5 @@
 env:
-  model: hardware/v0.5.1/nospring/robot.xml
+  model: hardware/v0.10/nospring/twin.xml
   control_dt: 0.01
   substeps: 4
   episode_length_s: 20.0

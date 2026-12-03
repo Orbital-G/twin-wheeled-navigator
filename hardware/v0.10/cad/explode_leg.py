@@ -19,7 +19,7 @@ EDIR = f"{OUT}/exploded"; os.makedirs(EDIR, exist_ok=True)
 D = json.load(open(f"{OUT}/model_data.json"))
 
 # ---- 立ち姿勢 (views4 と同じ) ----
-xml = open(f"{OUT}/twin_wheeled_navigater.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"').replace('<freejoint name="root"/>', '')
+xml = open(f"{OUT}/twin.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"').replace('<freejoint name="root"/>', '')
 xml = re.sub(r'<body name="base" pos="0 0 ([0-9.]+)"', lambda g: f'<body name="base" pos="0 0 {float(g.group(1)) + 0.15}"', xml)
 m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m)
 jh = {s: m.joint(f"hip_{s}").qposadr[0] for s in "RL"}

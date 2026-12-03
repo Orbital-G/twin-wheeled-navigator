@@ -10,7 +10,7 @@ import os
 KV = float(os.environ.get("KV", 360))
 W0 = KV * 14.8 * 2 * np.pi / 60 / 5             # 5010, 4S 公称14.8 V, 減速5 -> 股関節の無負荷速度 [rad/s]
 Q_CROUCH, Q_END = 0.65, -0.43                   # q は + が屈む向き (範囲 -0.471 から 0.698)
-xml = open(f"{OUT}/twin_wheeled_navigater.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"')
+xml = open(f"{OUT}/twin.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"')
 xml = xml.replace('<freejoint name="root"/>', '<joint name="root_z" type="slide" axis="0 0 1"/>')
 xml = re.sub(r'(<motor name="hip_[RL]" joint="hip_[RL]") ctrlrange="[^"]*"', r'\1 ctrlrange="-5 5"', xml)
 m = mujoco.MjModel.from_xml_string(xml)

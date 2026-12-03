@@ -3,7 +3,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from linkage import solve
 import layout3 as LY
 OUT = sys.argv[1]
-xml = open(f"{OUT}/twin_wheeled_navigater.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"')
+xml = open(f"{OUT}/twin.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"')
 m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m)
 mujoco.mj_forward(m, d)
 print("total mass [kg]", round(sum(m.body_mass), 4))

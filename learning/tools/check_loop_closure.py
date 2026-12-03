@@ -6,7 +6,7 @@
 録画 (--record): 無重力で 3 秒、hip を正弦トルクで振る様子を Genesis | MuJoCo で並べて
   learning/media/loop_closure.mp4 に保存 (最新版のみ残る)。
 
-使い方: python learning/tools/check_loop_closure.py [--model nospring|spring] [--dt 0.0005 0.002] [--record]
+使い方: python learning/tools/check_loop_closure.py [--dt 0.0005 0.002] [--record]
 """
 import argparse, pathlib, sys
 
@@ -154,7 +154,7 @@ def record(xml, model, dt):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="nospring", choices=["nospring", "spring"])
+    ap.add_argument("--model", default="nospring", choices=["nospring"])
     ap.add_argument("--dt", type=float, nargs="+", default=[0.0005, 0.002, 0.005])
     ap.add_argument("--backend", default="cpu")
     ap.add_argument("--no-fix", action="store_true", help="armature/springref の補正をしない (Genesis 既定のまま)")

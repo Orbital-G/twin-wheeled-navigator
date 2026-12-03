@@ -126,7 +126,7 @@ for nm, s, mat in act_parts:
         cq.exporters.export(s, f"{OUT}/step/{nm}.step")
 asm_act.save(f"{OUT}/step/actuator_5010_5to1_assembly.step")
 
-asm = cq.Assembly(name="twin_wheeled_navigater")
+asm = cq.Assembly(name="twin")
 for nm, s, mat, link in parts:
     asm.add(s, name=nm)
 asm.save(f"{OUT}/step/robot_assembly_ref_pose.step")

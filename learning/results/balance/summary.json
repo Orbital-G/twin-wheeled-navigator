@@ -1,15 +1,15 @@
 {
  "exp": "balance",
- "date": "2026-12-01 17:02",
- "commit": "468a7ec",
+ "date": "2026-12-03 14:51",
+ "commit": "a2d08ae",
  "machine": "MacBook-Air-76.local (Darwin, mps)",
  "num_envs": 2048,
  "iterations": 599,
- "train_minutes": 16.8,
- "model": "hardware/v0.5.1/nospring/robot.xml",
+ "train_minutes": 61.3,
+ "model": "hardware/v0.10/nospring/twin.xml",
  "eval_seconds": 10.0,
  "eval_envs": 2048,
- "fall_rate": 0.0356,
- "lin_vel_abs_err": 0.0731,
- "yaw_rate_abs_err": 0.0869
+ "fall_rate": 0.0098,
+ "lin_vel_abs_err": 0.0606,
+ "yaw_rate_abs_err": 0.0769
 }

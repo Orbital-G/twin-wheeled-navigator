@@ -1,4 +1,6 @@
-# Twin-Wheeled Robot ハードウェア v0.10
+# Twin ハードウェア v0.10
+
+> **ばね無し版 (`nospring/`) に決定しました (2026-12-03)。ばね版 (`spring/`) は削除しました。** 下の表にある「ばね版」の列は削除前の参考値です。モデルは `nospring/twin.xml` (MJCF) と `nospring/twin.urdf`。
 
 v0.9 からの変更は次の 4 つです。脚, 減速機, ホイール, 電装の積層と固定は v0.9 と同じです。
 
@@ -161,12 +163,12 @@ v0.9 からの変更は次の 4 つです。脚, 減速機, ホイール, 電装
 
 | フォルダ | 内容 |
 |---|---|
-| `views/nospring/`, `views/spring/` | 全体図, 胴体の中の配置図 (後ろから見た図を足した), **スイッチの付け方 `switch_mount.png`** (ばね無し版のみ), `mount_check.json` |
+| `views/nospring/` | 全体図, 胴体の中の配置図 (後ろから見た図を足した), **スイッチの付け方 `switch_mount.png`** (ばね無し版のみ), `mount_check.json` |
 | `videos/` | MuJoCo の検証ビデオ (mp4) と数値 (`results_*.json`) |
 | `bom/` | 部品表 `twr_hw_v0.10_bom.xlsx`, DigiKey に取り込む表 `twr_hw_v0.10_digikey.csv`, 作るスクリプト `build_bom.py` |
 | `electronics/ib_kicad_v0.7/` | 統合基板 v0.7 の KiCad 一式, JLC の BOM と CPL, システムの全体像 `out/system_v0.7.png`, README |
 | `electronics/mks/` | MKS の改造の図 (v0.9 と同じ) |
-| `nospring/`, `spring/` | 版ごとの `twin_wheeled_navigater.xml`, `twin_wheeled_navigater.urdf`, `meshes/`, `step/`, `print_stl/`, `leg/`, 詳細図 |
+| `nospring/` | `twin.xml`, `twin.urdf`, `meshes/`, `step/`, `print_stl/`, `leg/`, 詳細図 |
 | `*/print_stl/` | 印刷する部品。v0.10 で `body_box.stl` (後壁の穴とガード, 前壁の穴を減らした) と `body_lid.stl` (緊急停止の穴と輪) を更新 |
 | `nospring/exploded/` | 分解図 (右脚, 電装の固定, 減速機) |
 | `motor/`, `ref/` | 整理した 3506, 入力 STEP |
@@ -176,7 +178,6 @@ v0.9 からの変更は次の 4 つです。脚, 減速機, ホイール, 電装
 
 ```
 cd cad
-bash run10.sh nospring           # build, model, 干渉, 自立, 全体図, 胴体の中の図, STEP, 分解図, すきま, スイッチの図
-bash run10.sh spring
+bash run10.sh                    # build, model, 干渉, 自立, 全体図, 胴体の中の図, STEP, 分解図, すきま, スイッチの図
 MUJOCO_GL=egl python3 sim_video.py ../out10_nospring ../videos10   # ビデオ (ffmpeg が要る)
 ```

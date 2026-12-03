@@ -1,7 +1,7 @@
 #!/bin/bash
-# v0.10 の全工程 (版ごと)。使い方: bash run10.sh nospring|spring
+# v0.10 の全工程。使い方: bash run10.sh [nospring]  (ばね版は 2026-12-03 に廃止。spring を渡すと古い分岐が動くが成果物はリポジトリに置かない)
 set -e
-V=$1; O=../out10_$V
+V=${1:-nospring}; O=../out10_$V
 export TWR_VARIANT=$V MUJOCO_GL=egl
 LABEL=$([ "$V" = nospring ] && echo "バネなし" || echo "バネあり")
 python3 build4.py $O
