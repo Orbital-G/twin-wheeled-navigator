@@ -37,3 +37,6 @@ wandb/
 !learning/media/*.mp4
 # ハードウェアの検証ビデオ (各版の videos/) は git に入れる
 !hardware/**/videos/*.mp4
+
+# Claude への指示 (この Mac だけに置く)
+CLAUDE.md

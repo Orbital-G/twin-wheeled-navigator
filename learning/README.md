@@ -1,6 +1,6 @@
 # learning — 二輪倒立ロボットの学習パッケージ
 
-Genesis (並列シミュレーション) + rsl_rl (PPO)。モデルは最新のハードウェア (`hardware/v0.10/nospring/robot.xml`) を直接読む。版は `twr/robot.py` の `HW_DIR` と `twr/cfg.py` の `model` で決める。
+Genesis (並列シミュレーション) + rsl_rl (PPO)。モデルは最新のハードウェア (`hardware/v0.10/nospring/twin_wheeled_navigater.xml`) を直接読む。版は `twr/robot.py` の `HW_DIR` と `twr/cfg.py` の `model` で決める。
 
 ## 構成
 
@@ -49,7 +49,7 @@ python learning/tools/check_loop_closure.py --backend gpu --dt 0.0005 0.002   # 
 
 録画は画面なしで描画する。うまくいかなければ `export PYOPENGL_PLATFORM=egl` を付ける。
 
-### 学習を回して結果を返す (Linux 側の Claude セッションへの指示)
+### 学習を回して結果を返す
 
 1. `git pull` (ブランチ `Dev`)
 2. 回線が切れても止まらないように `tmux` の中で実行:

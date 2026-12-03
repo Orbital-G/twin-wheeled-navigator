@@ -7,7 +7,7 @@ import sys, re, numpy as np, mujoco
 OUT = sys.argv[1]
 LIMS = [float(a) for a in sys.argv[2:]] or [0.06, 0.10, 0.12, 0.15]
 W0 = 141 * 12 * 2 * np.pi / 60                 # GM3506: 無負荷 2149-2375 rpm @16 V から KV 約141, 12 V で回す -> 約177 rad/s
-xml = open(f"{OUT}/robot.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"')
+xml = open(f"{OUT}/twin_wheeled_navigater.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"')
 xml = re.sub(r'(<motor name="wheel_[RL]" joint="wheel_[RL]") ctrlrange="[^"]*"', r'\1 ctrlrange="-1 1"', xml)
 m = mujoco.MjModel.from_xml_string(xml)
 jh = [m.joint(f"hip_{s}") for s in "RL"]; jw = [m.joint(f"wheel_{s}") for s in "RL"]

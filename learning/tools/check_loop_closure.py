@@ -163,8 +163,8 @@ def main():
     a = ap.parse_args()
     import genesis as gs
     gs.init(backend=getattr(gs, a.backend), logging_level="error")
-    from twr.robot import HW_DIR
-    xml = HW_DIR / a.model / "robot.xml"
+    from twr.robot import HW_DIR, MODEL_FILE
+    xml = HW_DIR / a.model / MODEL_FILE
     eqs = loop_anchors(mujoco.MjModel.from_xml_path(str(xml)))
     sc = Scenario(T=0.4, amp=a.amp, freq=3.0, gravity=True)
     tm, qm, vm, _ = run_mujoco(xml, sc, eqs)

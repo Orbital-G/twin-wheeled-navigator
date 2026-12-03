@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
-<robot name="twin_wheeled_robot">
+<robot name="twin_wheeled_navigater">
   <!-- 自動生成 (cad/gen_model4.py, nospring)。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -45deg) -->
   <!-- 脚は4節リンクの閉ループ。URDF では D 点 (coupler と rocker) の拘束を表せないので,
-       rocker は胴体から出た別の枝。ループを閉じたシミュレーションは robot.xml (MJCF) を使う -->
+       rocker は胴体から出た別の枝。ループを閉じたシミュレーションは twin_wheeled_navigater.xml (MJCF) を使う -->
   <link name="base">
     <inertial><origin xyz="0.00755543 -6.05468e-05 -0.000996323"/><mass value="1.14697"/><inertia ixx="2.5838e-03" iyy="5.4889e-03" izz="5.4734e-03" ixy="-1.2947e-05" ixz="3.3991e-04" iyz="-2.8617e-05"/></inertial>
     <visual><geometry><mesh filename="meshes/base.stl" scale="0.001 0.001 0.001"/></geometry></visual>

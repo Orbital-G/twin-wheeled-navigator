@@ -46,8 +46,8 @@ def color(nm):
 
 
 def build_model(slide_z=False):
-    """シミュレーション用の robot.xml に, 見た目だけの部品メッシュ (色つき) を足す。元の 1 リンク 1 メッシュは隠す"""
-    xml = open(f"{OUT}/robot.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"')
+    """シミュレーション用の twin_wheeled_navigater.xml に, 見た目だけの部品メッシュ (色つき) を足す。元の 1 リンク 1 メッシュは隠す"""
+    xml = open(f"{OUT}/twin_wheeled_navigater.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"')
     if slide_z:
         xml = xml.replace('<freejoint name="root"/>', '<joint name="root_z" type="slide" axis="0 0 1"/>')
     for s in "RL":   # 股関節と車輪のトルク上限は制御側で決めるので, ここでは広げておく
@@ -75,7 +75,7 @@ def build_model(slide_z=False):
         body = spec.body(link)
         body.add_geom(type=mujoco.mjtGeom.mjGEOM_MESH, meshname=f"vis{i}", material=f"visc{i}", contype=0, conaffinity=0, group=2,
                       mass=0, density=0)
-    for l in spec.lights:                                                       # robot.xml の真上の照明は影を落とさない
+    for l in spec.lights:                                                       # twin_wheeled_navigater.xml の真上の照明は影を落とさない
         l.castshadow = False; l.diffuse = [0.25] * 3; l.specular = [0] * 3
     # 影はスポットライトで落とす (平行光源だと遠くの床に影のにじみが出た)。カメラに合わせて動かす (mode=trackcom)
     lt = spec.body("base").add_light(); lt.type = mujoco.mjtLightType.mjLIGHT_SPOT

@@ -14,7 +14,8 @@ import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HW_DIR = ROOT / "hardware/v0.10"  # 最新のハードウェア。版を上げたらここと cfg.py の "model" を変える
-DEFAULT_MODEL = HW_DIR / "nospring/robot.xml"
+MODEL_FILE = "twin_wheeled_navigater.xml"  # MJCF のファイル名 (各版の nospring/, spring/ の中)
+DEFAULT_MODEL = HW_DIR / "nospring" / MODEL_FILE
 
 HIP_JOINTS = ("hip_R", "hip_L")
 WHEEL_JOINTS = ("wheel_R", "wheel_L")

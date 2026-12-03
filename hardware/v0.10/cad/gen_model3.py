@@ -54,10 +54,10 @@ def I6(I): return (I[0][0], I[1][1], I[2][2], I[0][1], I[0][2], I[1][2])
 
 
 # ======================= URDF =======================
-u = ['<?xml version="1.0"?>', '<robot name="twin_wheeled_robot">',
+u = ['<?xml version="1.0"?>', '<robot name="twin_wheeled_navigater">',
      '  <!-- 自動生成 (cad/gen_model3.py)。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -45deg) -->',
      '  <!-- 脚は4節リンクの閉ループ。URDF では D 点 (coupler と rocker) の拘束を表せないので,',
-     '       rocker は胴体から出た別の枝。ループを閉じたシミュレーションは robot.xml (MJCF) を使う -->']
+     '       rocker は胴体から出た別の枝。ループを閉じたシミュレーションは twin_wheeled_navigater.xml (MJCF) を使う -->']
 
 
 def link_xml(name):
@@ -94,7 +94,7 @@ for side in "RL":
             jt = f'<joint name="spring_{side}" type="revolute"><axis xyz="0 -1 0"/><limit lower="-1.2" upper="1.2" effort="10" velocity="100"/>'
         u.append(f'  {jt}<parent link="{j["parent"]}"/><child link="{n}"/>{org}</joint>')
 u.append("</robot>")
-open(f"{OUT}/robot.urdf", "w").write("\n".join(u))
+open(f"{OUT}/twin_wheeled_navigater.urdf", "w").write("\n".join(u))
 
 
 # ======================= MJCF =======================
@@ -111,7 +111,7 @@ def inertial(name):
     return f'<inertial pos="{fmt(p["com"])}" mass="{p["mass"]:.5f}" fullinertia="{ixx:.4e} {iyy:.4e} {izz:.4e} {ixy:.4e} {ixz:.4e} {iyz:.4e}"/>'
 
 
-m = ['''<mujoco model="twin_wheeled_robot">
+m = ['''<mujoco model="twin_wheeled_navigater">
   <!-- 自動生成 (cad/gen_model3.py)。単位 m, kg。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -45deg) -->
   <compiler angle="radian" meshdir="meshes"/>
   <option timestep="0.0005" integrator="implicitfast"/>
@@ -181,5 +181,5 @@ m.append(f'''  </equality>
     <accelerometer name="imu_acc" site="imu"/>
   </sensor>
 </mujoco>''')
-open(f"{OUT}/robot.xml", "w").write("\n".join(m))
+open(f"{OUT}/twin_wheeled_navigater.xml", "w").write("\n".join(m))
 print("ground z", GROUND_Z)

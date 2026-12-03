@@ -5,7 +5,7 @@
 import copy
 
 ENV = {
-    "model": "hardware/v0.10/nospring/robot.xml",  # リポジトリルートからの相対パス
+    "model": "hardware/v0.10/nospring/twin_wheeled_navigater.xml",  # リポジトリルートからの相対パス
     # 制御周期 100 Hz。物理は substeps で細かく刻む (ループ拘束の時定数は 2*substep_dt に引き上げられる)
     "control_dt": 0.01,
     "substeps": 4,

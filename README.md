@@ -1,6 +1,4 @@
-# WALTER
-
-**W**heeled **A**uto-balancing **L**eaping **T**wo-legged **E**xperimental **R**obot
+# twin-wheeled-navigater
 
 足先にタイヤを持つ2脚の倒立振子型ジャンプロボット
 

@@ -118,7 +118,7 @@ for k, v in sorted(props.items()):
 print(f"TOTAL {tot*1000:.0f} g")
 
 # ---------------- STEP ----------------
-asm = cq.Assembly(name=f"twin_wheeled_robot_v0_4_{LY.VARIANT}")
+asm = cq.Assembly(name=f"twin_wheeled_navigater_v0_4_{LY.VARIANT}")
 for nm, s, mat, link in parts:
     asm.add(s.rotate((0, 0, 0), (0, 0, 1), 180), name=nm)   # R 座標
 asm.save(f"{OUT}/step/robot_assembly_ref_pose.step")

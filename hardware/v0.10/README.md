@@ -166,7 +166,7 @@ v0.9 からの変更は次の 4 つです。脚, 減速機, ホイール, 電装
 | `bom/` | 部品表 `twr_hw_v0.10_bom.xlsx`, DigiKey に取り込む表 `twr_hw_v0.10_digikey.csv`, 作るスクリプト `build_bom.py` |
 | `electronics/ib_kicad_v0.7/` | 統合基板 v0.7 の KiCad 一式, JLC の BOM と CPL, システムの全体像 `out/system_v0.7.png`, README |
 | `electronics/mks/` | MKS の改造の図 (v0.9 と同じ) |
-| `nospring/`, `spring/` | 版ごとの `robot.xml`, `robot.urdf`, `meshes/`, `step/`, `print_stl/`, `leg/`, 詳細図 |
+| `nospring/`, `spring/` | 版ごとの `twin_wheeled_navigater.xml`, `twin_wheeled_navigater.urdf`, `meshes/`, `step/`, `print_stl/`, `leg/`, 詳細図 |
 | `*/print_stl/` | 印刷する部品。v0.10 で `body_box.stl` (後壁の穴とガード, 前壁の穴を減らした) と `body_lid.stl` (緊急停止の穴と輪) を更新 |
 | `nospring/exploded/` | 分解図 (右脚, 電装の固定, 減速機) |
 | `motor/`, `ref/` | 整理した 3506, 入力 STEP |

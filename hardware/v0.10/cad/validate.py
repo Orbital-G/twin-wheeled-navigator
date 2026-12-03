@@ -2,8 +2,8 @@ import sys, re, numpy as np, mujoco
 from linkage import solve
 import layout as LY
 OUT = sys.argv[1]
-xml = open(f"{OUT}/robot.xml").read()
-m = mujoco.MjModel.from_xml_path(f"{OUT}/robot.xml"); d = mujoco.MjData(m)
+xml = open(f"{OUT}/twin_wheeled_navigater.xml").read()
+m = mujoco.MjModel.from_xml_path(f"{OUT}/twin_wheeled_navigater.xml"); d = mujoco.MjData(m)
 print("total mass [kg]", round(sum(m.body_mass), 4), " nq", m.nq, "nv", m.nv, "nu", m.nu)
 mujoco.mj_forward(m, d)
 print("loop residual at qpos0 [m]", np.abs(d.efc_pos[d.efc_type == mujoco.mjtConstraint.mjCNSTR_EQUALITY]).max())

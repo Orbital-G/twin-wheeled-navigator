@@ -1,6 +1,6 @@
 import os, sys, numpy as np, mujoco
 OUT = sys.argv[1]
-xml = open(f"{OUT}/robot.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"')
+xml = open(f"{OUT}/twin_wheeled_navigater.xml").read().replace('meshdir="meshes"', f'meshdir="{OUT}/meshes"')
 m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m)
 def pitch(q):
     w, x, y, z = q; return np.arcsin(np.clip(2 * (w * y - z * x), -1, 1))
