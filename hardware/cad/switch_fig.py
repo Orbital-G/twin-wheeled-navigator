@@ -148,7 +148,7 @@ ax.set_xlim(-118, 20); ax.set_ylim(-68, 10); ax.set_aspect("equal"); ax.grid(alp
 ax.set_xlabel("x (右が前)  mm"); ax.set_ylabel("z  mm")
 ax.set_title(f"電源ボタンの断面 (y = +{y0:.0f}, 右が前)。キャリブのボタンは y = -{y0:.0f} で同じ形", fontsize=11.5, loc="left")
 
-fig.suptitle(f"Twin-Wheeled Robot {VERSION}  スイッチの付け方 (後壁に押しボタン 2 つ, 蓋に緊急停止)  寸法 mm, 胴体座標 (x 前, y 左, z 上)",
+fig.suptitle(f"TWIN {VERSION}  スイッチの付け方 (後壁に押しボタン 2 つ, 蓋に緊急停止)  寸法 mm, 胴体座標 (x 前, y 左, z 上)",
              fontsize=16, x=0.01, ha="left")
 os.makedirs(f"{OUT}/views", exist_ok=True)
 fig.savefig(f"{OUT}/views/switch_mount.png", dpi=90, bbox_inches="tight", pad_inches=0.3)

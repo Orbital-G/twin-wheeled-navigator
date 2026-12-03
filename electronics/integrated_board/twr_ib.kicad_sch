@@ -7,7 +7,7 @@
     (title "統合基板 v0.7 (電源, ラッチ, 緊急停止, 5 V, Pi 4 へ 40P リボン)")
     (date "2026-12-03")
     (rev "v0.7")
-    (company "Twin-Wheeled Robot")
+    (company "TWIN")
     (comment 1 "parts.py から gen_sch.py で生成。ラベル名が同じピン同士がつながる"))
   (lib_symbols
     (symbol "Connector_Generic:Conn_01x02"

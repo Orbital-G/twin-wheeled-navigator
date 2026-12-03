@@ -218,7 +218,7 @@ class Sheet:
         doc = [Sym("kicad_sch"), [Sym("version"), 20230121], [Sym("generator"), Sym("eeschema")],
                [Sym("uuid"), self.root_uuid], [Sym("paper"), "A2"],
                [Sym("title_block"), [Sym("title"), title], [Sym("date"), "2026-12-03"], [Sym("rev"), "v0.7"],
-                [Sym("company"), "Twin-Wheeled Robot"],
+                [Sym("company"), "TWIN"],
                 [Sym("comment"), 1, "parts.py から gen_sch.py で生成。ラベル名が同じピン同士がつながる"]],
                libs] + self.items + [[Sym("sheet_instances"), [Sym("path"), "/", [Sym("page"), "1"]]]]
         open(path, "w").write(dump(doc) + "\n")

@@ -185,7 +185,7 @@ hs = [Line2D([], [], color=C["pwr"], lw=3.4, label="電源 (電池, MKS へ)"), 
       Line2D([], [], color=C["sw"], lw=2.2, label="スイッチ"),
       ]
 ax.legend(handles=hs, loc="lower center", bbox_to_anchor=(0.5, -0.05), ncol=7, fontsize=11, frameon=False)
-ax.set_title("Twin-Wheeled Robot  システムの全体像 (統合基板 v0.7, Raspberry Pi 4, 2026-12-03)\n"
+ax.set_title("TWIN  システムの全体像 (統合基板 v0.7, Raspberry Pi 4, 2026-12-03)\n"
              "真ん中は統合基板を上から見た図 (右が胴体の前, 上が左)。外の機器は箱で示し, 線はつながりだけを表す (箱の中の実際の通り道は hardware v0.10 の配置図)",
              fontsize=13.5)
 ax.set_xlim(-160, 310); ax.set_ylim(-62, 180); ax.set_aspect("equal"); ax.axis("off")

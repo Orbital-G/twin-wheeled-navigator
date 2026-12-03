@@ -1,3 +1,3 @@
 (fp_lib_table
-  (lib (name "TWR")(type "KiCad")(uri "${KIPRJMOD}/TWR.pretty")(options "")(descr "Twin-Wheeled Robot 用"))
+  (lib (name "TWR")(type "KiCad")(uri "${KIPRJMOD}/TWR.pretty")(options "")(descr "TWIN 用"))
 )

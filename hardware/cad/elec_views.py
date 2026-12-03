@@ -268,14 +268,14 @@ def legend(ax):
 sub = f" [{LABEL}]" if LABEL else ""
 for v in CAMS:
     fig, ax = plt.subplots(figsize=(12, 9)); panel(ax, v)
-    ax.text(0.5, -0.01, f"Twin-Wheeled Robot {VERSION}{sub}  胴体の中の配置  寸法 mm (胴体座標: x 前, y 左, z 上)", transform=ax.transAxes,
+    ax.text(0.5, -0.01, f"TWIN {VERSION}{sub}  胴体の中の配置  寸法 mm (胴体座標: x 前, y 左, z 上)", transform=ax.transAxes,
             ha="center", va="top", fontsize=9, color="#555")
     fig.savefig(f"{VDIR}/electronics_{v}.png", dpi=130, bbox_inches="tight", pad_inches=0.25); plt.close(fig)
 fig = plt.figure(figsize=(30, 17))
 for k, v in enumerate(["iso", "top", "side", "rear", "stack"]):
     panel(fig.add_subplot(2, 3, k + 1), v, fs=10)
 legend(fig.add_subplot(2, 3, 6))
-fig.suptitle(f"Twin-Wheeled Robot {VERSION}{sub}  胴体の中の配置", fontsize=18)
+fig.suptitle(f"TWIN {VERSION}{sub}  胴体の中の配置", fontsize=18)
 plt.tight_layout(rect=(0, 0, 1, 0.97)); fig.savefig(f"{VDIR}/electronics_sheet.png", dpi=80, bbox_inches="tight", pad_inches=0.3); plt.close(fig)
 rep = dict(inner_dims_mm=[float(x) for x in (ihi - ilo)], inner_volume_cm3=round(inner_v, 1),
            occupied_cm3={k: round(v, 1) for k, v in inside.items()}, free_regions_cm3={k: round(v, 1) for k, v in free_v},

@@ -152,7 +152,7 @@ def overlay(img, title, sub, vals, t, speed=None, note=None):
         for i, (k, v) in enumerate(vals):
             dr.text((36, H - 20 - h + 10 + 34 * i), k, font=F_V, fill=(60, 60, 60))
             dr.text((300, H - 20 - h + 10 + 34 * i), v, font=F_V, fill=(20, 20, 20))
-    foot = f"Twin-Wheeled Robot {VERSION} / MuJoCo / 簡易 PD 制御 (学習した方策ではない)" + (f" / {note}" if note else "")
+    foot = f"TWIN {VERSION} / MuJoCo / 簡易 PD 制御 (学習した方策ではない)" + (f" / {note}" if note else "")
     dr.text((W - 28 - dr.textlength(foot, font=F_N), H - 34), foot, font=F_N, fill=(90, 90, 90))
     return np.asarray(im)
 
@@ -329,7 +329,7 @@ if __name__ == "__main__":
     names = ["01_stand", "02_push", "03_crouch", "04_jump"]
     if all(os.path.exists(f"{VID}/{n}.mp4") for n in names):
         wr = Writer(f"{VID}/00_title.mp4")
-        hold(wr, card(f"Twin-Wheeled Robot {VERSION}  MuJoCo の検証", [
+        hold(wr, card(f"TWIN {VERSION}  MuJoCo の検証", [
             "1. 立位バランス   2. 前後に押す   3. 屈伸   4. ジャンプ (股関節 1.2 N·m)",
             "制御はどれも簡易 PD (学習した方策ではない)。車輪は 3506 を 12 V, 上限 0.12 N·m",
             "股関節は 5010 (KV 360 を仮定) 4S, 減速 5, 上限 1.2 N·m。どちらも速度でトルクが下がる"]), 3.0)

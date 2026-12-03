@@ -196,14 +196,14 @@ def crop(path, margin=24):
 sub = f"  [{LABEL}]" if LABEL else ""
 for v in VIEWS:
     fig, ax = plt.subplots(figsize=(9, 9)); panel(ax, v)
-    ax.text(0.5, -0.01, f"Twin-Wheeled Robot {VERSION}{sub}  立ち姿勢 (クランク -45deg)  寸法 mm", transform=ax.transAxes,
+    ax.text(0.5, -0.01, f"TWIN {VERSION}{sub}  立ち姿勢 (クランク -45deg)  寸法 mm", transform=ax.transAxes,
             ha="center", va="top", fontsize=10, color="#555")
     fig.savefig(f"{VDIR}/{v}.png", dpi=150, bbox_inches="tight", pad_inches=0.25); plt.close(fig)
 # 第三角法の配置: 左上 等角図, 右上 平面図, 左下 側面図 (右側から), 右下 正面図
 fig = plt.figure(figsize=(16, 16))
 for k, v in enumerate(["iso", "top", "side", "front"]):
     ax = fig.add_subplot(2, 2, k + 1); panel(ax, v)
-fig.suptitle(f"Twin-Wheeled Robot {VERSION}{sub}  三面図 + 等角図 (第三角法, 同じ縮尺, 寸法 mm)", fontsize=16)
+fig.suptitle(f"TWIN {VERSION}{sub}  三面図 + 等角図 (第三角法, 同じ縮尺, 寸法 mm)", fontsize=16)
 plt.tight_layout(rect=(0, 0, 1, 0.97)); fig.savefig(f"{VDIR}/sheet_third_angle.png", dpi=110); plt.close(fig); crop(f"{VDIR}/sheet_third_angle.png")
 json.dump(dict(length=float(L_), width=float(W_), height=float(H_), track=float(track), box_bottom=float(box_lo[2]),
                box=[float(x) for x in (box_hi - box_lo)]), open(f"{VDIR}/overall_dims.json", "w"), indent=1)

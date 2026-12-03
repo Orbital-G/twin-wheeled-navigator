@@ -169,7 +169,7 @@ for i, (no, lab, pre, off) in enumerate(G):
 txt = "\n".join(f"{no:>2}  {lab}" for no, lab, pre, off in G)
 ax.text(1.0, 0.98, txt, transform=ax.transAxes, ha="left", va="top", fontsize=11, linespacing=1.55, color="#1d2a38")
 ax.set_xlim(-h, h); ax.set_ylim(-h, h); ax.set_aspect("equal"); ax.axis("off")
-fig.text(0.01, 0.985, f"Twin-Wheeled Robot {VERSION}  右脚の分解図 (胴体から外へ順に並べた。左脚は鏡像。蓋は外し, 手前の側壁は半透明で描いた)\n"
+fig.text(0.01, 0.985, f"TWIN {VERSION}  右脚の分解図 (胴体から外へ順に並べた。左脚は鏡像。蓋は外し, 手前の側壁は半透明で描いた)\n"
              "真ちゅう色 = 熱圧入インサート, 灰 = ねじ。破線は組む向き", fontsize=14, ha="left", va="top")
 plt.subplots_adjust(left=0.0, right=0.62, top=0.93, bottom=0.01)
 fig.savefig(f"{EDIR}/leg_exploded.png", dpi=110, facecolor="w")

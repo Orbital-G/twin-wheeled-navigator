@@ -6,7 +6,7 @@
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
         (title "統合基板 v0.7 (電源, ラッチ, 緊急停止, 5 V, Pi 4 へ 40P リボン)")
-        (company "Twin-Wheeled Robot")
+        (company "TWIN")
         (rev "v0.7")
         (date "2026-12-03")
         (source "twr_ib.kicad_sch")

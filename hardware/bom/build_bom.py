@@ -1,4 +1,4 @@
-"""Twin-Wheeled Robot (WALTER) hardware v0.10 の部品表 (統合基板 v0.7, 基板の外, FOC ドライバ改造) を Excel にする。
+"""TWIN hardware v0.10 の部品表 (統合基板 v0.7, 基板の外, FOC ドライバ改造) を Excel にする。
 DigiKey に取り込む表 (twr_hw_v0.10_digikey.csv) も同時に作る。顔パネルの部品は別の表 (あとで)"""
 import csv
 from openpyxl import Workbook
@@ -285,26 +285,26 @@ w3.freeze_panes = "A5"
 # 数: 基板の部品は 1 枚分 x 2 枚, 基板の外は 1 台分, 2 mΩ は 10 個 (10 個以上の値段)
 BOARDS = 2
 DK = {  # 部品表の「部品」 → (Customer Reference, メーカー, メーカー品番, DigiKey 品番)
- "R3 シャント抵抗 2 mΩ": ("WALTER IB R3", "Bourns Inc.", "CRE2512-FZ-R002E-3", "CRE2512-FZ-R002E-3CT-ND"),
- "F1, F2 ヒューズ 10 A": ("WALTER IB F1 F2", "Eaton - Electronics Division", "TR1-2410FA10-R", "283-TR1-2410FA10-RCT-ND"),
- "J2, J3 JST VH 2P (縦型)": ("WALTER IB J2 J3", "JST Sales America Inc.", "B2P-VH(LF)(SN)", "455-1639-ND"),
- "F3 ヒューズ 2 A": ("WALTER IB F3", "Littelfuse Inc.", "0466002.NR", "F1457CT-ND"),
- "U2 降圧 IC": ("WALTER IB U2", "Diodes Incorporated", "AP63301QWU-7", "31-AP63301QWU-7CT-ND"),
- "L1 コイル 6.8µ": ("WALTER IB L1", "Bourns Inc.", "SRN6045TA-6R8M", "SRN6045TA-6R8MCT-ND"),
- "J4 JST PH 6P (縦型)": ("WALTER IB J4", "JST Sales America Inc.", "B6B-PH-K-S(LF)(SN)", "455-1708-ND"),
- "J9 JST PH 3P (縦型)": ("WALTER IB J9", "JST Sales America Inc.", "B3B-PH-K-S(LF)(SN)", "455-1705-ND"),
- "J11 JST PH 4P (縦型)": ("WALTER IB J11", "JST Sales America Inc.", "B4B-PH-K-S(LF)(SN)", "455-1706-ND"),
- "J12, J13, J14 JST PH 2P (縦型)": ("WALTER IB J12 J13 J14", "JST Sales America Inc.", "B2B-PH-K-S(LF)(SN)", "455-1704-ND"),
- "J10 2x20 箱型ヘッダ": ("WALTER IB J10", "On Shore Technology Inc.", "302-S401", "ED10529-ND"),
- "40 ピンのリボン線": ("WALTER Pi4-IB ribbon", "Adafruit Industries LLC", "1988", "1528-2235-ND"),
- "IMU モジュール (Qwiic)": ("WALTER IMU", "Adafruit Industries LLC", "4692", "1528-4692-ND"),
- "IMU の線 (PH 4P ↔ SH 4P)": ("WALTER IMU cable", "Adafruit Industries LLC", "4424", "1528-4424-ND"),
- "押しボタン (電源, キャリブ)": ("WALTER rear buttons", "E-Switch", "PS1024ABLK", "EG2011-ND"),
- "PH のハウジング 2P": ("WALTER switch cables", "JST Sales America Inc.", "PHR-2", "455-1165-ND"),
- "PH のハウジング 3P": ("WALTER debug UART cable", "JST Sales America Inc.", "PHR-3", "455-1126-ND"),
- "PH の端子": ("WALTER PH contacts", "JST Sales America Inc.", "SPH-002T-P0.5S", "455-1127-100-ND"),
- "VH のハウジング 2P": ("WALTER IB-MKS power cable", "JST Sales America Inc.", "VHR-2N", "455-VHR-2N-ND"),
- "VH の端子": ("WALTER IB-MKS power cable", "JST Sales America Inc.", "SVH-21T-P1.1", "455-1133-100-ND"),
+ "R3 シャント抵抗 2 mΩ": ("TWIN IB R3", "Bourns Inc.", "CRE2512-FZ-R002E-3", "CRE2512-FZ-R002E-3CT-ND"),
+ "F1, F2 ヒューズ 10 A": ("TWIN IB F1 F2", "Eaton - Electronics Division", "TR1-2410FA10-R", "283-TR1-2410FA10-RCT-ND"),
+ "J2, J3 JST VH 2P (縦型)": ("TWIN IB J2 J3", "JST Sales America Inc.", "B2P-VH(LF)(SN)", "455-1639-ND"),
+ "F3 ヒューズ 2 A": ("TWIN IB F3", "Littelfuse Inc.", "0466002.NR", "F1457CT-ND"),
+ "U2 降圧 IC": ("TWIN IB U2", "Diodes Incorporated", "AP63301QWU-7", "31-AP63301QWU-7CT-ND"),
+ "L1 コイル 6.8µ": ("TWIN IB L1", "Bourns Inc.", "SRN6045TA-6R8M", "SRN6045TA-6R8MCT-ND"),
+ "J4 JST PH 6P (縦型)": ("TWIN IB J4", "JST Sales America Inc.", "B6B-PH-K-S(LF)(SN)", "455-1708-ND"),
+ "J9 JST PH 3P (縦型)": ("TWIN IB J9", "JST Sales America Inc.", "B3B-PH-K-S(LF)(SN)", "455-1705-ND"),
+ "J11 JST PH 4P (縦型)": ("TWIN IB J11", "JST Sales America Inc.", "B4B-PH-K-S(LF)(SN)", "455-1706-ND"),
+ "J12, J13, J14 JST PH 2P (縦型)": ("TWIN IB J12 J13 J14", "JST Sales America Inc.", "B2B-PH-K-S(LF)(SN)", "455-1704-ND"),
+ "J10 2x20 箱型ヘッダ": ("TWIN IB J10", "On Shore Technology Inc.", "302-S401", "ED10529-ND"),
+ "40 ピンのリボン線": ("TWIN Pi4-IB ribbon", "Adafruit Industries LLC", "1988", "1528-2235-ND"),
+ "IMU モジュール (Qwiic)": ("TWIN IMU", "Adafruit Industries LLC", "4692", "1528-4692-ND"),
+ "IMU の線 (PH 4P ↔ SH 4P)": ("TWIN IMU cable", "Adafruit Industries LLC", "4424", "1528-4424-ND"),
+ "押しボタン (電源, キャリブ)": ("TWIN rear buttons", "E-Switch", "PS1024ABLK", "EG2011-ND"),
+ "PH のハウジング 2P": ("TWIN switch cables", "JST Sales America Inc.", "PHR-2", "455-1165-ND"),
+ "PH のハウジング 3P": ("TWIN debug UART cable", "JST Sales America Inc.", "PHR-3", "455-1126-ND"),
+ "PH の端子": ("TWIN PH contacts", "JST Sales America Inc.", "SPH-002T-P0.5S", "455-1127-100-ND"),
+ "VH のハウジング 2P": ("TWIN IB-MKS power cable", "JST Sales America Inc.", "VHR-2N", "455-VHR-2N-ND"),
+ "VH の端子": ("TWIN IB-MKS power cable", "JST Sales America Inc.", "SVH-21T-P1.1", "455-1133-100-ND"),
 }
 DK_NOTE = {
  "U2 降圧 IC": "AP63300WU-7 (入荷待ち) の代わり。在庫 161 (2026-12-03)",
@@ -320,7 +320,7 @@ for row in ROWS:
     n = row[4] * (1 if row[1] == "基板の外" else BOARDS)
     dk_rows.append([dkpn, n, ref, mfr, mpn, row[2], DK_NOTE.get(row[2], "")])
 assert len(dk_rows) == len(DK), "部品表の DigiKey の行と DK の対応がずれている"
-dk_rows.append(["CRF1206-FZ-R002ELFCT-ND", 10, "WALTER MKS R20 R26 (J4)", "Bourns Inc.", "CRF1206-FZ-R002ELF",
+dk_rows.append(["CRF1206-FZ-R002ELFCT-ND", 10, "TWIN MKS R20 R26 (J4)", "Bourns Inc.", "CRF1206-FZ-R002ELF",
                 "MKS の電流検出抵抗 2 mΩ (FOC ドライバ改造)", "2 枚で 4 個使う。10 個以上の値段になるので 10 個"])
 DK_HEAD = ["Part Number", "Quantity", "Customer Reference", "Manufacturer", "Manufacturer Part Number"]
 csv_out = "/home/claude/twr/xlsx/twr_hw_v0.10_digikey.csv"

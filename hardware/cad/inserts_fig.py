@@ -80,6 +80,6 @@ rows = [["①", "アクチュエータの取付フランジ", "8", "M3x8 ボタ�
         ["", "合計 (ばね無し版)", "34", "", "ばね版は ③ が無く 32"]]
 t = ax.table(cellText=rows, colLabels=["", "場所", "数", "ボルト", "v0.6 からの変更"], loc="center", cellLoc="left", colWidths=[0.03, 0.30, 0.05, 0.27, 0.40])
 t.auto_set_font_size(False); t.set_fontsize(10); t.scale(1, 1.55)
-fig.suptitle(f"Twin-Wheeled Robot {VERSION}  M3 の受け側は全部 熱圧入インサート (下穴 φ{d})", fontsize=15)
+fig.suptitle(f"TWIN {VERSION}  M3 の受け側は全部 熱圧入インサート (下穴 φ{d})", fontsize=15)
 fig.savefig(OUT, dpi=130, bbox_inches="tight")
 print("ok")
