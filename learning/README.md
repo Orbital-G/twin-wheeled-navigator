@@ -17,19 +17,26 @@ Genesis (並列シミュレーション) + rsl_rl (PPO)。モデルは `hardware
 | `results/<exp>/` | 最新の結果だけ。**git に入れる**: `policy.pt` (TorchScript, 実機用), `model.pt`, `cfgs.yaml`, `summary.json` |
 | `media/` | 録画 (最新版のみ) と一覧 `media/README.md` |
 
-## タスク (v1: `balance`)
+## タスク (倒立 + 速度指令追従)
 
 - 行動 (100 Hz): hip 2 つは位置目標 (PD)、車輪 2 つはトルク。上限は MJCF の `ctrlrange`
 - 観測 (実機で取れるもの): IMU の角速度と重力方向, 指令 (vx, yaw rate), hip 角・角速度, 車輪角速度, 前回の行動
-- critic だけに渡す特権情報: ベースの並進速度, 高さ
-- 1 制御周期の遅れ、観測ノイズ、初期姿勢のばらつきあり
+- critic だけに渡す特権情報: ベースの並進速度, 高さ, ドメインランダム化の値
+- 観測ノイズ、初期姿勢のばらつきあり
+- ドメインランダム化 (`cfg.py` の `DOMAIN_RAND`, リセットのたびに env ごとに引き直す): 胴体の質量 (-0.15〜+0.25 kg) と重心 (±1 cm), 車輪と床の摩擦 (0.4〜1.25), 車輪トルクの効き (±25%), hip の PD のゲイン, 行動の遅れ (0〜2 周期), IMU の取り付けの傾き (±2 deg)
+- 外乱: 平均 4 秒に 1 回, 胴体の速度を突然変える (水平 ±0.5 m/s, 回転 ±1.5 rad/s)
+
+| exp | 中身 |
+|---|---|
+| `balance` | ドメインランダム化と外乱なし (最初の版, 比較用) |
+| `balance_dr` | ドメインランダム化と外乱あり (今の既定) |
 
 ## 実行
 
 ```bash
 conda activate garage
-python learning/train.py --exp balance                 # Mac は Metal で 2048 env, CUDA なら 4096 env
-python learning/play.py  --exp balance                 # 録画
+python learning/train.py --exp balance_dr              # Mac は Metal で 2048 env, CUDA なら 4096 env
+python learning/play.py  --exp balance_dr              # 録画
 tensorboard --logdir learning/logs
 ```
 

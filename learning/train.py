@@ -1,6 +1,6 @@
 """学習。
 
-  python learning/train.py --exp balance                    # 既定: CUDA があれば 4096 env, Mac (Metal) は 2048 env
+  python learning/train.py --exp balance_dr                  # 既定: CUDA があれば 4096 env, Mac (Metal) は 2048 env
   python learning/train.py --exp balance --max_iterations 50 --num_envs 256   # 動作確認
 
 出力:
@@ -15,7 +15,7 @@ from twr.common import LOGS, RESULTS, init_genesis, default_num_envs, git_rev, m
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--exp", default="balance")
+    ap.add_argument("--exp", default="balance_dr")
     ap.add_argument("--num_envs", type=int, default=None)
     ap.add_argument("--max_iterations", type=int, default=1500)
     ap.add_argument("--backend", default="auto", choices=["auto", "gpu", "cpu"])

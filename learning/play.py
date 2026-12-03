@@ -30,7 +30,7 @@ def command_at(t):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--exp", default="balance")
+    ap.add_argument("--exp", default="balance_dr")
     ap.add_argument("--backend", default="cpu", choices=["auto", "gpu", "cpu"])
     ap.add_argument("--viewer", action="store_true")
     a = ap.parse_args()

@@ -10,7 +10,7 @@ ENV = {
     "control_dt": 0.01,
     "substeps": 4,
     "episode_length_s": 20.0,
-    "simulate_action_latency": True,  # 1 制御周期の遅れ
+    "simulate_action_latency": True,  # 1 制御周期の遅れ (domain_rand が有効なら latency_steps が優先)
     # 行動 (4): [hip_R, hip_L, wheel_R, wheel_L] ∈ [-1, 1]
     #   hip  : 位置目標 = 既定角 (0 = 立ち姿勢) + a * hip_action_scale  → PD (トルクは MJCF の ctrlrange で制限)
     #   wheel: トルク = a * MJCF の ctrlrange
@@ -25,6 +25,23 @@ ENV = {
     "init_tilt_noise": 0.15,  # rad (pitch, roll)
     "init_vel_noise": 0.2,    # m/s, rad/s
     "drop_margin": 0.003,     # m (車輪を床からこれだけ浮かせて置く)
+}
+
+# ドメインランダム化と外乱 (実機との差を吸収する)。値はリセットのたびに env ごとに引き直す
+DOMAIN_RAND = {
+    "enabled": True,
+    "base_mass_add": [-0.15, 0.25],     # kg (胴体に足す。慣性も同じ比で)
+    "base_com_shift": [0.010, 0.006, 0.010],  # m (x, y, z の ± 幅)
+    "friction": [0.4, 1.25],             # 車輪と床の摩擦係数 (MJCF は 1.0)
+    "wheel_torque_scale": [0.75, 1.25],  # 車輪トルクの効き (トルク定数の誤差)
+    "hip_kp_scale": [0.8, 1.2],
+    "hip_kd_scale": [0.7, 1.3],
+    "latency_steps": [0, 2],             # 行動の遅れ (制御周期の数, 両端を含む)
+    "imu_tilt": 0.035,                   # rad (IMU の取り付け誤差 ±2 deg, 重力方向の観測にだけ効く)
+    # 外乱: 平均 push_interval_s 秒に 1 回, 胴体の速度を突然変える
+    "push_interval_s": 4.0,
+    "push_lin_vel": 0.5,                 # m/s (水平, ±)
+    "push_ang_vel": 1.5,                 # rad/s (roll, pitch, yaw, ±)
 }
 
 OBS = {
@@ -96,4 +113,4 @@ TRAIN = {
 
 
 def default_cfgs():
-    return copy.deepcopy({"env": ENV, "obs": OBS, "command": COMMAND, "reward": REWARD, "train": TRAIN})
+    return copy.deepcopy({"env": ENV, "domain_rand": DOMAIN_RAND, "obs": OBS, "command": COMMAND, "reward": REWARD, "train": TRAIN})

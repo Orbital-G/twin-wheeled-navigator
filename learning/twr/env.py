@@ -4,7 +4,8 @@
 行動 (4): [hip_R, hip_L, wheel_R, wheel_L] ∈ [-1, 1]  (cfg.py 参照)
 観測:
   policy     (実機で取れるものだけ): 角速度, 重力方向, 指令, hip 角・角速度, 車輪角速度, 前回の行動
-  privileged (critic だけ): ベースの並進速度, 高さ
+  privileged (critic だけ): ベースの並進速度, 高さ, ドメインランダム化の値
+ドメインランダム化と外乱 (cfg の domain_rand): 質量, 重心, 摩擦, 車輪トルク, hip の PD, 遅れ, IMU の傾き, 押し
 """
 from __future__ import annotations
 
@@ -43,11 +44,14 @@ class TwrEnv:
         self.device = gs.device
         self.dt = ec["control_dt"]
         self.max_episode_length = math.ceil(ec["episode_length_s"] / self.dt)
+        self.dr = cfgs.get("domain_rand") or {"enabled": False}
+        self.use_dr = bool(self.dr.get("enabled", False))
 
         self.info = load_info(ROOT / ec["model"])
         self.scene = gs.Scene(
             sim_options=gs.options.SimOptions(dt=self.dt, substeps=ec["substeps"]),
-            rigid_options=gs.options.RigidOptions(enable_self_collision=False, max_collision_pairs=16),
+            rigid_options=gs.options.RigidOptions(enable_self_collision=False, max_collision_pairs=16,
+                                                  batch_links_info=self.use_dr, batch_dofs_info=self.use_dr),
             viewer_options=gs.options.ViewerOptions(camera_pos=(0.8, -0.8, 0.5), camera_lookat=(0, 0, 0.1)),
             vis_options=gs.options.VisOptions(rendered_envs_idx=[0]),
             show_viewer=show_viewer,
@@ -89,6 +93,14 @@ class TwrEnv:
         self.init_qpos[3:7] = t([1, 0, 0, 0])
         self.gravity_dir = t([0.0, 0.0, -1.0])
 
+        # ドメインランダム化で使う元の値
+        L = R.base_link
+        self.base_link_idx = L.idx
+        self.base_mass0 = float(e.get_links_mass([L.idx_local]).flatten()[0])
+        self.base_com0 = e.get_links_COM([L.idx_local]).reshape(-1, 3)[0].clone()
+        names = [l.name for l in e.links]
+        self.fric_links = [names.index(n) for n in ("world", "wheel_R", "wheel_L")]  # 床は world に付いている
+
     def _alloc(self):
         n, z = self.num_envs, lambda *s: torch.zeros((self.num_envs, *s), dtype=gs.tc_float, device=gs.device)
         self.actions, self.last_actions = z(4), z(4)
@@ -101,15 +113,28 @@ class TwrEnv:
         self.terminated = torch.zeros(n, dtype=torch.bool, device=gs.device)
         self.episode_length_buf = torch.zeros(n, dtype=gs.tc_int, device=gs.device)
         self.extras = {"log": {}}
+        # 行動の履歴 (遅れの再現): act_hist[:, k] = k 周期前の行動
+        self.act_hist = torch.zeros((n, 3, 4), dtype=gs.tc_float, device=gs.device)
+        lat0 = 1 if self.ec["simulate_action_latency"] else 0
+        self.latency = torch.full((n,), lat0, dtype=torch.long, device=gs.device)
+        self.wheel_scale = torch.ones((n, 1), dtype=gs.tc_float, device=gs.device)
+        self.imu_quat = torch.zeros((n, 4), dtype=gs.tc_float, device=gs.device)
+        self.imu_quat[:, 0] = 1.0
+        self.dr_obs = z(9)  # critic に見せる値 (正規化済み)
+        self.push_count = 0
 
     # ------------------------------------------------------------------ step
     def step(self, actions):
         self.actions = torch.clip(actions, -1.0, 1.0)
-        a = self.last_actions if self.ec["simulate_action_latency"] else self.actions
+        self.act_hist = torch.roll(self.act_hist, 1, dims=1)
+        self.act_hist[:, 0] = self.actions
+        a = self.act_hist[torch.arange(self.num_envs, device=gs.device), self.latency]
         e = self.robot.entity
         hip_tgt = torch.clip(a[:, :2] * self.ec["hip_action_scale"], self.hip_lo, self.hip_hi)
         e.control_dofs_position(hip_tgt, self.hip_dofs)
-        e.control_dofs_force(a[:, 2:] * self.wheel_tau_max, self.wheel_dofs)
+        e.control_dofs_force(a[:, 2:] * self.wheel_tau_max * self.wheel_scale, self.wheel_dofs)
+        if self.use_dr and self.dr["push_interval_s"] > 0:
+            self._push()
         if self.spring_preload is not None:
             e.control_dofs_force(self.spring_preload.expand(self.num_envs, -1), self.robot.spring_dofs)
         self.scene.step()
@@ -170,14 +195,15 @@ class TwrEnv:
         cmd_scale = torch.tensor([s["lin_vel"], s["yaw_rate"]], device=gs.device, dtype=gs.tc_float)
         policy = torch.cat([
             noisy(self.base_ang_vel, "ang_vel") * s["ang_vel"],
-            noisy(self.projected_gravity, "gravity"),
+            noisy(transform_by_quat(self.projected_gravity, self.imu_quat), "gravity"),
             self.commands * cmd_scale,
             noisy(self.hip_pos, "hip_pos") * s["hip_pos"],
             noisy(self.hip_vel, "hip_vel") * s["hip_vel"],
             noisy(self.wheel_vel, "wheel_vel") * s["wheel_vel"],
             self.last_actions,
         ], dim=-1)
-        priv = torch.cat([self.base_lin_vel * s["lin_vel"], (self.base_pos[:, 2:3] - self.base_z0) * 10.0], dim=-1)
+        priv = torch.cat([self.base_lin_vel * s["lin_vel"], (self.base_pos[:, 2:3] - self.base_z0) * 10.0,
+                          self.dr_obs], dim=-1)
         return TensorDict({"policy": policy, "privileged": priv}, batch_size=[self.num_envs])
 
     # ------------------------------------------------------------------ reset
@@ -221,6 +247,9 @@ class TwrEnv:
 
         self.last_actions.masked_fill_(mask.unsqueeze(-1), 0.0)
         self.actions.masked_fill_(mask.unsqueeze(-1), 0.0)
+        self.act_hist.masked_fill_(mask.view(-1, 1, 1), 0.0)
+        if self.use_dr:
+            self._randomize(mask)
         self.episode_length_buf.masked_fill_(mask, 0)
         self._resample_commands(mask)
 
@@ -229,6 +258,58 @@ class TwrEnv:
                                   for k, v in self.episode_sums.items()}
         for v in self.episode_sums.values():
             v.masked_fill_(mask, 0.0)
+
+    # ------------------------------------------------------------------ domain randomization
+    def _randomize(self, mask):
+        """mask の env の物理パラメータを引き直す。"""
+        d, n, e = self.dr, self.num_envs, self.robot.entity
+        u = lambda r, shape=(n,): _rand(r[0], r[1], shape)
+        idx = mask.nonzero().flatten()  # Genesis の setter には番号で渡す (値も選んだ env の分だけ)
+        if idx.numel() == 0:
+            return
+        # 質量と重心 (胴体)
+        dm = u(d["base_mass_add"])
+        self.scene.rigid_solver.set_links_mass((self.base_mass0 + dm)[idx].unsqueeze(-1), [self.base_link_idx],
+                                               envs_idx=idx, scale_inertia=True)
+        w = torch.as_tensor(d["base_com_shift"], dtype=gs.tc_float, device=gs.device)
+        dc = (torch.rand((n, 3), dtype=gs.tc_float, device=gs.device) * 2 - 1) * w
+        e.set_links_COM((self.base_com0 + dc)[idx].unsqueeze(1), [self.robot.base_link.idx_local], envs_idx=idx)
+        # 摩擦 (接触の摩擦は 2 つの geom の大きい方なので, 床と車輪に同じ比を掛ける)
+        fr = u(d["friction"])
+        e.set_friction_ratio(fr[idx].unsqueeze(-1).expand(-1, len(self.fric_links)).contiguous(), self.fric_links,
+                             envs_idx=idx)
+        # モータ
+        ws = u(d["wheel_torque_scale"])
+        kp, kd = u(d["hip_kp_scale"]), u(d["hip_kd_scale"])
+        e.set_dofs_kp((kp * self.ec["hip_kp"])[idx].unsqueeze(-1).expand(-1, 2).contiguous(), self.hip_dofs, envs_idx=idx)
+        e.set_dofs_kv((kd * self.ec["hip_kd"])[idx].unsqueeze(-1).expand(-1, 2).contiguous(), self.hip_dofs, envs_idx=idx)
+        lat = torch.randint(d["latency_steps"][0], d["latency_steps"][1] + 1, (n,), device=gs.device)
+        # IMU の取り付け誤差 (roll, pitch)
+        tilt = (torch.rand((n, 3), dtype=gs.tc_float, device=gs.device) * 2 - 1) * d["imu_tilt"]
+        tilt[:, 2] = 0.0
+        iq = xyz_to_quat(tilt, rpy=True)
+
+        m1 = mask.unsqueeze(-1)
+        self.wheel_scale = torch.where(m1, ws.unsqueeze(-1), self.wheel_scale)
+        self.latency = torch.where(mask, lat, self.latency)
+        self.imu_quat = torch.where(m1, iq, self.imu_quat)
+        c = lambda x, r: (x - (r[0] + r[1]) / 2) / ((r[1] - r[0]) / 2)  # [-1, 1] に
+        obs = torch.stack([c(dm, d["base_mass_add"]), dc[:, 0] / w[0], dc[:, 1] / w[1], dc[:, 2] / w[2],
+                           c(fr, d["friction"]), c(ws, d["wheel_torque_scale"]), c(kp, d["hip_kp_scale"]),
+                           c(kd, d["hip_kd_scale"]), c(lat.to(gs.tc_float), d["latency_steps"])], dim=-1)
+        self.dr_obs = torch.where(m1, obs, self.dr_obs)
+
+    def _push(self):
+        """平均 push_interval_s 秒に 1 回, 胴体の速度を突然変える (押された時の再現)。"""
+        d, n = self.dr, self.num_envs
+        mask = torch.rand(n, device=gs.device) < self.dt / d["push_interval_s"]
+        mask &= self.episode_length_buf > int(1.0 / self.dt)  # 置いた直後は押さない
+        e = self.robot.entity
+        vel = e.get_dofs_velocity()
+        dv = torch.zeros_like(vel)
+        dv[:, 0:2] = (torch.rand((n, 2), dtype=gs.tc_float, device=gs.device) * 2 - 1) * d["push_lin_vel"]
+        dv[:, 3:6] = (torch.rand((n, 3), dtype=gs.tc_float, device=gs.device) * 2 - 1) * d["push_ang_vel"]
+        e.set_dofs_velocity(vel + dv, envs_idx=mask)
 
     def reset(self):
         self._reset_idx(torch.ones(self.num_envs, dtype=torch.bool, device=gs.device))
