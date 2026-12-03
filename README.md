@@ -1,4 +1,4 @@
-# TWIN
+# TWIN(**T**win-**W**heeled **I**nverted-pendulum  **N**avigator)
 
 **T**win-**W**heeled **I**nverted-pendulum  **N**avigator
 
