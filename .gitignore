@@ -18,6 +18,9 @@ __pycache__/
 *.zip
 *.3mf
 hardware/**/print/
+# CAD スクリプトの出力先 (run10.sh)
+hardware/out*/
+out*_nospring/
 hardware/**/print_stl/
 
 # --- KiCad の一時ファイル ---
@@ -38,5 +41,7 @@ wandb/
 # ハードウェアの検証ビデオ (各版の videos/) は git に入れる
 !hardware/**/videos/*.mp4
 
-# Claude への指示 (この Mac だけに置く)
+# Claude への指示書 (この Mac だけに置く。push しない)
 CLAUDE.md
+NAMING.md
+*.claude.md

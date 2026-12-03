@@ -154,7 +154,6 @@ def record(xml, model, dt):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="nospring", choices=["nospring"])
     ap.add_argument("--dt", type=float, nargs="+", default=[0.0005, 0.002, 0.005])
     ap.add_argument("--backend", default="cpu")
     ap.add_argument("--no-fix", action="store_true", help="armature/springref の補正をしない (Genesis 既定のまま)")
@@ -163,8 +162,8 @@ def main():
     a = ap.parse_args()
     import genesis as gs
     gs.init(backend=getattr(gs, a.backend), logging_level="error")
-    from twr.robot import HW_DIR, MODEL_FILE
-    xml = HW_DIR / a.model / MODEL_FILE
+    from twr.robot import DEFAULT_MODEL
+    xml = DEFAULT_MODEL
     eqs = loop_anchors(mujoco.MjModel.from_xml_path(str(xml)))
     sc = Scenario(T=0.4, amp=a.amp, freq=3.0, gravity=True)
     tm, qm, vm, _ = run_mujoco(xml, sc, eqs)
@@ -176,7 +175,7 @@ def main():
         print(f"[genesis dt={dt}] max violation {vg.max()*1e3:.3f} mm (final {vg[-1]*1e3:.3f}), "
               "max |q - q_mujoco| " + ", ".join(f"{n}={e:.3f}" for n, e in zip(PASSIVE, err)))
     if a.record:
-        record(xml, a.model, min(a.dt))
+        record(xml, xml.stem, min(a.dt))
 
 
 if __name__ == "__main__":

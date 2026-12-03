@@ -72,7 +72,7 @@ def main():
                 frames.append(img)
     if not a.viewer:
         save_video(a.exp, frames, fps,
-                   {"policy_commit": summary["commit"], "iters": summary["iterations"], "model": pathlib.Path(cfgs["env"]["model"]).parent.name},
+                   {"policy_commit": summary["commit"], "iters": summary["iterations"], "model": pathlib.Path(cfgs["env"]["model"]).stem},
                    note=f"指令列を流した録画。転倒 {falls} 回。評価: 転倒率 {summary.get('fall_rate')}, "
                         f"速度誤差 {summary.get('lin_vel_abs_err')} m/s, 旋回誤差 {summary.get('yaw_rate_abs_err')} rad/s")
 

@@ -61,7 +61,7 @@ KiCad 7 で開く。`twr_ib.kicad_pro` を開けば回路図と基板の両方�
 | `out/` | 回路図 PDF, PNG, 基板の SVG, STEP, 3D の絵, ブロック色分けの配置図 (`board_map.png`), システムの全体像 (`system_v0.7.png`) |
 | `system/system_v0.7.py` | システムの全体像の絵を作る |
 
-部品表 (Excel と DigiKey 取り込み用の CSV) はロボット全体の部品表にまとめた (`twr_hw_v0.10.zip` の `bom/`)。
+部品表 (Excel と DigiKey 取り込み用の CSV) はロボット全体の部品表にまとめた (`hardware/bom/`)。
 
 ## 作り直し方
 

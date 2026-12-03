@@ -1,19 +1,19 @@
 # Twin ハードウェア v0.10
 
-> **ばね無し版 (`nospring/`) に決定しました (2026-12-03)。ばね版 (`spring/`) は削除しました。** 下の表にある「ばね版」の列は削除前の参考値です。モデルは `nospring/twin.xml` (MJCF) と `nospring/twin.urdf`。
+> このフォルダには**最新版 (v0.10) だけ**を置く (過去の版は git の履歴にある)。**ばね無し版に決定** (2026-12-03) し, ばね版は削除した。下の表にある「ばね版」の列は削除前の参考値。シミュレーション用のモデルは `model/twin.xml` (MJCF) と `model/twin.urdf`。電装は [`../electronics/`](../electronics/)。
 
 v0.9 からの変更は次の 4 つです。脚, 減速機, ホイール, 電装の積層と固定は v0.9 と同じです。
 
 1. **スイッチを付けた**。後壁の下の方に押しボタン 2 つ (電源, キャリブレーション), 蓋の左前に手持ちの緊急停止。前面パネルのタクトスイッチと電源ボタンの穴はやめた
-2. **統合基板 v0.7** (`electronics/ib_kicad_v0.7/`)。コネクタを全部 JST PH にした, 入荷待ちの降圧 IC を替えた, 緊急停止の回路を足した, 手付けしにくい部品を JLC に回した
+2. **統合基板 v0.7** (`../electronics/integrated_board/`)。コネクタを全部 JST PH にした, 入荷待ちの降圧 IC を替えた, 緊急停止の回路を足した, 手付けしにくい部品を JLC に回した
 3. **部品表 v0.10** (`bom/twr_hw_v0.10_bom.xlsx`) と DigiKey に取り込む表 (`bom/twr_hw_v0.10_digikey.csv`)。2026-12-03 の時点で入荷待ちの品はありません
 4. **顔パネルは後で**。前壁の LED の窓と基板の仮の形は残し, 部品表には入れていない (使う部品が決まってから基板と部品表を別に作る)
 
-![全体図 (ばね無し版)](views/nospring/sheet_third_angle.png)
+![全体図 (ばね無し版)](views/sheet_third_angle.png)
 
 ## 1. スイッチの付け方
 
-![スイッチの付け方](views/nospring/switch_mount.png)
+![スイッチの付け方](views/switch_mount.png)
 
 ### 緊急停止 (蓋の上)
 
@@ -55,7 +55,7 @@ v0.9 からの変更は次の 4 つです。脚, 減速機, ホイール, 電装
 
 ## 2. 統合基板 v0.7
 
-![システムの全体像](electronics/ib_kicad_v0.7/out/system_v0.7.png)
+![システムの全体像](../electronics/integrated_board/out/system_v0.7.png)
 
 | 変更 | 内容 |
 |---|---|
@@ -78,7 +78,7 @@ v0.9 からの変更は次の 4 つです。脚, 減速機, ホイール, 電装
 | 全高 | 228 | **250** (緊急停止の頭, 仮の形で蓋から 22) |
 | 箱の前後 | 202 | 211 (ガードの 9 を含む)。脚を含む全長は 215 のまま |
 
-### すきま (ばね無し版, `views/nospring/mount_check.json`)
+### すきま (ばね無し版, `views/mount_check.json`)
 
 | 所 | すきま |
 |---|---|
@@ -163,21 +163,21 @@ v0.9 からの変更は次の 4 つです。脚, 減速機, ホイール, 電装
 
 | フォルダ | 内容 |
 |---|---|
-| `views/nospring/` | 全体図, 胴体の中の配置図 (後ろから見た図を足した), **スイッチの付け方 `switch_mount.png`** (ばね無し版のみ), `mount_check.json` |
+| `model/` | **シミュレーション用**: `twin.xml` (MJCF, ループを `connect` で閉じる), `twin.urdf`, `meshes/`, `model_data.json` |
+| `cad/` | 生成スクリプト。スイッチの寸法は `elec.py` の `REAR_BTN` と `ESTOP` |
+| `print_stl/` | 印刷する部品。v0.10 で `body_box.stl` (後壁の穴とガード, 前壁の穴を減らした) と `body_lid.stl` (緊急停止の穴と輪) を更新 |
+| `views/` | 全体図, 胴体の中の配置図 (後ろから見た図を足した), **スイッチの付け方 `switch_mount.png`**, `mount_check.json`, `overall_dims.json` |
+| `drawings/` | 詳細図 (断面, エンコーダ, ホイール), `exploded/` 分解図 (右脚, 電装の固定, 減速機), `leg/` 脚ユニット |
 | `videos/` | MuJoCo の検証ビデオ (mp4) と数値 (`results_*.json`) |
 | `bom/` | 部品表 `twr_hw_v0.10_bom.xlsx`, DigiKey に取り込む表 `twr_hw_v0.10_digikey.csv`, 作るスクリプト `build_bom.py` |
-| `electronics/ib_kicad_v0.7/` | 統合基板 v0.7 の KiCad 一式, JLC の BOM と CPL, システムの全体像 `out/system_v0.7.png`, README |
-| `electronics/mks/` | MKS の改造の図 (v0.9 と同じ) |
-| `nospring/` | `twin.xml`, `twin.urdf`, `meshes/`, `step/`, `print_stl/`, `leg/`, 詳細図 |
-| `*/print_stl/` | 印刷する部品。v0.10 で `body_box.stl` (後壁の穴とガード, 前壁の穴を減らした) と `body_lid.stl` (緊急停止の穴と輪) を更新 |
-| `nospring/exploded/` | 分解図 (右脚, 電装の固定, 減速機) |
-| `motor/`, `ref/` | 整理した 3506, 入力 STEP |
-| `cad/` | 生成スクリプト。スイッチの寸法は `elec.py` の `REAR_BTN` と `ESTOP` |
+| `step/`, `ref/` | STEP (組立, 部品, 3506, 入力の STEP)。大きいので git には入れない |
+| [`../electronics/integrated_board/`](../electronics/integrated_board/) | 統合基板 v0.7 の KiCad 一式, JLC の BOM と CPL, システムの全体像 `out/system_v0.7.png` |
+| [`../electronics/mks/`](../electronics/mks/) | MKS の改造の図 |
 
 ## 再生成
 
 ```
 cd cad
-bash run10.sh                    # build, model, 干渉, 自立, 全体図, 胴体の中の図, STEP, 分解図, すきま, スイッチの図
+bash run10.sh                    # 出力は ../out10_nospring (git に入れない)。できたものを model/, views/ などへコピーする。 build, model, 干渉, 自立, 全体図, 胴体の中の図, STEP, 分解図, すきま, スイッチの図
 MUJOCO_GL=egl python3 sim_video.py ../out10_nospring ../videos10   # ビデオ (ffmpeg が要る)
 ```

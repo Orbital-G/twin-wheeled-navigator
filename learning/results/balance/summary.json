@@ -6,7 +6,7 @@
  "num_envs": 2048,
  "iterations": 599,
  "train_minutes": 61.3,
- "model": "hardware/v0.10/nospring/twin.xml",
+ "model": "hardware/model/twin.xml",
  "eval_seconds": 10.0,
  "eval_envs": 2048,
  "fall_rate": 0.0098,

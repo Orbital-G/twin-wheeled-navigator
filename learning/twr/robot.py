@@ -13,9 +13,9 @@ import mujoco
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-HW_DIR = ROOT / "hardware/v0.10"  # 最新のハードウェア。版を上げたらここと cfg.py の "model" を変える
-MODEL_FILE = "twin.xml"  # MJCF のファイル名 (各版の nospring/, spring/ の中)
-DEFAULT_MODEL = HW_DIR / "nospring" / MODEL_FILE
+MODEL_DIR = ROOT / "hardware/model"  # シミュレーション用のモデル (最新版だけが置かれる)
+MODEL_FILE = "twin.xml"
+DEFAULT_MODEL = MODEL_DIR / MODEL_FILE
 
 HIP_JOINTS = ("hip_R", "hip_L")
 WHEEL_JOINTS = ("wheel_R", "wheel_L")
