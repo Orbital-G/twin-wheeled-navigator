@@ -54,27 +54,14 @@ KiCad 7 で開く。`twr_ib.kicad_pro` を開けば回路図と基板の両方�
 | `3dmodels/` | KiCad の標準に無い 3D モデル (JST VH 縦型, XT60PW-M, PowerPAK SO-8 など)。見た目の確認用の簡単な形 |
 | `jlc/twr_ib_bom_jlc.csv` `jlc/twr_ib_cpl_jlc.csv` | JLCPCB の組立に出す部品表と部品位置 |
 | `jlc/cost_lines.csv` | 部品ごとの JLC の区分, 在庫, 単価 (在庫は 2026-11-29 の jlcparts のデータ) |
-| `parts.py` | **元データ**。部品, 値, フットプリント, ピンごとのネット |
-| `gen_sch.py` `gen_pcb.py` | parts.py から回路図と基板を作る |
-| `make_models.py` `render3d.py` `render_mj.py` `board_map.py` | 3D モデル作成と絵の出力 |
-| `jlc_files.py` `jlc_cost.py` | JLC 用の BOM と CPL, 費用の見積もり |
-| `out/` | 回路図 PDF, PNG, 基板の SVG, STEP, 3D の絵, ブロック色分けの配置図 (`board_map.png`), システムの全体像 (`system_v0.7.png`) |
-| `system/system_v0.7.py` | システムの全体像の絵を作る |
+| [`../../docs/electronics/integrated_board/`](../../docs/electronics/integrated_board/) | 回路図 PDF, PNG, 基板の SVG, 3D の絵, ブロック色分けの配置図 (`board_map.png`), システムの全体像 (`system_v0.7.png`) |
+| `out/twr_ib.step` | 基板の STEP (大きいので git には入れない) |
 
 部品表 (Excel と DigiKey 取り込み用の CSV) はロボット全体の部品表にまとめた (`hardware/bom/`)。
 
 ## 作り直し方
 
-```
-python3 make_models.py
-python3 gen_sch.py
-python3 gen_pcb.py
-python3 jlc_files.py
-python3 jlc_cost.py
-kicad-cli sch export netlist -o twr_ib.net twr_ib.kicad_sch
-```
-
-`gen_sch.py` と `gen_pcb.py` は既存の `twr_ib.kicad_sch` と `twr_ib.kicad_pcb` を上書きする。KiCad の画面で手を入れた後は実行しないこと (先に別名で保存しておく)。
+回路図と基板は生成スクリプト (parts.py → gen_sch.py / gen_pcb.py) で作ったが, スクリプトはリポジトリに置かない (git の履歴にある)。これからは KiCad で直接編集する。
 
 ## 確認したこと (v0.7)
 

@@ -21,7 +21,6 @@ hardware/**/print/
 # CAD スクリプトの出力先 (run10.sh)
 hardware/out*/
 out*_nospring/
-hardware/**/print_stl/
 
 # --- KiCad の一時ファイル ---
 *.kicad_prl
@@ -38,8 +37,8 @@ wandb/
 
 # 録画は learning/media/ の最新版だけ git に入れる
 !learning/media/*.mp4
-# ハードウェアの検証ビデオ (各版の videos/) は git に入れる
-!hardware/**/videos/*.mp4
+# 資料のビデオは git に入れる
+!docs/videos/*.mp4
 
 # Claude への指示書 (この Mac だけに置く。push しない)
 CLAUDE.md
