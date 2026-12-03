@@ -1,6 +1,6 @@
 # TWIN
 
-**T**win-**W**heeled **I**nverted-pendulum with **N**imble legs
+**T**win-**W**heeled **I**nverted-pendulum  **N**avigator
 
 足先にタイヤを持つ2脚の倒立振子型ジャンプロボット
 
