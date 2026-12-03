@@ -1,5 +1,6 @@
 # --- OS / editor ---
 .DS_Store
+~$*
 .vscode/
 .idea/
 
@@ -16,7 +17,7 @@ __pycache__/
 *.STP
 *.zip
 *.3mf
-hardware/print/
+hardware/**/print/
 hardware/**/print_stl/
 
 # --- KiCad の一時ファイル ---
@@ -34,3 +35,5 @@ wandb/
 
 # 録画は learning/media/ の最新版だけ git に入れる
 !learning/media/*.mp4
+# ハードウェアの検証ビデオ (各版の videos/) は git に入れる
+!hardware/**/videos/*.mp4

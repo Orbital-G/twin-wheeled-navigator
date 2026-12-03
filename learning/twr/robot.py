@@ -13,7 +13,8 @@ import mujoco
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-DEFAULT_MODEL = ROOT / "hardware/v0.5.1/nospring/robot.xml"
+HW_DIR = ROOT / "hardware/v0.10"  # 最新のハードウェア。版を上げたらここと cfg.py の "model" を変える
+DEFAULT_MODEL = HW_DIR / "nospring/robot.xml"
 
 HIP_JOINTS = ("hip_R", "hip_L")
 WHEEL_JOINTS = ("wheel_R", "wheel_L")

@@ -1,0 +1,29 @@
+{
+ "01_stand": {
+  "trim_pitch_deg": 3.2,
+  "max_pitch_deg": 0.4,
+  "max_wheel_tau": 0.12,
+  "max_hip_tau": 1.1,
+  "fell": false
+ },
+ "02_push": {
+  "trim_pitch_deg": 3.3,
+  "max_pitch_deg": 17.4,
+  "max_wheel_tau": 0.116,
+  "max_hip_tau": 0.95,
+  "fell": false
+ },
+ "03_crouch": {
+  "trim_pitch_deg": 3.3,
+  "max_pitch_deg": 0.9,
+  "max_wheel_tau": 0.116,
+  "max_hip_tau": 0.95,
+  "fell": false
+ },
+ "04_jump": {
+  "clearance_cm": 3.3,
+  "body_rise_cm": 6.3,
+  "push_s": 0.121,
+  "flight_s": 0.157
+ }
+}

@@ -15,6 +15,7 @@ import mujoco
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PASSIVE = ["knee_passive_R", "spring_R", "knee_passive_L", "spring_L"]
 HIPS = ("hip_R", "hip_L")
@@ -162,7 +163,8 @@ def main():
     a = ap.parse_args()
     import genesis as gs
     gs.init(backend=getattr(gs, a.backend), logging_level="error")
-    xml = ROOT / f"hardware/v0.5.1/{a.model}/robot.xml"
+    from twr.robot import HW_DIR
+    xml = HW_DIR / a.model / "robot.xml"
     eqs = loop_anchors(mujoco.MjModel.from_xml_path(str(xml)))
     sc = Scenario(T=0.4, amp=a.amp, freq=3.0, gravity=True)
     tm, qm, vm, _ = run_mujoco(xml, sc, eqs)

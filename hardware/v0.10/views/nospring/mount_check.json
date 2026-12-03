@@ -1,0 +1,92 @@
+{
+ "battery_path_box": {
+  "x": [
+   70.0,
+   97.0
+  ],
+  "y": [
+   -17.0,
+   17.0
+  ],
+  "z": [
+   12.0,
+   51.5
+  ]
+ },
+ "battery_path_hits_lt_1mm": [],
+ "clearance_mm": {
+  "IB_bracket_0 - IB_J2_VH_R": 53.24,
+  "IB_bracket_1 - IB_J3_VH_L": 38.6,
+  "IB_bracket_2 - IB_XT60": 28.11,
+  "IB_bracket_3 - IB_J10_IDC_2x20": 3.11,
+  "Pi_shelf - body_box": 0.0,
+  "RPi4_board - body_lid": 4.6,
+  "battery_4S - FP_board": 2.0,
+  "cable_USB_MKS0 - body_box": 1.75,
+  "cable_USB_MKS1 - body_box": 3.16,
+  "ribbon_40P - Pi_shelf": 0.3,
+  "USB_plug_A_to_MKS0 - battery_4S": 29.67,
+  "USB_plug_A_to_MKS1 - battery_4S": 21.67,
+  "cable_USB_MKS0 - battery_4S": 4.75,
+  "cable_USB_MKS1 - battery_4S": 6.75,
+  "ESTOP_body - battery_4S": 7.81,
+  "ESTOP_body - FP_board": 3.54,
+  "ESTOP_body - RPi4_board": 9.75,
+  "ESTOP_body - Pi_shelf": 6.22,
+  "ESTOP_body - cable_USB_MKS0": 56.03,
+  "ESTOP_body - body_box": 6.5,
+  "ESTOP_head - ins_M3_lid_1": 11.57,
+  "SW_power_button - act_shell_back_cup_L": 16.75,
+  "SW_cal_button - act_shell_back_cup_R": 16.75,
+  "SW_power_button - act_shell_ring_cap_L": 24.83,
+  "SW_cal_button - act_shell_ring_cap_R": 24.84,
+  "SW_power_button - SW_cal_button": 14.01,
+  "IB_J12_PH2 - IB_bracket_1": 13.7,
+  "IB_J13_PH2 - IB_bracket_0": 13.15,
+  "IB_J14_PH2 - IB_bracket_3": 4.7,
+  "IB_J9_PH3 - IB_bracket_1": 1.53,
+  "IB_J4_PH6 - IB_bracket_2": 6.95,
+  "IB_J14_PH2 - IB_J10_IDC_2x20": 0.7,
+  "IB_J11_PH4 - IB_IMU_qwiic": 0.58,
+  "IB_J11_PH4 - ribbon_40P": 2.5,
+  "IB_J14_PH2 - ribbon_40P": 5.17,
+  "IB_J12_PH2 - Pi_shelf": 27.7,
+  "IB_J4_PH6 - Pi_shelf": 27.7
+ },
+ "estop": {
+  "xy": [
+   84.0,
+   34.0
+  ],
+  "hole_d": 16.4,
+  "lid_t_at_hole": 4.0,
+  "below_lid_mm": 34.5,
+  "battery_top": 12.0
+ },
+ "rear_buttons": {
+  "z": -40.0,
+  "y": [
+   12.0,
+   -12.0
+  ],
+  "hole_d": 7.4
+ },
+ "corbel_x_ranges": [
+  [
+   -11.21,
+   -3.21
+  ],
+  [
+   4.0,
+   12.0
+  ],
+  [
+   50.71,
+   58.71
+  ],
+  [
+   56.0,
+   64.0
+  ]
+ ]
+}

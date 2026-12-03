@@ -1,6 +1,6 @@
 # learning — 二輪倒立ロボットの学習パッケージ
 
-Genesis (並列シミュレーション) + rsl_rl (PPO)。モデルは `hardware/v0.5.1/nospring/robot.xml` を直接読む。
+Genesis (並列シミュレーション) + rsl_rl (PPO)。モデルは最新のハードウェア (`hardware/v0.10/nospring/robot.xml`) を直接読む。版は `twr/robot.py` の `HW_DIR` と `twr/cfg.py` の `model` で決める。
 
 ## 構成
 
