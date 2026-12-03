@@ -1,7 +1,7 @@
 {
  "exp": "balance",
  "date": "2026-12-03 14:51",
- "commit": "a2d08ae",
+ "commit": "8482efe",
  "machine": "MacBook-Air-76.local (Darwin, mps)",
  "num_envs": 2048,
  "iterations": 599,
