@@ -2,7 +2,7 @@
 
 | フォルダ | 中身 |
 |---|---|
-| [`integrated_board/`](integrated_board/README.md) | 統合基板 **v0.7** (KiCad 一式, JLC の BOM と CPL)。Raspberry Pi 4, MKS ESP32 FOC x2, IMU, 電源, 緊急停止をつなぐ |
+| [`integrated_board/`](integrated_board/README.md) | 統合基板 **v0.8** (KiCad 一式, 配線済み, ガーバー, JLC の BOM と CPL)。Raspberry Pi 4, MKS ESP32 FOC x2, IMU, 電源, 緊急停止をつなぐ |
 
 ![システムの全体像](../docs/electronics/integrated_board/system_v0.7.png)
 

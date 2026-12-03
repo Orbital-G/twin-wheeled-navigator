@@ -53,7 +53,7 @@ v0.9 からの変更は次の 4 つです。脚, 減速機, ホイール, 電装
 
 前面パネル用だったタクトスイッチ 3 つと電源ボタンの穴は無くしました。LED の窓と前面パネル基板 (仮の形) のボス 4 つは残してあります。
 
-## 2. 統合基板 v0.7
+## 2. 統合基板 v0.7 (回路は最新の v0.8 も同じ。v0.8 は配線をした版)
 
 ![システムの全体像](../docs/electronics/integrated_board/system_v0.7.png)
 
@@ -168,4 +168,4 @@ v0.9 からの変更は次の 4 つです。脚, 減速機, ホイール, 電装
 | `bom/` | 部品表 `twr_hw_v0.10_bom.xlsx`, DigiKey に取り込む表 `twr_hw_v0.10_digikey.csv` |
 | `step/`, `ref/` | STEP (組立, 部品, 3506, 入力の STEP)。大きいので git には入れない |
 | [`../docs/`](../docs/) | 全体図 (`views/`), 詳細図・分解図 (`drawings/`), MuJoCo の検証ビデオ (`videos/`), 電装の図 |
-| [`../electronics/`](../electronics/) | 統合基板 v0.7 (KiCad 一式, JLC の BOM と CPL) |
+| [`../electronics/`](../electronics/) | 統合基板 v0.8 (KiCad 一式, ガーバー, JLC の BOM と CPL) |

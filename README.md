@@ -14,7 +14,7 @@
 | パス | 中身 |
 |---|---|
 | [`hardware/`](hardware/README.md) | メカ(v0.10)：シミュレーション用モデル `model/twin.xml`, 印刷する部品 `print_stl/`, 部品表 `bom/` |
-| [`electronics/`](electronics/README.md) | 電装（統合基板 v0.7 (KiCad)） |
+| [`electronics/`](electronics/README.md) | 電装（統合基板 v0.8 (KiCad, 配線済み)） |
 | [`docs/`](docs/README.md) | 資料：全体図, 詳細・分解図, MuJoCo の検証ビデオ, 回路図, MKS の改造図 |
 | [`learning/`](learning/README.md) | 制御の学習 (Genesis + rsl_rl)。学習済みポリシーは `learning/results/`, 録画は [`learning/media/`](learning/media/README.md) |
 | [`raspi/`](raspi/README.md) | Raspberry Pi 4 で動かすコード (これから) |
