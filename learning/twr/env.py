@@ -293,7 +293,9 @@ class TwrEnv:
         self.jump_peak = torch.where(act, torch.maximum(self.jump_peak, gain), self.jump_peak)
         self.jump_air_t += (act & self.in_air).to(gs.tc_float) * self.dt
         i = self.cmd_names.index("jump")
-        self.commands[:, i] = torch.where(act, 1.0 - self.jump_elapsed / jc["window_s"], torch.zeros_like(gain))
+        # 観測の合図は着地に関係なく window_s の間出す (Pi は着地を知らないので同じにする)。報酬だけ着地で止める
+        jumping = self.jumping
+        self.commands[:, i] = torch.where(jumping, 1.0 - self.jump_elapsed / jc["window_s"], torch.zeros_like(gain))
 
     def _reset_idx(self, mask):
         if not mask.any():

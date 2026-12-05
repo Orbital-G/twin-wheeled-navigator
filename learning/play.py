@@ -80,6 +80,7 @@ def main():
                 if s[5] and s[0] not in started:          # 台本のジャンプの合図 (1 回だけ)
                     started.add(s[0])
                     env.jump_elapsed[:] = 0.0
+                    env.jump_landed[:] = False
                     peak[s[0]] = 0.0
             obs, _, done, _ = env.step(policy(obs["policy"]))
             if drive and env.jumping[0]:
