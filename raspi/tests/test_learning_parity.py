@@ -48,5 +48,5 @@ def test_obs_matches_genesis_env():
         st = RobotState(ang_vel=env.base_ang_vel[i].numpy(), gravity=env.projected_gravity[i].numpy(),
                         hip_pos=env.hip_pos[i].numpy(), hip_vel=env.hip_vel[i].numpy(),
                         wheel_vel=env.wheel_vel[i].numpy())
-        mine = ob(st, env.commands[i].numpy(), env.last_actions[i].numpy())
+        mine = ob(st, env.commands[i].numpy() - np.array(pol.meta["command_offset"]), env.last_actions[i].numpy())
         assert np.allclose(mine, obs["policy"][i].numpy(), atol=1e-5), (mine, obs["policy"][i].numpy())

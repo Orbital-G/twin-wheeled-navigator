@@ -1,6 +1,7 @@
 """学習。
 
   python learning/train.py --exp balance_dr                  # 既定: CUDA があれば 4096 env, Mac (Metal) は 2048 env
+  python learning/train.py --exp drive --task drive          # 車高とジャンプの指令あり (DualSense で操作する用)
   python learning/train.py --exp balance --max_iterations 50 --num_envs 256   # 動作確認
 
 出力:
@@ -16,6 +17,8 @@ from twr.common import LOGS, RESULTS, init_genesis, default_num_envs, git_rev, m
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exp", default="balance_dr")
+    ap.add_argument("--task", default="balance", choices=["balance", "drive"],
+                    help="balance: 速度と旋回だけ / drive: 車高とジャンプの指令も (DualSense 用)")
     ap.add_argument("--num_envs", type=int, default=None)
     ap.add_argument("--max_iterations", type=int, default=1500)
     ap.add_argument("--backend", default="auto", choices=["auto", "gpu", "cpu"])
@@ -38,7 +41,7 @@ def main():
         shutil.rmtree(log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
 
-    cfgs = default_cfgs()
+    cfgs = default_cfgs(a.task)
     cfgs["train"]["run_name"] = a.exp
     save_yaml(log_dir / "cfgs.yaml", cfgs)
     print(f"[train] exp={a.exp} envs={n} device={device} commit={git_rev()}")

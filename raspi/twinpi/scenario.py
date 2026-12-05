@@ -38,6 +38,32 @@ FULL = [
 ]
 FULL_DURATION = 36.0
 
+# 車高とジャンプの指令がある方策 (drive) 用。DualSense と同じ指示 (h, jump) を UDP の形で入れる
+DRIVE = [
+    (0.0, "hold", None),
+    (2.6, "hip_push", 0.6),
+    (3.0, "btn_down", None),
+    (6.2, "btn_up", None),
+    (6.3, "hip_push", 0.0),
+    (7.0, "btn_down", None),
+    (7.15, "btn_up", None),
+    (7.3, "release", None),
+    (9.0, "udp", {"vx": 0.3, "wz": 0.0}),
+    (11.0, "udp", {"vx": 0.3, "wz": -1.0}),            # ハンドルを右に切る
+    (13.0, "udp", {"vx": 0.0, "wz": 0.0, "h": 0.14}),  # しゃがむ
+    (15.0, "udp", {"vx": 0.0, "wz": 0.0, "h": 0.19}),  # 伸びる
+    (17.0, "udp", {"vx": 0.0, "wz": 0.0, "h": 0.173}),
+    (18.0, "udp", {"jump": 1}),                        # その場でジャンプ
+    (20.5, "udp", {"vx": 0.3, "wz": 0.0}),
+    (21.5, "udp", {"jump": 1}),                        # 走りながらジャンプ
+    (23.5, "udp", {"vx": -0.3, "wz": 1.0}),
+    (25.5, "udp", {"vx": 0.0, "wz": 0.0}),
+    (26.0, "push", (4.0, 0.0, 0.0)),
+    (28.0, "udp", {"jump": 1}),
+    (30.5, "udp", {"cmd": "stop"}),
+]
+DRIVE_DURATION = 31.5
+
 # udp の速度指令は 0.5 s 来ないと 0 になるので, 同じ指令を送り続ける (teleop.py と同じ)
 UDP_REPEAT_S = 0.1
 
@@ -70,8 +96,9 @@ class Scenario:
                 self.gpio.cal_pressed = False
             elif op == "udp":
                 self.cmds.inject(dict(arg))
-                self.last_udp = dict(arg) if ("vx" in arg or "wz" in arg) else self.last_udp
-                self.t_udp = t
+                if "vx" in arg or "wz" in arg:
+                    self.last_udp = dict(arg)
+                    self.t_udp = t
             elif op == "estop":
                 w.power_ok = False
             elif op == "estop_off":

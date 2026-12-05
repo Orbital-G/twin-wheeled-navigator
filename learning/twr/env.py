@@ -6,6 +6,9 @@
   policy     (実機で取れるものだけ): 角速度, 重力方向, 指令, hip 角・角速度, 車輪角速度, 前回の行動
   privileged (critic だけ): ベースの並進速度, 高さ, ドメインランダム化の値
 ドメインランダム化と外乱 (cfg の domain_rand): 質量, 重心, 摩擦, 車輪トルク, hip の PD, 遅れ, IMU の傾き, 押し
+指令 (cfg の command): vx, yaw_rate は必ず。height (車高) と jump があれば足す (exp drive)。
+  height: 胴体の高さの目標 m。観測は (h - 立ち姿勢の高さ) * 10
+  jump  : 跳べという合図。合図から window_s の間だけ 1 → 0 へ減る値を観測に入れる (Pi でも同じ値を作る)
 """
 from __future__ import annotations
 
@@ -44,6 +47,7 @@ class TwrEnv:
         self.device = gs.device
         self.dt = ec["control_dt"]
         self.max_episode_length = math.ceil(ec["episode_length_s"] / self.dt)
+        self.cmd_names = ["vx", "wz"] + [k for k in ("height", "jump") if self.cc.get(k)]
         self.dr = cfgs.get("domain_rand") or {"enabled": False}
         self.use_dr = bool(self.dr.get("enabled", False))
 
@@ -100,11 +104,26 @@ class TwrEnv:
         self.base_com0 = e.get_links_COM([L.idx_local]).reshape(-1, 3)[0].clone()
         names = [l.name for l in e.links]
         self.fric_links = [names.index(n) for n in ("world", "wheel_R", "wheel_L")]  # 床は world に付いている
+        self.wheel_links = [names.index(n) for n in ("wheel_R", "wheel_L")]
+        # 指令の観測の変換: (指令 - offset) * scale
+        s = self.oc["scales"]
+        off = {"vx": 0.0, "wz": 0.0, "height": self.base_z0, "jump": 0.0}
+        sc = {"vx": s["lin_vel"], "wz": s["yaw_rate"], "height": s.get("height", 10.0), "jump": 1.0}
+        self.cmd_offset = t([off[k] for k in self.cmd_names])
+        self.cmd_scale = t([sc[k] for k in self.cmd_names])
+        self.hip_offset = float(self.ec.get("hip_action_offset", 0.0))
 
     def _alloc(self):
         n, z = self.num_envs, lambda *s: torch.zeros((self.num_envs, *s), dtype=gs.tc_float, device=gs.device)
         self.actions, self.last_actions = z(4), z(4)
-        self.commands = z(2)
+        self.commands = z(len(self.cmd_names))
+        self.jump_elapsed = torch.full((n,), 1e3, dtype=gs.tc_float, device=gs.device)  # 合図からの秒数
+        self.in_air = torch.zeros(n, dtype=torch.bool, device=gs.device)
+        self.wheel_clear = z()
+        self.jump_landed = torch.zeros(n, dtype=torch.bool, device=gs.device)
+        self.jump_peak = z()
+        self.jump_air_t = z()
+        self.jump_stats = {"n": 0, "air": 0, "gain_sum": 0.0}
         self.base_pos, self.base_quat = z(3), z(4)
         self.base_lin_vel, self.base_ang_vel, self.projected_gravity = z(3), z(3), z(3)
         self.hip_pos, self.hip_vel, self.wheel_vel = z(2), z(2), z(2)
@@ -130,7 +149,7 @@ class TwrEnv:
         self.act_hist[:, 0] = self.actions
         a = self.act_hist[torch.arange(self.num_envs, device=gs.device), self.latency]
         e = self.robot.entity
-        hip_tgt = torch.clip(a[:, :2] * self.ec["hip_action_scale"], self.hip_lo, self.hip_hi)
+        hip_tgt = torch.clip(self.hip_offset + a[:, :2] * self.ec["hip_action_scale"], self.hip_lo, self.hip_hi)
         e.control_dofs_position(hip_tgt, self.hip_dofs)
         e.control_dofs_force(a[:, 2:] * self.wheel_tau_max * self.wheel_scale, self.wheel_dofs)
         if self.use_dr and self.dr["push_interval_s"] > 0:
@@ -141,6 +160,7 @@ class TwrEnv:
 
         self.episode_length_buf += 1
         self._update_state()
+        self._update_jump()
 
         self.rew_buf.zero_()
         timeout = self.episode_length_buf >= self.max_episode_length
@@ -159,6 +179,12 @@ class TwrEnv:
             "/err/lin_vel": torch.abs(self.commands[:, 0] - self.base_lin_vel[:, 0]).mean(),
             "/err/yaw_rate": torch.abs(self.commands[:, 1] - self.base_ang_vel[:, 2]).mean(),
         }
+        if "height" in self.cmd_names:
+            self.extras["log"]["/err/height"] = torch.abs(self.h_target - self.base_pos[:, 2]).mean()
+        if "jump" in self.cmd_names and self.jump_stats["n"]:
+            js = self.jump_stats
+            self.extras["log"]["/jump/air_rate"] = js["air"] / js["n"]
+            self.extras["log"]["/jump/clear_cm"] = 100 * js["gain_sum"] / js["n"]
         self._reset_idx(self.reset_buf)
         self.last_actions = self.actions.clone()
         return self.get_observations(), self.rew_buf.clone(), self.reset_buf.clone(), self.extras
@@ -192,11 +218,10 @@ class TwrEnv:
                 return x
             return x + (torch.rand_like(x) * 2 - 1) * nz[key]
 
-        cmd_scale = torch.tensor([s["lin_vel"], s["yaw_rate"]], device=gs.device, dtype=gs.tc_float)
         policy = torch.cat([
             noisy(self.base_ang_vel, "ang_vel") * s["ang_vel"],
             noisy(transform_by_quat(self.projected_gravity, self.imu_quat), "gravity"),
-            self.commands * cmd_scale,
+            (self.commands - self.cmd_offset) * self.cmd_scale,
             noisy(self.hip_pos, "hip_pos") * s["hip_pos"],
             noisy(self.hip_vel, "hip_vel") * s["hip_vel"],
             noisy(self.wheel_vel, "wheel_vel") * s["wheel_vel"],
@@ -211,7 +236,64 @@ class TwrEnv:
         n = self.num_envs
         c = torch.stack([_rand(*self.cc["lin_vel_x"], (n,)), _rand(*self.cc["yaw_rate"], (n,))], dim=-1)
         c *= (torch.rand(n, device=gs.device) > self.cc["zero_prob"]).unsqueeze(-1)
-        self.commands = torch.where(mask.unsqueeze(-1), c, self.commands)
+        self.commands[:, :2] = torch.where(mask.unsqueeze(-1), c, self.commands[:, :2])
+        if "height" in self.cmd_names:
+            hc = self.cc["height"]
+            h = _rand(*hc["range"], (n,))
+            h = torch.where(torch.rand(n, device=gs.device) < hc["nominal_prob"], torch.full_like(h, self.base_z0), h)
+            i = self.cmd_names.index("height")
+            self.commands[:, i] = torch.where(mask, h, self.commands[:, i])
+
+    @property
+    def h_target(self):
+        if "height" in self.cmd_names:
+            return self.commands[:, self.cmd_names.index("height")]
+        return torch.full((self.num_envs,), self.base_z0, dtype=gs.tc_float, device=gs.device)
+
+    @property
+    def jumping(self):
+        """合図から window_s の間。"""
+        if "jump" not in self.cmd_names:
+            return torch.zeros(self.num_envs, dtype=torch.bool, device=gs.device)
+        return self.jump_elapsed < self.cc["jump"]["window_s"]
+
+    @property
+    def jump_active(self):
+        """合図の間で, まだ着地していない。"""
+        return self.jumping & ~self.jump_landed
+
+    def _update_jump(self):
+        # 両輪の中心が床から半径 + 4 mm より上 (平らな床だけ)。接触力は 1 ステップごとにちらつくので使わない
+        was_air = self.in_air
+        wz = self.robot.entity.get_links_pos()[:, self.wheel_links, 2]
+        self.wheel_clear = (wz - self.info.wheel_radius).min(-1).values * (self.episode_length_buf > int(0.3 / self.dt))
+        self.in_air = self.wheel_clear > 0.004
+        if "jump" not in self.cmd_names:
+            return
+        jc = self.cc["jump"]
+        was = self.jumping
+        self.jump_elapsed += self.dt
+        # 終わった跳躍を集計
+        ended = was & ~self.jumping
+        if ended.any():
+            self.jump_stats["n"] += int(ended.sum())
+            self.jump_stats["air"] += int((ended & (self.jump_air_t > 0.05)).sum())
+            self.jump_stats["gain_sum"] += float((self.jump_peak[ended]).sum())
+        # 新しい合図 (置いた直後と, 前の跳躍の後の着地の間は出さない)
+        ok = (~self.jumping) & (self.jump_elapsed > jc["window_s"] + jc["min_gap_s"]) & \
+             (self.episode_length_buf > int(1.0 / self.dt))
+        new = ok & (torch.rand(self.num_envs, device=gs.device) < self.dt / jc["interval_s"])
+        self.jump_elapsed = torch.where(new, torch.zeros_like(self.jump_elapsed), self.jump_elapsed)
+        self.jump_peak = torch.where(new, torch.zeros_like(self.jump_peak), self.jump_peak)
+        self.jump_air_t = torch.where(new, torch.zeros_like(self.jump_air_t), self.jump_air_t)
+        self.jump_landed &= ~new
+        self.jump_landed |= self.jumping & was_air & ~self.in_air   # 1 回目の着地。合図 1 回につき跳ぶのは 1 回
+        act = self.jump_active
+        gain = self.wheel_clear.clamp(min=0)   # 跳んだ高さ = 低い方の車輪が床から離れた高さ
+        self.jump_peak = torch.where(act, torch.maximum(self.jump_peak, gain), self.jump_peak)
+        self.jump_air_t += (act & self.in_air).to(gs.tc_float) * self.dt
+        i = self.cmd_names.index("jump")
+        self.commands[:, i] = torch.where(act, 1.0 - self.jump_elapsed / jc["window_s"], torch.zeros_like(gain))
 
     def _reset_idx(self, mask):
         if not mask.any():
@@ -252,6 +334,10 @@ class TwrEnv:
             self._randomize(mask)
         self.episode_length_buf.masked_fill_(mask, 0)
         self._resample_commands(mask)
+        self.jump_elapsed.masked_fill_(mask, 1e3)
+        self.jump_landed.masked_fill_(mask, False)
+        if "jump" in self.cmd_names:
+            self.commands[:, self.cmd_names.index("jump")].masked_fill_(mask, 0.0)
 
         cnt = mask.sum().clamp(min=1)
         self.extras["episode"] = {f"rew_{k}": (v * mask).sum() / cnt / ec["episode_length_s"]
@@ -330,10 +416,31 @@ class TwrEnv:
         return torch.sum(torch.square(self.base_ang_vel[:, :2]), dim=-1)
 
     def _reward_lin_vel_z(self):
-        return torch.square(self.base_lin_vel[:, 2])
+        return torch.square(self.base_lin_vel[:, 2]) * ~self.jumping
 
     def _reward_base_height(self):
-        return torch.square(self.base_pos[:, 2] - self.base_z0)
+        return torch.square(self.base_pos[:, 2] - self.h_target) * ~self.jumping
+
+    def _reward_tracking_height(self):
+        e = torch.square(self.base_pos[:, 2] - self.h_target)
+        return torch.exp(-e / self.rc.get("height_sigma", 1e-3)) * ~self.jumping
+
+    def _reward_jump_height(self):
+        """合図の間に車輪を床から離す (5 cm で頭打ち)。胴体の高さで褒めると, 脚を伸ばして背伸びするだけで貰えてしまう。"""
+        return self.wheel_clear.clamp(0, 0.05) / 0.05 * self.jump_active
+
+    def _reward_jump_air(self):
+        """合図の間に両輪が床から離れて, 胴体が目標の高さより上にある (脚を縮めて車輪を浮かせるだけでは貰えない)。"""
+        up = self.base_pos[:, 2] > self.h_target + 0.01
+        return (self.in_air & self.jump_active & up).to(gs.tc_float)
+
+    def _reward_air_no_cmd(self):
+        """合図が無いのに, または着地した後にもう一度跳ねている (罰)。"""
+        return (self.in_air & ~self.jump_active).to(gs.tc_float)
+
+    def _reward_yaw_rate_sq(self):
+        """旋回の指令とのずれの二乗。exp の追従報酬は大きくずれると平らになり, 回り続ける癖から戻れないので足す。"""
+        return torch.square(self.commands[:, 1] - self.base_ang_vel[:, 2])
 
     def _reward_hip_pos(self):
         return torch.sum(torch.square(self.hip_pos), dim=-1)

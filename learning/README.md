@@ -12,6 +12,7 @@ Genesis (並列シミュレーション) + rsl_rl (PPO)。モデルは `hardware
 | `train.py` | 学習 → `results/<exp>/` に最新の結果 + 評価 |
 | `play.py` | 学習済みポリシーに決まった指令列を流して録画 → `media/<exp>.mp4` |
 | `tools/check_loop_closure.py` | Genesis のループ拘束を MuJoCo と比較 (モデルを変えたら実行) |
+| `tools/check_jump.py` | 脚の力だけで跳べるかを MuJoCo で調べる (hip の PD のゲインごと) |
 | `tools/media.py` | 録画の保存 (名前ごとに最新版 1 本) |
 | `tools/export_policy.py` | 方策を Pi 用の `policy.npz` に書き出す (train.py が最後に自動で呼ぶ)。TorchScript と出力が一致するか確かめる |
 | `logs/` | 学習中の全チェックポイントと tensorboard。**git に入れない** |
@@ -31,6 +32,20 @@ Genesis (並列シミュレーション) + rsl_rl (PPO)。モデルは `hardware
 |---|---|
 | `balance` | ドメインランダム化と外乱なし (最初の版, 比較用) |
 | `balance_dr` | ドメインランダム化と外乱あり (今の既定) |
+| `drive` | `--task drive`。balance_dr に車高とジャンプの指令を足したもの (DualSense で操作する用) |
+
+**drive** (`cfg.py` の `DRIVE`):
+- 指令に足すもの:
+  - 車高: 胴体の高さの目標 0.135〜0.195 m。立ち姿勢は 0.173 m
+  - ジャンプの合図: 合図から 0.7 s の間だけ 1 → 0 へ減る値。平均 4 s に 1 回、間を 0.8 s 以上あける
+- hip の行動を可動域全体に広げる: 目標 = 0.113 + a × 0.585
+- hip の PD を kp 20 / kd 0.1 にする (balance は 8 / 0.3)。kd 0.3 だと脚を速く伸ばす時のブレーキになり跳べない (`tools/check_jump.py`)
+- 報酬:
+  - 車高の追従
+  - 合図の間: 胴体を上げる (12 cm で頭打ち)、両輪が浮いて胴体が目標より上にある
+  - 合図が無いのに浮くと罰
+  - 合図の間は高さと上下の速度の罰を止める
+- 両輪が浮いているかは、車輪の中心の高さ (半径 + 4 mm より上) で決める。接触力は 1 ステップごとにちらつくので使わない
 
 ## 実行
 

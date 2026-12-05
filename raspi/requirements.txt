@@ -1,8 +1,9 @@
 # Raspberry Pi OS (bookworm) では apt で入れる (pip は使わない):
-#   sudo apt install python3-numpy python3-yaml python3-serial python3-smbus2 python3-gpiozero python3-lgpio
+#   sudo apt install python3-numpy python3-yaml python3-serial python3-smbus2 python3-gpiozero python3-lgpio python3-evdev
 # Mac でシミュレーションとテストをする時は conda env garage に入っているもの (numpy, PyYAML, mujoco) と pytest
 numpy
 PyYAML
 pyserial
 smbus2
 gpiozero
+evdev            # DualSense (Pi だけ)

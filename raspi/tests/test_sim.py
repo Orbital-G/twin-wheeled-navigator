@@ -119,3 +119,43 @@ def test_mks_watchdog_cuts_torque(setup):
     for f in world.mks.values():
         assert f.flags & P.F_WATCHDOG
         assert f.enable == 0 and all(abs(x) < 1e-9 for x in f.tau)
+
+
+def test_drive_scenario():
+    """drive の方策 (車高とジャンプ): 走る, ハンドル, しゃがむ, 伸びる, ジャンプ 3 回。転ばずに跳ぶ。"""
+    cfg = load_config()
+    cfg["policy"]["exp"] = "drive"
+    path = policy_path(cfg)
+    if not path.exists():
+        pytest.skip("learning/results/drive/policy.npz が無い")
+    policy = NumpyPolicy(path)
+    res, track = run.run_sim(_cfg_tmp(cfg), policy, verbose=False)
+    assert res["falls"] == 0
+    assert res["height_err"] < 0.015
+    assert len(res["jumps"]) == 3
+    assert all(j["air_s"] > 0.03 for j in res["jumps"]), res["jumps"]   # 3 回とも両輪が浮く
+
+
+def test_dualsense_commands_reach_policy(setup):
+    """DualSense の指示 (h, jump) が方策の指令になる。車高はゆっくり変わり, ジャンプの合図は 1 → 0 へ減る。"""
+    cfg, _ = setup
+    meta = {"command_names": ["vx", "wz", "height", "jump"], "command_offset": [0, 0, 0.173, 0],
+            "nominal_height": 0.173, "height_range": [0.135, 0.195], "jump_window_s": 0.7, "jump_min_gap_s": 0.8}
+    c = Controller.__new__(Controller)      # 方策も MKS も要らない部分だけを試す
+    c.meta, c.c = meta, cfg["control"]
+    c.cmd_names, c.h_nom, c.h_range = meta["command_names"], 0.173, meta["height_range"]
+    c.h_target = c.h_cmd = 0.173
+    c.jump_window, c.jump_gap, c.t_jump = 0.7, 0.8, -1e9
+    c.cmd = np.zeros(2)
+    c.cmd_target = np.zeros(2)
+    c.cmd_rate = np.array([1.0, 4.0])
+    c.t_cmd = 0.0
+    c.h_target = 0.14
+    for k in range(100):                      # 0.1 s ごとに指示が来る (タイムアウトしない)
+        c.t_cmd = k * 0.01
+        c._update_command(k * 0.01, 0.01)
+    assert abs(c.h_cmd - 0.14) < 1e-9         # 0.15 m/s なので 0.033 m は 0.22 s で届く
+    c.t_jump = 1.0
+    v = c.command_vector(1.35)
+    assert abs(v[3] - 0.5) < 1e-9 and v[2] == c.h_cmd
+    assert c.command_vector(1.71)[3] == 0.0

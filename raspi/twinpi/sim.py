@@ -43,6 +43,8 @@ class World:
         self.push_force = np.zeros(3)  # 胴体を押す力 (N, 世界座標)
         self.push_until = -1.0
         self.mks = {}
+        self.floor = self.m.geom("floor").id
+        self.wheel_bodies = {self.m.body("wheel_R").id, self.m.body("wheel_L").id}
         self.reset()
 
     def reset(self, tilt=0.0):
@@ -98,6 +100,18 @@ class World:
     def push(self, force_xyz, duration=0.1):
         self.push_force = np.asarray(force_xyz, dtype=np.float64)
         self.push_until = self.t + duration
+
+    def wheels_in_air(self):
+        """両輪とも床に触れていない。"""
+        for i in range(self.d.ncon):
+            c = self.d.contact[i]
+            g = {int(c.geom1), int(c.geom2)}
+            if self.floor in g and any(self.m.geom_bodyid[x] in self.wheel_bodies for x in g):
+                return False
+        return True
+
+    def base_height(self):
+        return float(self.d.xpos[self.base][2])
 
     def tilt(self):
         R = self.d.xmat[self.base].reshape(3, 3)

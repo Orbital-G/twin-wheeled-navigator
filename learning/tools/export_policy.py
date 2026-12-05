@@ -23,7 +23,7 @@ from twr.robot import ROOT, load_info  # noqa: E402
 OBS_LAYOUT = [
     ("ang_vel", 3, "ang_vel"),        # 胴体の角速度 (胴体座標, rad/s)
     ("gravity", 3, None),             # 重力の向き (胴体座標, 単位ベクトル)
-    ("commands", 2, None),            # [vx m/s, yaw rate rad/s] (スケールは lin_vel, yaw_rate)
+    ("commands", None, None),         # [vx m/s, yaw rate rad/s, (車高 m), (ジャンプの合図 1→0)]。(指令 - offset) * scale
     ("hip_pos", 2, "hip_pos"),        # [R, L] rad
     ("hip_vel", 2, "hip_vel"),        # [R, L] rad/s
     ("wheel_vel", 2, "wheel_vel"),    # [R, L] rad/s
@@ -51,20 +51,32 @@ def export(exp: str) -> pathlib.Path:
     info = load_info(ROOT / cfgs["env"]["model"])
     ec, oc = cfgs["env"], cfgs["obs"]
     s = oc["scales"]
-    scales = {"ang_vel": s["ang_vel"], "gravity": 1.0, "commands": [s["lin_vel"], s["yaw_rate"]],
+    cc = cfgs["command"]
+    cmd_names = ["vx", "wz"] + [k for k in ("height", "jump") if cc.get(k)]
+    off = {"vx": 0.0, "wz": 0.0, "height": float(info.base_init_pos[2]), "jump": 0.0}
+    sc = {"vx": s["lin_vel"], "wz": s["yaw_rate"], "height": s.get("height", 10.0), "jump": 1.0}
+    scales = {"ang_vel": s["ang_vel"], "gravity": 1.0, "commands": [sc[k] for k in cmd_names],
               "hip_pos": s["hip_pos"], "hip_vel": s["hip_vel"], "wheel_vel": s["wheel_vel"], "last_actions": 1.0}
     meta = {
         "exp": exp,
         "n_layers": len(layers),
         "activation": act,
         "norm_eps": eps,
-        "obs_layout": [[n, k] for n, k, _ in OBS_LAYOUT],
+        "obs_layout": [[n, k if k is not None else len(cmd_names)] for n, k, _ in OBS_LAYOUT],
+        "task": cfgs.get("task", "balance"),
+        "command_names": cmd_names,
+        "command_offset": [off[k] for k in cmd_names],
+        "nominal_height": float(info.base_init_pos[2]),
+        "height_range": cc["height"]["range"] if cc.get("height") else None,
+        "jump_window_s": cc["jump"]["window_s"] if cc.get("jump") else None,
+        "jump_min_gap_s": cc["jump"]["min_gap_s"] if cc.get("jump") else None,
         "obs_scales": scales,
         "num_obs": int(arrays["norm_mean"].shape[0]),
         "num_actions": int(arrays[f"w{len(layers) - 1}"].shape[0]),
         "action_order": ["hip_R", "hip_L", "wheel_R", "wheel_L"],
         "control_dt": ec["control_dt"],
         "hip_action_scale": ec["hip_action_scale"],
+        "hip_action_offset": ec.get("hip_action_offset", 0.0),
         "hip_kp": ec["hip_kp"],
         "hip_kd": ec["hip_kd"],
         "hip_range": info.hip_range.tolist(),
@@ -76,7 +88,7 @@ def export(exp: str) -> pathlib.Path:
         "model": cfgs["env"]["model"],
         "domain_rand": cfgs.get("domain_rand", {"enabled": False}),
     }
-    assert meta["num_obs"] == sum(k for _, k, _ in OBS_LAYOUT), "観測の長さが env と合わない"
+    assert meta["num_obs"] == sum(k for _, k in meta["obs_layout"]), "観測の長さが env と合わない"
     out = res / "policy.npz"
     np.savez(out, meta=np.array(json.dumps(meta)), **arrays)
 

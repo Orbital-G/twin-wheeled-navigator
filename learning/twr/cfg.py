@@ -112,5 +112,56 @@ TRAIN = {
 }
 
 
-def default_cfgs():
-    return copy.deepcopy({"env": ENV, "domain_rand": DOMAIN_RAND, "obs": OBS, "command": COMMAND, "reward": REWARD, "train": TRAIN})
+# タスク drive: balance に車高とジャンプの指令を足したもの (DualSense で操作する用)
+DRIVE = {
+    "env": {
+        # hip の行動を可動域全体に広げる: 目標 = offset + a * scale。可動域 -0.47〜0.70 rad の真ん中と半分の幅
+        "hip_action_offset": 0.113,
+        "hip_action_scale": 0.585,
+        # 跳ぶには脚を速く伸ばす。kd 0.3 だと 15 rad/s で 4.5 N·m のブレーキになり跳べない (MuJoCo で車輪が 4 mm しか浮かない)。
+        # kp 20 / kd 0.1 なら 1.2 N·m のままで車輪が約 37 mm, 0.2 s 浮く (learning/tools/check_jump.py)
+        "hip_kp": 20.0,
+        "hip_kd": 0.1,
+    },
+    "command": {
+        # 胴体の高さの目標 m (立ち姿勢は 0.173。脚を縮め切ると約 0.127, 伸ばし切ると約 0.201)
+        "height": {"range": [0.135, 0.195], "nominal_prob": 0.3},
+        # 跳べという合図: 平均 interval_s 秒に 1 回。window_s の間に跳ぶ。次の合図まで min_gap_s あける
+        "jump": {"interval_s": 4.0, "window_s": 0.7, "min_gap_s": 0.8},
+    },
+    "obs": {"scales": {"height": 10.0}},
+    "reward": {
+        # 4e-4 だと 5 cm ずれた時に報酬が平らになり, 脚を縮め切った姿勢に座り込んだ (戻る手がかりが無い)
+        "height_sigma": 1e-3,
+        "scales": {
+            "hip_pos": None,           # 車高を変えるので hip を 0 に寄せる罰はやめる
+            "base_height": -80.0,      # 目標の車高からのずれの二乗 (balance は -30)
+            "tracking_height": 2.0,
+            "jump_height": 8.0,
+            "jump_air": 4.0,
+            "air_no_cmd": -2.0,
+            "yaw_rate_sq": -0.1,
+        },
+    },
+}
+
+
+def _merge(base, over):
+    for k, v in over.items():
+        if isinstance(v, dict) and isinstance(base.get(k), dict):
+            _merge(base[k], v)
+        elif v is None:
+            base.pop(k, None)
+        else:
+            base[k] = copy.deepcopy(v)
+    return base
+
+
+TASKS = {"balance": {}, "drive": DRIVE}
+
+
+def default_cfgs(task="balance"):
+    c = copy.deepcopy({"env": ENV, "domain_rand": DOMAIN_RAND, "obs": OBS, "command": COMMAND, "reward": REWARD,
+                       "train": TRAIN})
+    c["task"] = task
+    return _merge(c, TASKS[task])

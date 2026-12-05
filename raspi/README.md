@@ -5,10 +5,13 @@
 ```
  IMU (I2C) ──┐                         ┌── MKS-R (USB) ── 股関節 R (PD 1 kHz), 車輪 R (トルク)
              ├─ Pi 4: 姿勢の推定 → 観測 → 方策 (numpy) ─┤
- ボタン, 緊急停止 (GPIO) ─┘    ↑ 速度指令 (UDP, PC の teleop.py)  └── MKS-L (USB) ── 股関節 L, 車輪 L
+ ボタン, 緊急停止 (GPIO) ─┘    ↑ 指令 (UDP: PC の teleop.py / Bluetooth: DualSense)  └── MKS-L (USB) ── 股関節 L, 車輪 L
 ```
 
-- 方策の出力は、股関節の**目標角**と車輪の**トルク**。股関節の PD (kp 8, kd 0.3) は MKS の中で 1 kHz で回す。どちらも学習と同じ。
+- 方策の出力は、股関節の**目標角**と車輪の**トルク**。股関節の PD は MKS の中で 1 kHz で回す。ゲインは policy.npz から読む (学習と同じ。balance は kp 8 / kd 0.3, drive は跳ぶために kp 20 / kd 0.1)。
+- 方策は 2 種類。`config.yaml` の `policy.exp` で選ぶ。
+  - `balance_dr`: 前後と旋回だけ
+  - `drive`: 前後と旋回に加えて、車高 (しゃがむ, 伸びる) とジャンプ。DualSense で操作する時はこちら
 - Pi に torch は入れない。方策は `learning/results/<exp>/policy.npz` を numpy で計算する。M3 で 1 回 0.015 ms なので、Pi 4 でも 0.2 ms ほどの見込み (周期は 10 ms)。
 - 関節の向きと原点は、学習のモデルと同じものに MKS のファームがそろえる。そろえるための値は Pi が持っていて、起動のたびに MKS へ送る。
   - モータの向き (`config.yaml`)
@@ -114,8 +117,9 @@ Raspberry Pi OS Lite (64 bit, bookworm)。ユーザー名は `pi`、ホスト名
 
 ```bash
 sudo apt update
-sudo apt install -y git python3-numpy python3-yaml python3-serial python3-smbus2 python3-gpiozero python3-lgpio i2c-tools
-sudo usermod -aG dialout,i2c,gpio pi
+sudo apt install -y git python3-numpy python3-yaml python3-serial python3-smbus2 python3-gpiozero python3-lgpio \
+    python3-evdev i2c-tools
+sudo usermod -aG dialout,i2c,gpio,input pi
 git clone https://github.com/Orbital-G/twin-wheeled-navigator.git ~/twin-wheeled-navigator
 ```
 
@@ -195,6 +199,47 @@ python3 raspi/tools/teleop.py twin.local
 
 - 速度指令は学習した範囲 (±0.6 m/s、±2 rad/s) に切る。急には変えない (1 m/s²、4 rad/s²)。
 - 指令が 0.5 秒来なければ 0 にする (止まって立つ)。
+
+## DualSense (PS5 のコントローラ) で動かす
+
+`config.yaml` で `policy.exp: drive`、`commands.dualsense: true` にする。DualSense と PC の teleop は同時に使わない (後から来た指令で上書きされる)。
+
+| 操作 | 動き |
+|---|---|
+| 左スティック 上下 | 前後 |
+| 右スティック 左右 | 旋回 (ハンドル)。前後と同時に使うと弧を描く |
+| R1 を押したまま | 速く (最高 0.6 m/s, 2 rad/s。離していると半分) |
+| L2 (アナログ) | しゃがむ。深く引くほど低い (最低 0.135 m) |
+| 十字 ↑ / ↓ | 普段の車高を 1 cm ずつ上げる / 下げる (0.135〜0.195 m) |
+| × | ジャンプ (連打しても 1.5 s に 1 回) |
+| OPTIONS | 開始 (手で立てて持ってから) |
+| ○ | 停止 (モータを切る。倒れるので手で受ける) |
+
+- ライトバーの色で状態が分かる: 青 IDLE、緑 RUNNING、赤 ESTOP / FAULT、橙 キャリブ前。
+- 電源を切る、遠くへ行くなどで切れたら、0.5 秒で前後と旋回が 0 になる。車高は普段の高さに戻る。止まって立つ。
+- 割り当て (×, ○ など) と速さは `config.yaml` の `dualsense` で変える。
+- `balance_dr` の方策でも前後と旋回は使える。車高とジャンプは無視する。
+
+**ペアリング** (一度だけ): DualSense の PS ボタンと Create ボタン (左上の小さいボタン) を、ライトが速く点滅するまで同時に長押しする。そのまま Pi で:
+
+```bash
+bluetoothctl
+  scan on              # "DualSense Wireless Controller" と出たらアドレスを控える
+  pair XX:XX:XX:XX:XX:XX
+  trust XX:XX:XX:XX:XX:XX   # 次からは PS ボタンを押すだけでつながる
+  connect XX:XX:XX:XX:XX:XX
+  quit
+```
+
+確かめ方: `python3 -m evdev.evtest` で "DualSense Wireless Controller" を選び、スティックとボタンの値が出るか見る。
+
+ライトバーの色を変えるには、書き込みの権限が要る (無くても操作はできる)。`/etc/udev/rules.d/99-dualsense.rules`:
+
+```
+SUBSYSTEM=="leds", KERNEL=="input*:rgb:indicator", RUN+="/bin/chmod 666 /sys%p/multi_intensity /sys%p/brightness"
+```
+
+**ジャンプについて**: 跳ぶ力は脚の hip (5010 + 5:1、1.2 N·m) だけ。MuJoCo で胴体の傾きを押さえて試すと、車輪が約 37 mm、0.2 s 浮く (`learning/tools/check_jump.py`)。段差を越えるほどではなく、小さく跳ねる程度。着地で hip と 4 節リンクに衝撃がかかるので、実機で初めて試す時は柔らかい床で、低い車高から。
 
 ## 記録
 

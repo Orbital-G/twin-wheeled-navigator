@@ -115,3 +115,39 @@ def test_button():
     assert b.poll(5.1) == "long"
     pressed["v"] = False
     assert b.poll(6.0) is None  # 長押しの後で離しても short にはならない
+
+
+def test_dualsense_mapping():
+    from twinpi.config import load_config
+    from twinpi import gamepad as G
+    cfg = load_config()
+    meta = {"command_ranges": {"lin_vel_x": [-0.6, 0.6], "yaw_rate": [-2.0, 2.0]},
+            "command_names": ["vx", "wz", "height", "jump"], "nominal_height": 0.173, "height_range": [0.135, 0.195]}
+    m = G.DualSenseMapper(cfg, meta)
+    c = m.command()
+    assert c == {"vx": 0.0, "wz": 0.0, "h": 0.173}          # 何も触っていない
+    m.handle(G.EV_ABS, G.ABS_Y, 0)                           # 左スティックを上いっぱい
+    m.handle(G.EV_ABS, G.ABS_RX, 255)                        # 右スティックを右いっぱい
+    c = m.command()
+    assert abs(c["vx"] - 0.3) < 1e-6 and abs(c["wz"] + 1.0) < 1e-6   # R1 を押していないので半分
+    m.handle(G.EV_KEY, G.BTN_TR, 1)
+    c = m.command()
+    assert abs(c["vx"] - 0.6) < 1e-6 and abs(c["wz"] + 2.0) < 1e-6
+    m.handle(G.EV_ABS, G.ABS_Y, 131)                         # 遊びの中は 0
+    assert m.command()["vx"] == 0.0
+    m.handle(G.EV_ABS, G.ABS_Z, 255)                         # L2 を引き切るとしゃがみ切る
+    assert abs(m.command()["h"] - 0.135) < 1e-6
+    m.handle(G.EV_ABS, G.ABS_Z, 0)
+    for _ in range(10):                                      # 十字 ↑ で車高を上げる (上限で止まる)
+        m.handle(G.EV_ABS, G.ABS_HAT0Y, -1)
+        m.handle(G.EV_ABS, G.ABS_HAT0Y, 0)
+    assert abs(m.command()["h"] - 0.195) < 1e-6
+    for code, want in [(G.BTN_SOUTH, {"jump": 1}), (G.BTN_START, {"cmd": "start"}), (G.BTN_EAST, {"cmd": "stop"})]:
+        m.handle(G.EV_KEY, code, 1)
+        m.handle(G.EV_KEY, code, 0)
+        assert m.take_events() == [want]
+    # 車高とジャンプが無い方策 (balance) では h を送らず, × は何もしない
+    m2 = G.DualSenseMapper(cfg, {"command_ranges": meta["command_ranges"], "command_names": ["vx", "wz"]})
+    assert "h" not in m2.command()
+    m2.handle(G.EV_KEY, G.BTN_SOUTH, 1)
+    assert m2.take_events() == []

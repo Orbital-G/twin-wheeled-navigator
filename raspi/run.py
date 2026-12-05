@@ -68,7 +68,15 @@ def run_real(cfg, policy):
             print("[battery] 読めない:", e)
     gpio = open_gpio()
     robot = Robot(cfg, policy.meta, links, imu, bat, gpio, clock)
-    cmds = UdpCommands(cfg["commands"]["udp_port"])
+    sources = [UdpCommands(cfg["commands"]["udp_port"])]
+    if cfg["commands"].get("dualsense"):
+        from twinpi.gamepad import DualSense
+        try:
+            sources.append(DualSense(cfg, policy.meta, clock=clock.now))
+        except Exception as e:  # noqa: BLE001
+            print("[dualsense] 使えない:", e)
+    from twinpi.gamepad import MultiCommands
+    cmds = MultiCommands(sources)
     ctrl = Controller(cfg, policy, robot, cmds, clock)
     print("[run]", realtime_setup(), "| policy:", policy.path, flush=True)
 
@@ -88,7 +96,7 @@ def run_real(cfg, policy):
 
 def run_sim(cfg, policy, record=False, duration=None, seed=0, verbose=True):
     """シミュレーションで FULL のシナリオを流す。結果の dict を返す。"""
-    from twinpi.scenario import FULL, FULL_DURATION, InjectCommands, Scenario
+    from twinpi.scenario import DRIVE, DRIVE_DURATION, FULL, FULL_DURATION, InjectCommands, Scenario
     from twinpi.sim import make_sim_robot
 
     tmp = tempfile.mkdtemp(prefix="twin_sim_")
@@ -97,8 +105,9 @@ def run_sim(cfg, policy, record=False, duration=None, seed=0, verbose=True):
     robot, world, clock = make_sim_robot(cfg, policy.meta, seed=seed)
     cmds = InjectCommands()
     ctrl = Controller(cfg, policy, robot, cmds, clock, verbose=verbose)
-    scen = Scenario(FULL, world, robot.gpio.mock, cmds)
-    duration = duration or FULL_DURATION
+    drive = "jump" in policy.meta.get("command_names", [])
+    scen = Scenario(DRIVE if drive else FULL, world, robot.gpio.mock, cmds)
+    duration = duration or (DRIVE_DURATION if drive else FULL_DURATION)
 
     renderer = cam = None
     frames, fps = [], 30
@@ -110,7 +119,8 @@ def run_sim(cfg, policy, record=False, duration=None, seed=0, verbose=True):
         cam.trackbodyid = world.base
         cam.distance, cam.elevation, cam.azimuth = 0.9, -20, 120
     t_frame = 0.0
-    track = {"t": [], "state": [], "vx": [], "wz": [], "cmd": [], "tilt": [], "hip_err": []}
+    track = {"t": [], "state": [], "vx": [], "wz": [], "cmd": [], "tilt": [], "hip_err": [], "z": [], "h_cmd": [],
+             "air": [], "jump": []}
     while world.t < duration:
         scen.apply(world.t, ctrl.state)
         s = ctrl.step()
@@ -123,6 +133,10 @@ def run_sim(cfg, policy, record=False, duration=None, seed=0, verbose=True):
         track["cmd"].append(ctrl.cmd.copy())
         track["tilt"].append(world.tilt())
         track["hip_err"].append(np.abs(s.hip_q - true_hip).max() if ctrl.state == "RUNNING" else np.nan)
+        track["z"].append(world.base_height())
+        track["h_cmd"].append(ctrl.h_cmd)
+        track["air"].append(world.wheels_in_air())
+        track["jump"].append(ctrl.jump_phase(world.t))
         if renderer is not None and world.t >= t_frame:
             t_frame += 1 / fps
             renderer.update_scene(world.d, cam)
@@ -146,12 +160,30 @@ def run_sim(cfg, policy, record=False, duration=None, seed=0, verbose=True):
         "hip_err_running_rad": round(float(np.nanmax(track["hip_err"])), 4) if run.any() else None,
         "overruns": ctrl.overruns,
     }
+    if drive:
+        z, hc, air, jp = (np.array(track[k]) for k in ("z", "h_cmd", "air", "jump"))
+        quiet = run & (jp == 0)
+        res["height_err"] = round(float(np.abs(z[quiet] - hc[quiet]).mean()), 4) if quiet.any() else None
+        # ジャンプごとの滞空時間と高さ
+        starts = np.flatnonzero((jp[1:] > 0) & (jp[:-1] == 0)) + 1
+        jumps = []
+        for i in starts:
+            w = slice(i, min(i + int(policy.meta["jump_window_s"] / ctrl.dt) + 1, len(jp)))
+            jumps.append({"t": round(float(track["t"][i]), 2), "air_s": round(float(air[w].sum() * ctrl.dt), 3),
+                          "gain_cm": round(float(100 * (z[w].max() - hc[i])), 1)})
+        res["jumps"] = jumps
     if record and frames:
         sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "learning" / "tools"))
         from media import save_video
-        save_video("raspi_sim", frames, fps, {"policy": policy.meta["exp"], "engine": "mujoco"},
-                   note=f"Pi のコードを MuJoCo で動かした (キャリブ, 開始, 指令, 押し, 緊急停止, 再開)。"
-                        f"転倒 {falls} 回, 速度誤差 {res['vx_err']} m/s, 旋回誤差 {res['wz_err']} rad/s")
+        if drive:
+            js = ", ".join(f"{j['air_s']:.2f} s / {j['gain_cm']} cm" for j in res["jumps"])
+            save_video("raspi_sim_drive", frames, fps, {"policy": policy.meta["exp"], "engine": "mujoco"},
+                       note=f"Pi のコードを MuJoCo で動かした (DualSense と同じ指示: 走る, ハンドル, しゃがむ, 伸びる, "
+                            f"ジャンプ)。転倒 {falls} 回, 車高誤差 {res['height_err']} m, ジャンプ (滞空 / 高さ): {js}")
+        else:
+            save_video("raspi_sim", frames, fps, {"policy": policy.meta["exp"], "engine": "mujoco"},
+                       note=f"Pi のコードを MuJoCo で動かした (キャリブ, 開始, 指令, 押し, 緊急停止, 再開)。"
+                            f"転倒 {falls} 回, 速度誤差 {res['vx_err']} m/s, 旋回誤差 {res['wz_err']} rad/s")
     return res, track
 
 
@@ -163,7 +195,9 @@ def _overlay(img, world, ctrl):
     import cv2
     img = np.ascontiguousarray(img)
     vb, wb = world.base_vel_body()
-    lines = [f"t={world.t:5.1f}s  state={ctrl.state}",
+    jp = ctrl.jump_phase(world.t)
+    lines = [f"t={world.t:5.1f}s  state={ctrl.state}  h_cmd={ctrl.h_cmd:.3f} z={world.base_height():.3f}"
+             + ("  JUMP" if jp > 0 else "") + ("  AIR" if world.wheels_in_air() else ""),
              f"cmd vx={ctrl.cmd[0]:+.2f} wz={ctrl.cmd[1]:+.2f} | meas vx={vb[0]:+.2f} wz={wb[2]:+.2f}"
              f" | estop={'ON' if not world.power_ok else 'off'}"]
     for k, s in enumerate(lines):

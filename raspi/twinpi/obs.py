@@ -24,7 +24,7 @@ class ObsBuilder:
     SOURCES = {
         "ang_vel": lambda st, cmd, last: st.ang_vel,
         "gravity": lambda st, cmd, last: st.gravity,
-        "commands": lambda st, cmd, last: cmd,
+        "commands": lambda st, cmd, last: cmd,          # 指令 - offset (呼ぶ側で引いておく)
         "hip_pos": lambda st, cmd, last: st.hip_pos,
         "hip_vel": lambda st, cmd, last: st.hip_vel,
         "wheel_vel": lambda st, cmd, last: st.wheel_vel,

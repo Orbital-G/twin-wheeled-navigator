@@ -56,6 +56,16 @@ class Controller:
         self.cmd_lo = np.array([rng["lin_vel_x"][0], rng["yaw_rate"][0]])
         self.cmd_hi = np.array([rng["lin_vel_x"][1], rng["yaw_rate"][1]])
         self.cmd_rate = np.array([c["vx_accel"], c["yaw_accel"]])
+        # 方策が受ける指令 (balance: vx, wz / drive: vx, wz, height, jump)
+        self.cmd_names = self.meta.get("command_names", ["vx", "wz"])
+        self.cmd_offset = np.asarray(self.meta.get("command_offset", [0.0] * len(self.cmd_names)))
+        self.h_nom = float(self.meta.get("nominal_height", 0.0))
+        self.h_range = self.meta.get("height_range") or [self.h_nom, self.h_nom]
+        self.h_target = self.h_cmd = self.h_nom
+        self.jump_window = self.meta.get("jump_window_s") or 0.0
+        self.jump_gap = self.meta.get("jump_min_gap_s") or 0.0
+        self.t_jump = -1e9
+        self.hip_offset = float(self.meta.get("hip_action_offset", 0.0))
 
         self.state, self.reason = "INIT", "起動"
         self.t_state = clock.now()
@@ -92,6 +102,8 @@ class Controller:
             self.last_action[:] = 0.0
             self.cmd[:] = 0.0
             self.cmd_target[:] = 0.0
+            self.h_cmd = self.h_target = self.h_nom
+            self.t_jump = -1e9
         self.state, self.reason, self.t_state = new, reason, t
         self.robot.gpio.led.set(LED[new])
         self.commands.reply({"state": new, "msg": reason})
@@ -177,6 +189,11 @@ class Controller:
             if "vx" in m or "wz" in m:
                 self.cmd_target = np.clip([float(m.get("vx", 0.0)), float(m.get("wz", 0.0))], self.cmd_lo, self.cmd_hi)
                 self.t_cmd = now
+            if "h" in m:
+                self.h_target = float(np.clip(float(m["h"]), *self.h_range))
+            if m.get("jump") and self.state == "RUNNING" and "jump" in self.cmd_names:
+                if now - self.t_jump > self.jump_window + self.jump_gap:
+                    self.t_jump = now
             c = m.get("cmd")
             want_start |= c == "start"
             want_stop |= c == "stop"
@@ -254,9 +271,10 @@ class Controller:
             self._update_command(now, dt)
             rs = RobotState(ang_vel=s.gyro - self.bias, gravity=self.att.gravity(), hip_pos=s.hip_q,
                             hip_vel=s.hip_dq, wheel_vel=s.wheel_dq)
-            obs = self.obs_builder(rs, self.cmd, self.last_action)
+            obs = self.obs_builder(rs, self.command_vector(now) - self.cmd_offset, self.last_action)
             a = np.clip(self.policy(obs), -1.0, 1.0)
-            self.hip_target = np.clip(a[:2] * self.meta["hip_action_scale"], self.hip_lo, self.hip_hi)
+            self.hip_target = np.clip(self.hip_offset + a[:2] * self.meta["hip_action_scale"], self.hip_lo,
+                                      self.hip_hi)
             self.wheel_cmd = a[2:] * self.wheel_tau_max
             self.robot.write(True, self.hip_target, self.wheel_cmd)
             self.last_action = a
@@ -270,8 +288,20 @@ class Controller:
     def _update_command(self, now, dt):
         if now - self.t_cmd > self.c["command_timeout_s"]:
             self.cmd_target[:] = 0.0
+            self.h_target = self.h_nom
         step = self.cmd_rate * dt
         self.cmd += np.clip(self.cmd_target - self.cmd, -step, step)
+        hs = self.c["height_rate"] * dt
+        self.h_cmd += float(np.clip(self.h_target - self.h_cmd, -hs, hs))
+
+    def jump_phase(self, now):
+        """合図から jump_window の間 1 → 0 (学習の観測と同じ)。"""
+        e = now - self.t_jump
+        return 1.0 - e / self.jump_window if 0.0 <= e < self.jump_window else 0.0
+
+    def command_vector(self, now):
+        v = {"vx": self.cmd[0], "wz": self.cmd[1], "height": self.h_cmd, "jump": self.jump_phase(now)}
+        return np.array([v[k] for k in self.cmd_names])
 
     def _collect_bias(self, s):
         an = np.linalg.norm(s.acc)
@@ -294,12 +324,13 @@ class Controller:
     def _record(self, s):
         self.log.append(np.concatenate([
             [s.t, STATES.index(self.state), self.att.tilt()], self.att.gravity(), s.gyro - self.bias, s.acc,
-            s.hip_q, s.hip_dq, s.wheel_dq, self.cmd, self.last_action, self.hip_target, self.wheel_cmd,
+            s.hip_q, s.hip_dq, s.wheel_dq, self.cmd, [self.h_cmd, self.jump_phase(s.t)], self.last_action,
+            self.hip_target, self.wheel_cmd,
             s.hip_tau, s.wheel_tau, np.minimum(s.mks_age, 9.9), [s.vbat, s.ibat, self.compute_ms]]))
 
     LOG_COLUMNS = (["t", "state", "tilt", "grav_x", "grav_y", "grav_z", "gyro_x", "gyro_y", "gyro_z",
                     "acc_x", "acc_y", "acc_z", "hip_q_R", "hip_q_L", "hip_dq_R", "hip_dq_L",
-                    "wheel_dq_R", "wheel_dq_L", "cmd_vx", "cmd_wz", "a_hip_R", "a_hip_L", "a_wheel_R",
+                    "wheel_dq_R", "wheel_dq_L", "cmd_vx", "cmd_wz", "cmd_h", "jump_phase", "a_hip_R", "a_hip_L", "a_wheel_R",
                     "a_wheel_L", "hip_tgt_R", "hip_tgt_L", "wheel_tau_R", "wheel_tau_L",
                     "hip_tau_meas_R", "hip_tau_meas_L", "wheel_tau_meas_R", "wheel_tau_meas_L",
                     "mks_age_R", "mks_age_L", "vbat", "ibat", "compute_ms"])
@@ -317,7 +348,8 @@ class Controller:
 
     def status(self, s=None):
         return {"state": self.state, "msg": self.reason, "tilt_deg": round(math.degrees(self.att.tilt()), 1),
-                "cmd": [round(float(x), 2) for x in self.cmd], "calibrated": self.calib is not None,
+                "cmd": [round(float(x), 2) for x in self.cmd], "h": round(self.h_cmd, 3),
+                "calibrated": self.calib is not None, "commands": self.cmd_names,
                 "vbat": None if s is None or not math.isfinite(s.vbat) else round(s.vbat, 2),
                 "overruns": self.overruns}
 
