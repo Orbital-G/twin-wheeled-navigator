@@ -89,9 +89,9 @@ def main():
             row = []
             for name, (fr, res, kp, kd) in vids.items():
                 img = np.ascontiguousarray(fr[i])
-                cv2.putText(img, f"{name}: kp {kp} kd {kd}", (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2)
-                cv2.putText(img, f"clear {res['clear_mm']} mm, air {res['air_s']} s", (8, 46),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2)
+                for k, s in enumerate([f"{name}: kp {kp} kd {kd}", f"clear {res['clear_mm']} mm, air {res['air_s']} s"]):
+                    cv2.putText(img, s, (8, img.shape[0] - 40 + 22 * k), cv2.FONT_HERSHEY_SIMPLEX, 0.6,
+                                (255, 255, 255), 1, cv2.LINE_AA)
                 row.append(img)
             frames.append(np.concatenate(row, axis=1))
         b, d = vids["balance"][1], vids["drive"][1]
