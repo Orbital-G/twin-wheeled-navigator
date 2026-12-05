@@ -22,7 +22,7 @@ def test_numpy_policy_matches_torchscript():
     with torch.inference_mode():
         ref = ts(torch.from_numpy(x)).numpy()
     got = np.stack([pol(v) for v in x])
-    assert np.abs(ref - got).max() < 1e-4
+    assert (np.abs(ref - got) / np.maximum(1.0, np.abs(ref))).max() < 1e-5   # float32 の丸め (出力の大きさ比)
 
 
 def test_obs_matches_genesis_env():

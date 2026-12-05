@@ -102,9 +102,10 @@ def export(exp: str) -> pathlib.Path:
     with torch.inference_mode():
         ref = ts(torch.from_numpy(x)).numpy()
     got = np.stack([pol(xi) for xi in x])
-    err = float(np.abs(ref - got).max())
-    assert err < 1e-4, f"numpy と TorchScript の出力が違う (最大差 {err})"
-    print(f"exported {out.relative_to(ROOT)} ({out.stat().st_size / 1e3:.0f} kB), max diff vs TorchScript {err:.1e}")
+    # 乱数の入力では出力が数百になることがある (行動は ±1 に切る)。float32 の丸めを考えて出力の大きさに対する比で見る
+    err = float((np.abs(ref - got) / np.maximum(1.0, np.abs(ref))).max())
+    assert err < 1e-5, f"numpy と TorchScript の出力が違う (最大の相対差 {err})"
+    print(f"exported {out.relative_to(ROOT)} ({out.stat().st_size / 1e3:.0f} kB), max rel diff vs TorchScript {err:.1e}")
     return out
 
 
