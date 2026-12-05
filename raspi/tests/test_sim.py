@@ -130,6 +130,8 @@ def test_drive_scenario():
         pytest.skip("learning/results/drive/policy.npz が無い")
     policy = NumpyPolicy(path)
     res, track = run.run_sim(_cfg_tmp(cfg), policy, verbose=False)
+    seq = [e[2] for e in res["events"]]
+    assert seq == ["NEED_CALIB", "IDLE", "RUNNING", "IDLE"], res["events"]   # 途中で FAULT や転倒で止まらない
     assert res["falls"] == 0
     assert res["height_err"] < 0.015
     assert len(res["jumps"]) == 3

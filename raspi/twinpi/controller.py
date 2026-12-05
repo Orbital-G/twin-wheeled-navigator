@@ -66,6 +66,7 @@ class Controller:
         self.jump_gap = self.meta.get("jump_min_gap_s") or 0.0
         self.t_jump = -1e9
         self.hip_offset = float(self.meta.get("hip_action_offset", 0.0))
+        self._hip_out_since = None
 
         self.state, self.reason = "INIT", "起動"
         self.t_state = clock.now()
@@ -128,6 +129,14 @@ class Controller:
     def _hip_out_of_range(self, s):
         m = self.c["hip_margin"]
         return bool(np.any(s.hip_q < self.hip_lo - m) or np.any(s.hip_q > self.hip_hi + m))
+
+    def _hip_out_for(self, s, now):
+        """可動域の外にいる時間 s。ジャンプで脚を縮め切った時の一瞬の行き過ぎでは止めない (キャリブの誤りなら外れ続ける)。"""
+        if not self._hip_out_of_range(s):
+            self._hip_out_since = None
+            return 0.0
+        self._hip_out_since = self._hip_out_since if self._hip_out_since is not None else now
+        return now - self._hip_out_since
 
     def _start_checks(self, s):
         if not self.robot.gpio.motor_power_ok():
@@ -259,7 +268,7 @@ class Controller:
                 self._go("FAULT", "IMU が読めない")
             elif self.att.tilt() > self.c["fall_tilt"]:
                 self._go("IDLE", f"転倒 ({math.degrees(self.att.tilt()):.0f} deg)")
-            elif self._hip_out_of_range(s):
+            elif self._hip_out_for(s, now) > self.c["hip_out_s"]:
                 self._go("FAULT", f"股関節の角度が可動域の外 {np.round(s.hip_q, 2)}")
             elif self._battery_low(s, "stop_v_per_cell"):
                 self._go("IDLE", f"電池が少ない ({s.vbat:.1f} V)")

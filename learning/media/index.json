@@ -30,5 +30,12 @@
   "policy": "balance_dr",
   "engine": "mujoco",
   "note": "Pi のコードを MuJoCo で動かした (キャリブ, 開始, 指令, 押し, 緊急停止, 再開)。転倒 0 回, 速度誤差 0.05 m/s, 旋回誤差 0.099 rad/s"
+ },
+ "check_jump": {
+  "commit": "0df6910",
+  "date": "2026-12-05 11:43",
+  "engine": "mujoco",
+  "speed": "1/4",
+  "note": "脚の力だけで跳べるか (胴体の傾きは押さえる, 1/4 倍速)。balance のゲインでは車輪が 3.6 mm, drive のゲインでは 36.9 mm / 0.203 s 浮く"
  }
 }

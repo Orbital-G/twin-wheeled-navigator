@@ -79,6 +79,7 @@
 conda activate garage
 python raspi/run.py --sim             # 人の操作の台本 (twinpi/scenario.py) を流す
 python raspi/run.py --sim --record    # learning/media/raspi_sim.mp4 に録画
+python raspi/run.py --sim --exp drive --record   # 車高とジャンプ (DualSense と同じ指示) → raspi_sim_drive.mp4
 python -m pytest raspi/tests          # テスト (約 40 秒)
 ```
 
@@ -97,6 +98,14 @@ python -m pytest raspi/tests          # テスト (約 40 秒)
 |---|---|---|---|---|
 | `balance_dr` (ばらつき + 押しで学習) | **0 / 5** | 13〜16° | 0.05 m/s | 0.10 rad/s |
 | `balance` (ばらつきなし) | 5 / 5 (前から押されて転ぶ) | 60° | — | — |
+
+**drive の結果** (乱数の種 5 通り、2026-12-05)。台本: 走る → ハンドル → しゃがむ (0.14 m) → 伸びる (0.19 m) → その場でジャンプ → 走りながらジャンプ → 押す → ジャンプ:
+
+| 転倒 | 車高の誤差 | ジャンプ (15 回) |
+|---|---|---|
+| 1 / 5 (押された 2 s 後のジャンプの着地) | 0.5 cm | 15 回とも両輪が浮く。滞空 0.3〜0.4 s、胴体が 3.3〜4.1 cm 上がる |
+
+ジャンプで脚を縮め切った時、股関節が一瞬だけ可動域を 0.16 rad 越える (MuJoCo の止まりは柔らかい)。このため可動域の外の確認は、0.1 s 続いた時だけ止める (`control.hip_out_s`)。
 
 キャリブで求めた股関節の角度と本当の角度の差は 0.02〜0.03 rad。MuJoCo の可動域の端が少し柔らかいためで、実機の止まりならもっと小さい。
 

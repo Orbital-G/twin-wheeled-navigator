@@ -25,10 +25,10 @@ def evaluate(env, policy, seconds=10.0):
     if "height" in env.cmd_names:
         out["height_abs_err"] = round(h_err / steps, 4)
     if "jump" in env.cmd_names:
-        n = env.jump_stats["n"] - js0["n"]
-        out["jumps"] = n
-        out["jump_air_rate"] = round((env.jump_stats["air"] - js0["air"]) / max(n, 1), 3)
-        out["jump_clear_cm"] = round(100 * (env.jump_stats["gain_sum"] - js0["gain_sum"]) / max(n, 1), 2)
+        nj = env.jump_stats["n"] - js0["n"]
+        out["jumps"] = nj
+        out["jump_air_rate"] = round((env.jump_stats["air"] - js0["air"]) / max(nj, 1), 3)
+        out["jump_clear_cm"] = round(100 * (env.jump_stats["gain_sum"] - js0["gain_sum"]) / max(nj, 1), 2)
     return {
         **out,
         "eval_seconds": seconds,
