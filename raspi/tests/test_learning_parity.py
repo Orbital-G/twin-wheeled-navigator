@@ -18,11 +18,12 @@ def test_numpy_policy_matches_torchscript():
     cfg = load_config()
     pol = NumpyPolicy(policy_path(cfg))
     ts = torch.jit.load(str(policy_path(cfg).with_name("policy.pt")), map_location="cpu").eval()
-    x = np.random.default_rng(3).normal(size=(64, pol.num_obs)).astype(np.float32)
+    z = np.load(policy_path(cfg))
+    x = (z["norm_mean"] + z["norm_std"] * np.random.default_rng(3).normal(size=(64, pol.num_obs))).astype(np.float32)
     with torch.inference_mode():
         ref = ts(torch.from_numpy(x)).numpy()
     got = np.stack([pol(v) for v in x])
-    assert (np.abs(ref - got) / np.maximum(1.0, np.abs(ref))).max() < 1e-5   # float32 の丸め (出力の大きさ比)
+    assert np.abs(np.clip(ref, -1, 1) - np.clip(got, -1, 1)).max() < 1e-3   # 使うのは ±1 に切った行動
 
 
 def test_obs_matches_genesis_env():
