@@ -5,7 +5,7 @@
 足先にタイヤを持つ2脚の倒立振子型ジャンプロボット
 
 左右それぞれ 4節リンクの脚 (hip を 5010 + 5:1 減速で駆動) と車輪 (GM3506) で構成
-総質量：1.66 kg (ハードウェア v0.10)
+総質量：1.89 kg (ハードウェア v0.15)
 
 ![全体図](docs/views/sheet_third_angle.png)
 
@@ -13,8 +13,8 @@
 
 | パス | 中身 |
 |---|---|
-| [`hardware/`](hardware/README.md) | メカ(v0.10)：シミュレーション用モデル `model/twin.xml`, 印刷する部品 `print_stl/`, 部品表 `bom/` |
-| [`electronics/`](electronics/README.md) | 電装（統合基板 v0.8 (KiCad, 配線済み)） |
+| [`hardware/`](hardware/README.md) | メカ(v0.15)：シミュレーション用モデル `model/twin.xml`, 印刷する部品 `print_stl/`, 部品表 `bom/`, 脚の取り付け寸法 [`MOUNTING.md`](hardware/MOUNTING.md) |
+| [`electronics/`](electronics/README.md) | 電装（統合基板 v0.8 (KiCad, 配線済み), 顔パネル v0.1 (部品とつなぎ方だけ)） |
 | [`docs/`](docs/README.md) | 資料：全体図, 詳細・分解図, MuJoCo の検証ビデオ, 回路図, MKS の改造図 |
 | [`learning/`](learning/README.md) | 制御の学習 (Genesis + rsl_rl)。学習済みポリシーは `learning/results/`, 録画は [`learning/media/`](learning/media/README.md) |
 | [`raspi/`](raspi/README.md) | Raspberry Pi 4 で動かすコード：方策を 100 Hz で動かす, 状態の管理と安全の確認, MuJoCo でのシミュレーション |
@@ -25,5 +25,9 @@
 
 - シミュレーション上で倒立 + 速度・旋回指令への追従を学習済み。ドメインランダム化と外乱あり (`learning/media/balance_dr.mp4`)
 - Raspberry Pi 4 と MKS のコードを作った。Pi のコードを MuJoCo で通しで動かして確認済み (`learning/media/raspi_sim.mp4`)。実機ではまだ動かしていない
-- PS5 のコントローラ (DualSense, Bluetooth) で操作できる。前後, 旋回 (ハンドル), 車高 (しゃがむ, 伸びる), ジャンプ。方策 `drive` を使う (`learning/media/drive.mp4`, `learning/media/raspi_sim_drive.mp4`)。ジャンプは車輪が 4〜7 cm 浮く程度
+- PS5 のコントローラ (DualSense, Bluetooth) で操作できる。前後, 旋回 (ハンドル), 車高 (しゃがむ, 伸びる), ジャンプ。方策 `drive` を使う (`learning/media/drive.mp4`, `learning/media/raspi_sim_drive.mp4`)
+- **学習した方策と Pi のシミュレーションの結果は, どれもハードウェア v0.10 のモデルのもの** (下の v0.12〜v0.15 の変更の前)
 - 実機のハードウェアはまだ
+- ハードウェア v0.12 で脚を作り直した (膝にばね)。MJCF が変わったので, 学習とシミュレーションは作り直しが要る (立ち姿勢のクランク角 -45 → -38.9 度, 膝のばね, 質量)
+- ハードウェア v0.14 で膝を φ6 の軸にした。股関節は出力側の AS5048 で整流と位置の制御をする (SimpleFOC の極対数は 7 x 5 = 35 の想定)。[`hardware/MOUNTING.md`](hardware/MOUNTING.md) の 9
+- ハードウェア v0.15 で印刷部品の穴のまわりの肉を全部 3 mm 以上 (φ10 以下は 0.75 x 径以上, 軸受の座は 4) にした。膝は 696ZZ と E 形止め輪, 股のセンサの磁石はクランクに圧入した φ4 のピンの先。[`hardware/MOUNTING.md`](hardware/MOUNTING.md) の 12

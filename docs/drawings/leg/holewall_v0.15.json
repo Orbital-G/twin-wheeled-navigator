@@ -1,0 +1,4142 @@
+[
+ {
+  "part": "IB_bracket_0",
+  "d": 2.8,
+  "center": [
+   -7.21,
+   -46.0,
+   -9.2
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -5.81,
+   -46.0,
+   -8.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "IB_bracket_0",
+  "d": 2.8,
+  "center": [
+   -7.21,
+   -24.1,
+   -9.2
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -7.21,
+   -22.7,
+   -8.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "IB_bracket_1",
+  "d": 2.8,
+  "center": [
+   -7.21,
+   24.1,
+   -9.2
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -7.21,
+   22.7,
+   -8.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "IB_bracket_1",
+  "d": 2.8,
+  "center": [
+   -7.21,
+   46.0,
+   -9.2
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -5.81,
+   46.0,
+   -8.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "IB_bracket_2",
+  "d": 2.8,
+  "center": [
+   54.71,
+   -46.0,
+   -9.2
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   56.11,
+   -46.0,
+   -8.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "IB_bracket_2",
+  "d": 2.8,
+  "center": [
+   54.71,
+   -24.1,
+   -9.2
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   54.71,
+   -22.7,
+   -8.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "IB_bracket_3",
+  "d": 2.8,
+  "center": [
+   54.71,
+   24.1,
+   -9.2
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   54.71,
+   22.7,
+   -8.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "IB_bracket_3",
+  "d": 2.8,
+  "center": [
+   54.71,
+   46.0,
+   -9.2
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   56.11,
+   46.0,
+   -8.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "Pi_shelf",
+  "d": 2.8,
+  "center": [
+   8.0,
+   -47.5,
+   28.5
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   8.0,
+   -48.9,
+   29.25
+  ],
+  "exception": null
+ },
+ {
+  "part": "Pi_shelf",
+  "d": 2.8,
+  "center": [
+   60.0,
+   -47.5,
+   28.5
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   60.0,
+   -48.9,
+   29.25
+  ],
+  "exception": null
+ },
+ {
+  "part": "Pi_shelf",
+  "d": 2.8,
+  "center": [
+   8.0,
+   47.5,
+   28.5
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   8.0,
+   48.9,
+   29.25
+  ],
+  "exception": null
+ },
+ {
+  "part": "Pi_shelf",
+  "d": 2.8,
+  "center": [
+   60.0,
+   47.5,
+   28.5
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   60.0,
+   48.9,
+   29.25
+  ],
+  "exception": null
+ },
+ {
+  "part": "Pi_shelf",
+  "d": 3.2,
+  "center": [
+   -15.0,
+   17.5,
+   29.9
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -13.45,
+   17.91,
+   30.95
+  ],
+  "exception": null
+ },
+ {
+  "part": "Pi_shelf",
+  "d": 3.2,
+  "center": [
+   -15.0,
+   -31.5,
+   29.9
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -13.45,
+   -31.09,
+   30.95
+  ],
+  "exception": null
+ },
+ {
+  "part": "Pi_shelf",
+  "d": 3.2,
+  "center": [
+   43.0,
+   -31.5,
+   29.9
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   44.13,
+   -32.63,
+   30.95
+  ],
+  "exception": null
+ },
+ {
+  "part": "Pi_shelf",
+  "d": 3.2,
+  "center": [
+   43.0,
+   17.5,
+   29.9
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   41.87,
+   18.63,
+   30.95
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_lower",
+  "d": 3.05,
+  "center": [
+   -12.99,
+   -7.5,
+   24.45
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 4.03,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -11.67,
+   -6.74,
+   25.17
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_lower",
+  "d": 3.05,
+  "center": [
+   12.99,
+   -7.5,
+   24.45
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 4.03,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   11.67,
+   -6.74,
+   25.17
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_lower",
+  "d": 18.9,
+  "center": [
+   0.0,
+   0.0,
+   24.25
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 4.02,
+  "limit": 4.0,
+  "ok": true,
+  "at": [
+   -8.18,
+   -4.73,
+   24.88
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_lower",
+  "d": 3.05,
+  "center": [
+   0.0,
+   15.0,
+   24.45
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 4.03,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   0.0,
+   13.48,
+   25.17
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_lower",
+  "d": 1.6,
+  "center": [
+   -0.0,
+   -18.0,
+   31.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   0.21,
+   -18.77,
+   32.75
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_lower",
+  "d": 1.6,
+  "center": [
+   -15.59,
+   9.0,
+   31.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -16.36,
+   9.21,
+   32.75
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_lower",
+  "d": 1.6,
+  "center": [
+   15.59,
+   9.0,
+   31.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   16.36,
+   9.21,
+   32.75
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 2.4,
+  "center": [
+   -0.0,
+   -18.0,
+   35.6
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 4.0,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   0.0,
+   -19.2,
+   36.15
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 3.05,
+  "center": [
+   -12.99,
+   -7.5,
+   36.05
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 6.68,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -14.31,
+   -8.26,
+   36.83
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 3.05,
+  "center": [
+   12.99,
+   -7.5,
+   36.05
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 6.68,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   14.31,
+   -8.26,
+   36.83
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 2.4,
+  "center": [
+   -15.59,
+   9.0,
+   35.6
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 4.0,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -16.63,
+   9.6,
+   36.15
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 3.05,
+  "center": [
+   0.0,
+   15.0,
+   36.05
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 6.68,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -0.0,
+   16.52,
+   36.83
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 2.4,
+  "center": [
+   15.59,
+   9.0,
+   35.6
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 4.0,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   16.63,
+   9.6,
+   36.15
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 4.0,
+  "center": [
+   -6.93,
+   -6.93,
+   46.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.15,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -8.34,
+   -8.34,
+   47.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 4.0,
+  "center": [
+   6.93,
+   -6.93,
+   46.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.15,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   8.34,
+   -8.34,
+   47.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 4.0,
+  "center": [
+   -6.93,
+   6.93,
+   46.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.15,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -8.34,
+   8.34,
+   47.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 4.0,
+  "center": [
+   6.93,
+   6.93,
+   46.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.15,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   8.34,
+   8.34,
+   47.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 3.2,
+  "center": [
+   -6.93,
+   -6.93,
+   42.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.55,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -8.06,
+   -8.06,
+   42.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 3.2,
+  "center": [
+   6.93,
+   -6.93,
+   42.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.55,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   8.06,
+   -8.06,
+   42.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 3.2,
+  "center": [
+   -6.93,
+   6.93,
+   42.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.55,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -8.06,
+   8.06,
+   42.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_carrier_upper_output",
+  "d": 3.2,
+  "center": [
+   6.93,
+   6.93,
+   42.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.55,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   8.06,
+   8.06,
+   42.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_planet_18T_0",
+  "d": 7.15,
+  "center": [
+   0.0,
+   15.0,
+   32.3
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 4.17,
+  "limit": 5.36,
+  "ok": false,
+  "at": [
+   -1.79,
+   11.9,
+   32.95
+  ],
+  "exception": "遊星 18T (m1, 歯底 φ15.5) に 683ZZ (外径 7) を入れると肉は 4.2 まで"
+ },
+ {
+  "part": "act_planet_18T_0",
+  "d": 6.0,
+  "center": [
+   0.0,
+   15.0,
+   30.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 4.75,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -1.5,
+   12.4,
+   30.5
+  ],
+  "exception": "同上 (2 個の 683 の間のリブ φ6)"
+ },
+ {
+  "part": "act_planet_18T_1",
+  "d": 7.15,
+  "center": [
+   -12.99,
+   -7.5,
+   32.3
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 4.17,
+  "limit": 5.36,
+  "ok": false,
+  "at": [
+   -16.35,
+   -6.28,
+   32.95
+  ],
+  "exception": "遊星 18T (m1, 歯底 φ15.5) に 683ZZ (外径 7) を入れると肉は 4.2 まで"
+ },
+ {
+  "part": "act_planet_18T_1",
+  "d": 6.0,
+  "center": [
+   -12.99,
+   -7.5,
+   30.0
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 4.75,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -15.81,
+   -6.47,
+   30.5
+  ],
+  "exception": "同上 (2 個の 683 の間のリブ φ6)"
+ },
+ {
+  "part": "act_planet_18T_2",
+  "d": 7.15,
+  "center": [
+   12.99,
+   -7.5,
+   32.3
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 4.17,
+  "limit": 5.36,
+  "ok": false,
+  "at": [
+   10.25,
+   -5.2,
+   32.95
+  ],
+  "exception": "遊星 18T (m1, 歯底 φ15.5) に 683ZZ (外径 7) を入れると肉は 4.2 まで"
+ },
+ {
+  "part": "act_planet_18T_2",
+  "d": 6.0,
+  "center": [
+   12.99,
+   -7.5,
+   30.0
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 4.75,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   10.69,
+   -5.57,
+   30.5
+  ],
+  "exception": "同上 (2 個の 683 の間のリブ φ6)"
+ },
+ {
+  "part": "act_shell_back_cup",
+  "d": 3.4,
+  "center": [
+   -22.2,
+   -22.2,
+   11.25
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -21.0,
+   -21.0,
+   18.38
+  ],
+  "exception": "同上 (モータの底の M3 の通し穴と中の逃げ φ8 の間)"
+ },
+ {
+  "part": "act_shell_back_cup",
+  "d": 3.4,
+  "center": [
+   22.2,
+   -22.2,
+   11.25
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   21.0,
+   -21.0,
+   18.38
+  ],
+  "exception": "同上 (モータの底の M3 の通し穴と中の逃げ φ8 の間)"
+ },
+ {
+  "part": "act_shell_back_cup",
+  "d": 3.4,
+  "center": [
+   0.0,
+   -9.5,
+   -1.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.8,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -0.0,
+   -7.8,
+   -0.75
+  ],
+  "exception": "同上 (モータの底の M3 の通し穴と中の逃げ φ8 の間)"
+ },
+ {
+  "part": "act_shell_back_cup",
+  "d": 3.4,
+  "center": [
+   -8.0,
+   0.0,
+   -1.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 2.3,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   -6.3,
+   0.0,
+   -0.75
+  ],
+  "exception": "同上 (モータの底の M3 の通し穴と中の逃げ φ8 の間)"
+ },
+ {
+  "part": "act_shell_back_cup",
+  "d": 3.4,
+  "center": [
+   -22.2,
+   22.2,
+   11.25
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -21.0,
+   21.0,
+   18.38
+  ],
+  "exception": "同上 (モータの底の M3 の通し穴と中の逃げ φ8 の間)"
+ },
+ {
+  "part": "act_shell_back_cup",
+  "d": 8.0,
+  "center": [
+   0.0,
+   0.0,
+   -1.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 5.7,
+  "limit": 6.0,
+  "ok": false,
+  "at": [
+   4.0,
+   0.0,
+   -0.75
+  ],
+  "exception": "5010 の底の M3 (16 mm と 19 mm の十字) と軸の下端と止め輪の逃げの間"
+ },
+ {
+  "part": "act_shell_back_cup",
+  "d": 3.4,
+  "center": [
+   8.0,
+   0.0,
+   -1.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 2.3,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   6.3,
+   -0.0,
+   -0.75
+  ],
+  "exception": "同上 (モータの底の M3 の通し穴と中の逃げ φ8 の間)"
+ },
+ {
+  "part": "act_shell_back_cup",
+  "d": 3.4,
+  "center": [
+   0.0,
+   9.5,
+   -1.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.8,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   0.0,
+   7.8,
+   -0.75
+  ],
+  "exception": "同上 (モータの底の M3 の通し穴と中の逃げ φ8 の間)"
+ },
+ {
+  "part": "act_shell_back_cup",
+  "d": 8.0,
+  "center": [
+   13.79,
+   13.79,
+   -1.5
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 6.2,
+  "limit": 6.0,
+  "ok": true,
+  "at": [
+   16.62,
+   16.62,
+   -0.75
+  ],
+  "exception": "5010 の底の M3 (16 mm と 19 mm の十字) と軸の下端と止め輪の逃げの間"
+ },
+ {
+  "part": "act_shell_back_cup",
+  "d": 8.0,
+  "center": [
+   12.02,
+   12.02,
+   -1.5
+  ],
+  "axis": [
+   0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 6.7,
+  "limit": 6.0,
+  "ok": true,
+  "at": [
+   8.16,
+   10.99,
+   -0.75
+  ],
+  "exception": "5010 の底の M3 (16 mm と 19 mm の十字) と軸の下端と止め輪の逃げの間"
+ },
+ {
+  "part": "act_shell_back_cup",
+  "d": 3.4,
+  "center": [
+   22.2,
+   22.2,
+   11.25
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   21.0,
+   21.0,
+   18.38
+  ],
+  "exception": "同上 (モータの底の M3 の通し穴と中の逃げ φ8 の間)"
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 4.0,
+  "center": [
+   -22.2,
+   -22.2,
+   28.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -23.62,
+   -23.62,
+   30.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 4.0,
+  "center": [
+   22.2,
+   -22.2,
+   28.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   23.62,
+   -23.62,
+   30.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 4.0,
+  "center": [
+   -22.2,
+   22.2,
+   28.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -23.62,
+   23.62,
+   30.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 4.0,
+  "center": [
+   22.2,
+   22.2,
+   28.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   23.62,
+   23.62,
+   30.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 4.0,
+  "center": [
+   -0.0,
+   -31.0,
+   41.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   0.0,
+   -33.0,
+   39.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 4.0,
+  "center": [
+   -31.0,
+   0.0,
+   41.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -33.0,
+   -0.0,
+   39.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 33.4,
+  "center": [
+   0.0,
+   0.0,
+   43.25
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 12.3,
+  "limit": 4.0,
+  "ok": true,
+  "at": [
+   16.7,
+   0.0,
+   43.62
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 4.0,
+  "center": [
+   31.0,
+   0.0,
+   41.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   33.0,
+   0.0,
+   39.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 4.0,
+  "center": [
+   0.0,
+   31.0,
+   41.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -0.0,
+   33.0,
+   39.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 3.2,
+  "center": [
+   -22.2,
+   -22.2,
+   32.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -23.33,
+   -23.33,
+   33.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 3.2,
+  "center": [
+   22.2,
+   -22.2,
+   32.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   23.33,
+   -23.33,
+   33.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 3.2,
+  "center": [
+   -22.2,
+   22.2,
+   32.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -23.33,
+   23.33,
+   33.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 3.2,
+  "center": [
+   22.2,
+   22.2,
+   32.5
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   23.33,
+   23.33,
+   33.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 3.2,
+  "center": [
+   -0.0,
+   -31.0,
+   37.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   0.0,
+   -32.6,
+   37.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 3.2,
+  "center": [
+   -31.0,
+   0.0,
+   37.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -32.6,
+   -0.0,
+   37.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 37.15,
+  "center": [
+   0.0,
+   0.0,
+   40.7
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 10.43,
+  "limit": 4.0,
+  "ok": true,
+  "at": [
+   18.58,
+   0.0,
+   41.6
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 3.2,
+  "center": [
+   31.0,
+   0.0,
+   37.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   32.6,
+   0.0,
+   37.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_shell_ring_cap",
+  "d": 3.2,
+  "center": [
+   0.0,
+   31.0,
+   37.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -0.0,
+   32.6,
+   37.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "act_sun_adapter",
+  "d": 3.4,
+  "center": [
+   -0.0,
+   -6.0,
+   21.25
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 2.05,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   -0.0,
+   -4.3,
+   21.88
+  ],
+  "exception": "5010 のロータ上面の M3 (PCD12) と軸 (φ4, 上へ 2 出る) の間が 6 - 1.7 - 2 = 2.3 しかない"
+ },
+ {
+  "part": "act_sun_adapter",
+  "d": 3.4,
+  "center": [
+   -6.0,
+   0.0,
+   21.25
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 2.05,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   -4.3,
+   0.0,
+   21.88
+  ],
+  "exception": "5010 のロータ上面の M3 (PCD12) と軸 (φ4, 上へ 2 出る) の間が 6 - 1.7 - 2 = 2.3 しかない"
+ },
+ {
+  "part": "act_sun_adapter",
+  "d": 4.5,
+  "center": [
+   0.0,
+   0.0,
+   21.15
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 2.05,
+  "limit": 3.38,
+  "ok": false,
+  "at": [
+   2.25,
+   0.0,
+   21.72
+  ],
+  "exception": "同上 (軸の逃げ φ4.5 と M3 の穴の間)"
+ },
+ {
+  "part": "act_sun_adapter",
+  "d": 3.4,
+  "center": [
+   6.0,
+   0.0,
+   21.25
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 2.05,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   4.3,
+   -0.0,
+   21.88
+  ],
+  "exception": "5010 のロータ上面の M3 (PCD12) と軸 (φ4, 上へ 2 出る) の間が 6 - 1.7 - 2 = 2.3 しかない"
+ },
+ {
+  "part": "act_sun_adapter",
+  "d": 3.4,
+  "center": [
+   0.0,
+   6.0,
+   21.25
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 2.05,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   0.0,
+   4.3,
+   21.88
+  ],
+  "exception": "5010 のロータ上面の M3 (PCD12) と軸 (φ4, 上へ 2 出る) の間が 6 - 1.7 - 2 = 2.3 しかない"
+ },
+ {
+  "part": "body_box",
+  "d": 5.6,
+  "center": [
+   9.24,
+   51.5,
+   -46.75
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 4.7,
+  "limit": 4.2,
+  "ok": true,
+  "at": [
+   11.95,
+   49.75,
+   -47.48
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 4.0,
+  "center": [
+   -20.0,
+   52.0,
+   -20.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 4.0,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -21.93,
+   52.0,
+   -20.52
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 10.0,
+  "center": [
+   20.0,
+   53.75,
+   30.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 19.0,
+  "limit": 7.5,
+  "ok": true,
+  "at": [
+   20.0,
+   53.12,
+   35.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 4.0,
+  "center": [
+   -18.0,
+   52.0,
+   42.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 4.0,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -19.93,
+   52.0,
+   42.52
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 40.0,
+  "center": [
+   -50.2,
+   53.0,
+   12.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 8.74,
+  "limit": 4.0,
+  "ok": true,
+  "at": [
+   -50.2,
+   54.0,
+   32.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 4.0,
+  "center": [
+   104.9,
+   47.9,
+   51.0
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   106.63,
+   46.9,
+   52.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 4.0,
+  "center": [
+   104.9,
+   -47.9,
+   51.0
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   106.63,
+   -46.9,
+   52.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 4.0,
+  "center": [
+   -82.9,
+   -47.9,
+   51.0
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -81.17,
+   -46.9,
+   52.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 4.0,
+  "center": [
+   -82.9,
+   47.9,
+   51.0
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.2,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -81.17,
+   46.9,
+   52.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.4,
+  "center": [
+   -19.2,
+   52.2,
+   12.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 6.8,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -17.5,
+   52.2,
+   12.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.4,
+  "center": [
+   -50.2,
+   52.2,
+   -19.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 6.8,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -50.2,
+   51.6,
+   -20.7
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.4,
+  "center": [
+   -50.2,
+   52.2,
+   43.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 6.8,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -50.2,
+   52.2,
+   44.7
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.4,
+  "center": [
+   -81.2,
+   52.2,
+   12.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 7.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -82.9,
+   51.6,
+   12.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 7.4,
+  "center": [
+   -88.75,
+   -12.0,
+   -40.0
+  ],
+  "axis": [
+   -1.0,
+   0.0,
+   0.0
+  ],
+  "wall": 16.6,
+  "limit": 5.55,
+  "ok": true,
+  "at": [
+   -88.12,
+   -8.3,
+   -40.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 7.4,
+  "center": [
+   -88.75,
+   12.0,
+   -40.0
+  ],
+  "axis": [
+   -1.0,
+   0.0,
+   0.0
+  ],
+  "wall": 16.6,
+  "limit": 5.55,
+  "ok": true,
+  "at": [
+   -88.12,
+   8.3,
+   -40.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 2.8,
+  "center": [
+   54.71,
+   24.09,
+   -61.41
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.3,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   53.36,
+   23.73,
+   -60.7
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 2.8,
+  "center": [
+   -7.21,
+   24.09,
+   -61.41
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.3,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -6.85,
+   22.74,
+   -60.7
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 2.8,
+  "center": [
+   54.71,
+   -24.1,
+   -61.41
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.3,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   53.36,
+   -24.46,
+   -60.7
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 2.8,
+  "center": [
+   -7.21,
+   -24.1,
+   -61.41
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.3,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -7.57,
+   -22.75,
+   -60.7
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 4.2,
+  "center": [
+   9.24,
+   47.25,
+   -46.75
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 5.4,
+  "limit": 3.15,
+  "ok": true,
+  "at": [
+   11.27,
+   46.88,
+   -47.29
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   -20.0,
+   48.0,
+   -20.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 4.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -21.55,
+   47.5,
+   -20.41
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   -18.0,
+   48.0,
+   42.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 4.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -19.55,
+   47.5,
+   42.41
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   104.9,
+   47.9,
+   47.0
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   106.29,
+   47.1,
+   46.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   54.71,
+   46.0,
+   -13.7
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   56.31,
+   46.0,
+   -12.45
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   60.0,
+   47.5,
+   24.5
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   61.6,
+   47.5,
+   25.75
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   -7.21,
+   46.0,
+   -13.7
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -5.61,
+   46.0,
+   -12.45
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   8.0,
+   47.5,
+   24.5
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   8.0,
+   45.9,
+   25.75
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   54.71,
+   -46.0,
+   -13.7
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   56.31,
+   -46.0,
+   -12.45
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   60.0,
+   -47.5,
+   24.5
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   61.6,
+   -47.5,
+   25.75
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   -7.21,
+   -46.0,
+   -13.7
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -5.61,
+   -46.0,
+   -12.45
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   8.0,
+   -47.5,
+   24.5
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   8.0,
+   -45.9,
+   25.75
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   104.9,
+   -47.9,
+   47.0
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   106.29,
+   -47.1,
+   46.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   -82.9,
+   -47.9,
+   47.0
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -81.51,
+   -47.1,
+   47.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   -82.9,
+   47.9,
+   47.0
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 3.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -81.51,
+   47.1,
+   47.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 14.0,
+  "center": [
+   -94.5,
+   -12.0,
+   -40.0
+  ],
+  "axis": [
+   -1.0,
+   0.0,
+   0.0
+  ],
+  "wall": 4.0,
+  "limit": 4.0,
+  "ok": true,
+  "at": [
+   -96.75,
+   -16.95,
+   -35.05
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 14.0,
+  "center": [
+   -94.5,
+   12.0,
+   -40.0
+  ],
+  "axis": [
+   -1.0,
+   0.0,
+   0.0
+  ],
+  "wall": 4.0,
+  "limit": 4.0,
+  "ok": true,
+  "at": [
+   -96.75,
+   7.05,
+   -35.05
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   106.25,
+   -34.5,
+   -16.5
+  ],
+  "axis": [
+   -1.0,
+   0.0,
+   0.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   107.38,
+   -35.63,
+   -17.63
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   106.25,
+   -34.5,
+   32.5
+  ],
+  "axis": [
+   -1.0,
+   0.0,
+   0.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   107.38,
+   -35.63,
+   33.63
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   106.25,
+   34.5,
+   -16.5
+  ],
+  "axis": [
+   -1.0,
+   0.0,
+   0.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   106.25,
+   35.63,
+   -17.63
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_box",
+  "d": 3.2,
+  "center": [
+   106.25,
+   34.5,
+   32.5
+  ],
+  "axis": [
+   -1.0,
+   0.0,
+   0.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   107.38,
+   35.63,
+   33.63
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_lid",
+  "d": 16.4,
+  "center": [
+   84.0,
+   34.0,
+   54.5
+  ],
+  "axis": [
+   -0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 6.8,
+  "limit": 4.0,
+  "ok": true,
+  "at": [
+   91.92,
+   31.88,
+   53.5
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_lid",
+  "d": 3.4,
+  "center": [
+   104.9,
+   47.9,
+   54.5
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 5.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   106.6,
+   47.9,
+   54.75
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_lid",
+  "d": 3.4,
+  "center": [
+   -82.9,
+   47.9,
+   54.5
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 5.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -84.6,
+   47.9,
+   54.75
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_lid",
+  "d": 3.4,
+  "center": [
+   104.9,
+   -47.9,
+   54.5
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 5.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   106.6,
+   -47.9,
+   54.75
+  ],
+  "exception": null
+ },
+ {
+  "part": "body_lid",
+  "d": 3.4,
+  "center": [
+   -82.9,
+   -47.9,
+   54.5
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "wall": 5.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -84.6,
+   -47.9,
+   54.75
+  ],
+  "exception": null
+ },
+ {
+  "part": "crank_R",
+  "d": 12.0,
+  "center": [
+   57.18,
+   -22.0,
+   -0.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 7.7,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   62.78,
+   -22.75,
+   -2.16
+  ],
+  "exception": null
+ },
+ {
+  "part": "crank_R",
+  "d": 2.05,
+  "center": [
+   43.55,
+   -21.0,
+   9.26
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 3.99,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   43.65,
+   -19.75,
+   10.28
+  ],
+  "exception": null
+ },
+ {
+  "part": "crank_R",
+  "d": 5.8,
+  "center": [
+   9.8,
+   -17.15,
+   -0.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 5.11,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   6.92,
+   -17.97,
+   0.31
+  ],
+  "exception": null
+ },
+ {
+  "part": "crank_R",
+  "d": 5.8,
+  "center": [
+   0.0,
+   -17.15,
+   -9.8
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 3.32,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -0.31,
+   -17.97,
+   -12.68
+  ],
+  "exception": null
+ },
+ {
+  "part": "crank_R",
+  "d": 5.8,
+  "center": [
+   -0.0,
+   -17.15,
+   9.8
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 3.32,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   0.31,
+   -17.97,
+   12.68
+  ],
+  "exception": null
+ },
+ {
+  "part": "crank_R",
+  "d": 4.05,
+  "center": [
+   0.0,
+   -19.0,
+   0.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 5.01,
+  "limit": 3.04,
+  "ok": true,
+  "at": [
+   2.01,
+   -17.25,
+   -0.21
+  ],
+  "exception": null
+ },
+ {
+  "part": "crank_R",
+  "d": 5.8,
+  "center": [
+   -9.8,
+   -17.15,
+   0.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 3.32,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -12.68,
+   -17.97,
+   0.31
+  ],
+  "exception": null
+ },
+ {
+  "part": "crank_R",
+  "d": 6.0,
+  "center": [
+   57.18,
+   -14.5,
+   -0.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 4.75,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   54.2,
+   -14.0,
+   0.32
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_case_L",
+  "d": 2.4,
+  "center": [
+   -42.6,
+   88.15,
+   25.16
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 4.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -42.0,
+   86.58,
+   26.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_case_L",
+  "d": 2.4,
+  "center": [
+   -42.6,
+   88.15,
+   -1.16
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 4.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -42.0,
+   86.58,
+   -2.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_case_L",
+  "d": 2.4,
+  "center": [
+   -65.4,
+   88.15,
+   12.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 4.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -66.6,
+   86.58,
+   12.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_case_L",
+  "d": 7.0,
+  "center": [
+   -50.2,
+   86.4,
+   12.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 10.5,
+  "limit": 5.25,
+  "ok": true,
+  "at": [
+   -53.7,
+   85.7,
+   12.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_case_R",
+  "d": 2.4,
+  "center": [
+   -42.6,
+   -88.15,
+   25.16
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 4.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -42.0,
+   -86.58,
+   26.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_case_R",
+  "d": 2.4,
+  "center": [
+   -42.6,
+   -88.15,
+   -1.16
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 4.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -42.0,
+   -86.58,
+   -2.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_case_R",
+  "d": 2.4,
+  "center": [
+   -65.4,
+   -88.15,
+   12.0
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 4.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -66.6,
+   -86.58,
+   12.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_case_R",
+  "d": 7.0,
+  "center": [
+   -50.2,
+   -86.4,
+   12.0
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 10.5,
+  "limit": 5.25,
+  "ok": true,
+  "at": [
+   -53.7,
+   -85.7,
+   12.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_lid_L",
+  "d": 2.4,
+  "center": [
+   -42.6,
+   92.3,
+   25.16
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 4.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -42.0,
+   91.8,
+   26.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_lid_L",
+  "d": 2.4,
+  "center": [
+   -42.6,
+   92.3,
+   -1.16
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 4.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -42.0,
+   91.8,
+   -2.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_lid_L",
+  "d": 2.4,
+  "center": [
+   -65.4,
+   92.3,
+   12.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 4.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -66.6,
+   91.8,
+   12.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_lid_R",
+  "d": 2.4,
+  "center": [
+   -42.6,
+   -92.3,
+   25.16
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 4.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -42.0,
+   -91.8,
+   26.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_lid_R",
+  "d": 2.4,
+  "center": [
+   -42.6,
+   -92.3,
+   -1.16
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 4.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -42.0,
+   -91.8,
+   -2.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "hip_encoder_lid_R",
+  "d": 2.4,
+  "center": [
+   -65.4,
+   -92.3,
+   12.0
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 4.6,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -66.6,
+   -91.8,
+   12.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 2.2,
+  "center": [
+   98.8,
+   8.0,
+   -123.22
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 1.9,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   99.88,
+   9.5,
+   -123.42
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 2.2,
+  "center": [
+   78.95,
+   8.0,
+   -136.78
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 1.9,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   78.75,
+   9.5,
+   -137.87
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 2.2,
+  "center": [
+   65.38,
+   8.0,
+   -116.94
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 1.9,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   64.3,
+   9.5,
+   -116.73
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 2.2,
+  "center": [
+   85.23,
+   8.0,
+   -103.37
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 1.9,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   85.43,
+   9.5,
+   -102.29
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 4.5,
+  "center": [
+   78.95,
+   2.5,
+   -136.78
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 0.75,
+  "limit": 3.38,
+  "ok": false,
+  "at": [
+   78.54,
+   3.75,
+   -139.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 4.5,
+  "center": [
+   98.8,
+   2.5,
+   -123.22
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 0.75,
+  "limit": 3.38,
+  "ok": false,
+  "at": [
+   101.01,
+   3.75,
+   -123.63
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 4.5,
+  "center": [
+   65.38,
+   2.5,
+   -116.94
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 0.75,
+  "limit": 3.38,
+  "ok": false,
+  "at": [
+   63.17,
+   3.75,
+   -116.52
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 4.5,
+  "center": [
+   85.23,
+   2.5,
+   -103.37
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 0.75,
+  "limit": 3.38,
+  "ok": false,
+  "at": [
+   85.65,
+   3.75,
+   -101.16
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 2.0,
+  "center": [
+   87.04,
+   2.0,
+   -116.69
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 1.5,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   88.03,
+   1.5,
+   -116.88
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 2.0,
+  "center": [
+   77.14,
+   2.0,
+   -123.46
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 1.5,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   76.95,
+   1.5,
+   -124.45
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 2.08,
+  "center": [
+   69.81,
+   5.5,
+   -117.77
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 1.0,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   69.89,
+   2.75,
+   -118.8
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 2.08,
+  "center": [
+   84.4,
+   5.5,
+   -107.79
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 1.0,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   83.37,
+   2.75,
+   -107.87
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 2.08,
+  "center": [
+   79.78,
+   5.5,
+   -132.36
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 1.0,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   78.85,
+   2.75,
+   -131.91
+  ],
+  "exception": null
+ },
+ {
+  "part": "m3506_encoder_cover_R",
+  "d": 2.08,
+  "center": [
+   94.38,
+   5.5,
+   -122.39
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 1.0,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   93.93,
+   2.75,
+   -123.32
+  ],
+  "exception": null
+ },
+ {
+  "part": "outer_plate_L",
+  "d": 9.15,
+  "center": [
+   -50.2,
+   82.2,
+   12.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 9.02,
+  "limit": 6.86,
+  "ok": true,
+  "at": [
+   -54.78,
+   81.3,
+   12.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "outer_plate_R",
+  "d": 9.15,
+  "center": [
+   -50.2,
+   -82.2,
+   12.0
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 9.02,
+  "limit": 6.86,
+  "ok": true,
+  "at": [
+   -54.78,
+   -81.3,
+   12.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "post_P1_L",
+  "d": 3.4,
+  "center": [
+   -18.0,
+   67.5,
+   42.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 3.8,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -16.8,
+   73.75,
+   40.8
+  ],
+  "exception": null
+ },
+ {
+  "part": "post_P1_R",
+  "d": 3.4,
+  "center": [
+   -18.0,
+   -67.5,
+   42.0
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 3.8,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -16.8,
+   -61.25,
+   43.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "post_P2_L",
+  "d": 3.4,
+  "center": [
+   -20.0,
+   67.5,
+   -20.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   -0.0
+  ],
+  "wall": 3.8,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -21.64,
+   61.25,
+   -19.56
+  ],
+  "exception": null
+ },
+ {
+  "part": "post_P2_R",
+  "d": 3.4,
+  "center": [
+   -20.0,
+   -67.5,
+   -20.0
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 3.8,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -20.44,
+   -73.75,
+   -21.64
+  ],
+  "exception": null
+ },
+ {
+  "part": "shin_R",
+  "d": 3.2,
+  "center": [
+   84.44,
+   -2.5,
+   -107.86
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 11.48,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   85.97,
+   -3.75,
+   -107.4
+  ],
+  "exception": null
+ },
+ {
+  "part": "shin_R",
+  "d": 3.2,
+  "center": [
+   94.42,
+   -2.5,
+   -122.46
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 3.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   95.97,
+   -3.75,
+   -122.82
+  ],
+  "exception": null
+ },
+ {
+  "part": "shin_R",
+  "d": 3.2,
+  "center": [
+   79.82,
+   -2.5,
+   -132.43
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 3.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   79.46,
+   -3.75,
+   -133.99
+  ],
+  "exception": null
+ },
+ {
+  "part": "shin_R",
+  "d": 3.2,
+  "center": [
+   69.85,
+   -2.5,
+   -117.84
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 3.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   68.29,
+   -3.75,
+   -117.47
+  ],
+  "exception": null
+ },
+ {
+  "part": "shin_R",
+  "d": 5.8,
+  "center": [
+   66.88,
+   -13.4,
+   -52.63
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 3.61,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   64.77,
+   -14.2,
+   -50.64
+  ],
+  "exception": null
+ },
+ {
+  "part": "shin_R",
+  "d": 16.5,
+  "center": [
+   0.0,
+   -14.0,
+   0.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 3.29,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   7.01,
+   -14.5,
+   4.34
+  ],
+  "exception": null
+ },
+ {
+  "part": "shin_R",
+  "d": 15.15,
+  "center": [
+   0.0,
+   -3.45,
+   0.0
+  ],
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "wall": 4.92,
+  "limit": 4.0,
+  "ok": true,
+  "at": [
+   -3.58,
+   -4.98,
+   -6.67
+  ],
+  "exception": null
+ },
+ {
+  "part": "wheel_tpu_R",
+  "d": 4.4,
+  "center": [
+   -7.38,
+   8.6,
+   6.74
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 3.3,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -9.01,
+   9.05,
+   8.23
+  ],
+  "exception": null
+ },
+ {
+  "part": "wheel_tpu_R",
+  "d": 4.4,
+  "center": [
+   6.74,
+   8.6,
+   7.38
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 3.3,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   8.23,
+   8.6,
+   9.01
+  ],
+  "exception": null
+ },
+ {
+  "part": "wheel_tpu_R",
+  "d": 6.0,
+  "center": [
+   0.0,
+   7.45,
+   0.0
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 4.8,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   2.02,
+   8.48,
+   2.22
+  ],
+  "exception": null
+ },
+ {
+  "part": "wheel_tpu_R",
+  "d": 4.4,
+  "center": [
+   -6.74,
+   8.6,
+   -7.38
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 3.3,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -8.23,
+   9.05,
+   -9.01
+  ],
+  "exception": null
+ },
+ {
+  "part": "wheel_tpu_R",
+  "d": 4.4,
+  "center": [
+   7.38,
+   8.6,
+   -6.74
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 4.8,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   5.76,
+   9.05,
+   -5.26
+  ],
+  "exception": null
+ },
+ {
+  "part": "wheel_tpu_R",
+  "d": 2.2,
+  "center": [
+   -7.38,
+   6.55,
+   6.74
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 4.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -8.2,
+   7.12,
+   7.48
+  ],
+  "exception": null
+ },
+ {
+  "part": "wheel_tpu_R",
+  "d": 2.2,
+  "center": [
+   -6.74,
+   6.55,
+   -7.38
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 4.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -7.48,
+   5.98,
+   -8.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "wheel_tpu_R",
+  "d": 2.2,
+  "center": [
+   6.74,
+   6.55,
+   7.38
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 4.4,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   7.48,
+   7.12,
+   8.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "wheel_tpu_R",
+  "d": 2.2,
+  "center": [
+   7.38,
+   6.55,
+   -6.74
+  ],
+  "axis": [
+   -0.0,
+   -1.0,
+   0.0
+  ],
+  "wall": 5.9,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   6.57,
+   7.12,
+   -6.0
+  ],
+  "exception": null
+ }
+]

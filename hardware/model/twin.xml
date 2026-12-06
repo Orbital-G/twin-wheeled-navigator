@@ -1,5 +1,5 @@
 <mujoco model="twin">
-  <!-- 自動生成 (cad/gen_model4.py, nospring)。単位 m, kg。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -45deg) -->
+  <!-- 自動生成 (cad/gen_model8.py, v0.15)。単位 m, kg。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -38.9deg) -->
   <compiler angle="radian" meshdir="meshes"/>
   <option timestep="0.0005" integrator="implicitfast"/>
   <default>
@@ -24,50 +24,50 @@
     <geom name="floor" type="plane" size="3 3 0.05" material="grid" contype="1" conaffinity="1"/>
     <body name="base" pos="0 0 0.1734">
       <freejoint name="root"/>
-      <inertial pos="0.00755543 -6.05468e-05 -0.000996323" mass="1.14697" fullinertia="2.5838e-03 5.4889e-03 5.4734e-03 -1.2947e-05 3.3991e-04 -2.8617e-05"/>
+      <inertial pos="0.00556434 -5.70083e-05 -0.000109626" mass="1.20054" fullinertia="2.8268e-03 5.7156e-03 5.8564e-03 -1.2851e-05 3.7792e-04 -2.8741e-05"/>
       <geom type="mesh" mesh="base" rgba=".6 .64 .68 1"/>
       <geom class="col" type="box" pos="0.011 0 -0.005" size="0.101 0.055 0.059"/>
       <site name="imu" pos="0 0 0"/>
-      <body name="crank_R" pos="-0.0502 -0.0725 0.012" quat="0 -0.382683 0 0.92388">
-        <inertial pos="0.00264201 -0.0177277 3.15498e-08" mass="0.05986" fullinertia="1.7039e-05 1.6217e-05 2.2829e-05 -3.3176e-06 -9.3978e-12 1.6258e-11"/>
-        <joint name="hip_R" axis="0 -1 0" range="-0.4712 0.6981" armature="0.00053" damping="0.02"/>
+      <body name="crank_R" pos="-0.0502 -0.0795 0.012" quat="0 -0.333192 0 0.942859">
+        <inertial pos="0.0109503 -0.028184 2.04638e-05" mass="0.07554" fullinertia="1.7867e-05 4.5814e-05 5.0329e-05 -1.0695e-05 -4.7053e-08 -1.2353e-08"/>
+        <joint name="hip_R" axis="0 -1 0" range="-0.3931 1.3090" armature="0.00053" damping="0.02"/>
         <geom type="mesh" mesh="crank_R" rgba=".83 .34 .16 1"/>
-        <body name="coupler_R" pos="0.054 0 0" quat="0.881931 0 0.471379 0">
-          <inertial pos="0.0844436 0.00408673 -0.0467883" mass="0.10488" fullinertia="1.1447e-04 3.4143e-04 2.5831e-04 -3.9280e-05 1.3971e-04 2.4589e-05"/>
-          <joint name="knee_passive_R" axis="0 -1 0" damping="0.001"/>
+        <body name="coupler_R" pos="0.0571838 0 0" quat="0.945998 0 0.324174 0">
+          <inertial pos="0.0600555 -0.000924922 -0.0658919" mass="0.16501" fullinertia="4.1919e-04 5.2876e-04 1.5761e-04 -2.4059e-05 1.6771e-04 6.1439e-05"/>
+          <joint name="knee_passive_R" axis="0 -1 0" damping="0.001" stiffness="0.3281" springref="0.7857"/>
           <geom type="mesh" mesh="coupler_R" rgba=".27 .39 .41 1"/>
-          <body name="wheel_R" pos="0.121244 0.0235 -0.07" quat="0.634409 0 -0.772998 0">
-            <inertial pos="-1.76984e-06 -0.000274961 -5.86129e-07" mass="0.08166" fullinertia="3.1848e-05 5.8477e-05 3.1848e-05 -1.6979e-10 3.4360e-11 -4.9062e-11"/>
+          <body name="wheel_R" pos="0.0821304 0.0235 -0.120147" quat="0.78393 0 -0.620849 0">
+            <inertial pos="-1.77327e-06 -0.000238908 -5.47905e-07" mass="0.08204" fullinertia="3.1912e-05 5.8558e-05 3.1912e-05 -1.7600e-10 3.4741e-11 -4.7272e-11"/>
             <joint name="wheel_R" axis="0 -1 0" armature="1.2e-05" damping="0.002"/>
             <geom type="mesh" mesh="wheel_R" rgba=".2 .2 .2 1"/>
             <geom class="col" type="cylinder" size="0.04 0.0095" quat="0.70711 -0.70711 0 0"/>
           </body>
         </body>
       </body>
-      <body name="rocker_R" pos="-0.0082 -0.0725 -0.0452" quat="0 -0.24283 0 0.970069">
-        <inertial pos="0.0441105 0.0029855 6.88247e-09" mass="0.00993" fullinertia="9.0198e-08 9.6410e-06 9.6703e-06 8.9833e-08 9.0648e-12 -1.3942e-13"/>
-        <joint name="spring_R" axis="0 -1 0" stiffness="0.0" springref="0.4906" damping="0.002"/>
+      <body name="rocker_R" pos="0.00924094 -0.0795 -0.0467515" quat="0 -0.17522 0 0.984529">
+        <inertial pos="0.0637393 -0.0195 2.71425e-11" mass="0.02165" fullinertia="1.4857e-07 4.7087e-05 4.7044e-05 -8.8390e-22 3.1800e-11 1.4081e-23"/>
+        <joint name="spring_R" axis="0 -1 0" stiffness="0.0" springref="0.3523" damping="0.002"/>
         <geom type="mesh" mesh="rocker_R" rgba=".88 .63 .13 1"/>
       </body>
-      <body name="crank_L" pos="-0.0502 0.0725 0.012" quat="0 -0.382683 0 0.92388">
-        <inertial pos="0.00264201 0.0177277 3.15498e-08" mass="0.05986" fullinertia="1.7039e-05 1.6217e-05 2.2829e-05 3.3176e-06 -9.3978e-12 -1.6258e-11"/>
-        <joint name="hip_L" axis="0 -1 0" range="-0.4712 0.6981" armature="0.00053" damping="0.02"/>
+      <body name="crank_L" pos="-0.0502 0.0795 0.012" quat="0 -0.333192 0 0.942859">
+        <inertial pos="0.0109503 0.028184 2.04638e-05" mass="0.07554" fullinertia="1.7867e-05 4.5814e-05 5.0329e-05 1.0695e-05 -4.7053e-08 1.2353e-08"/>
+        <joint name="hip_L" axis="0 -1 0" range="-0.3931 1.3090" armature="0.00053" damping="0.02"/>
         <geom type="mesh" mesh="crank_L" rgba=".83 .34 .16 1"/>
-        <body name="coupler_L" pos="0.054 0 0" quat="0.881931 0 0.471379 0">
-          <inertial pos="0.0844436 -0.00408673 -0.0467883" mass="0.10488" fullinertia="1.1447e-04 3.4143e-04 2.5831e-04 3.9280e-05 1.3971e-04 -2.4589e-05"/>
-          <joint name="knee_passive_L" axis="0 -1 0" damping="0.001"/>
+        <body name="coupler_L" pos="0.0571838 0 0" quat="0.945998 0 0.324174 0">
+          <inertial pos="0.0600555 0.000924922 -0.0658919" mass="0.16501" fullinertia="4.1919e-04 5.2876e-04 1.5761e-04 2.4059e-05 1.6771e-04 -6.1439e-05"/>
+          <joint name="knee_passive_L" axis="0 -1 0" damping="0.001" stiffness="0.3281" springref="0.7857"/>
           <geom type="mesh" mesh="coupler_L" rgba=".27 .39 .41 1"/>
-          <body name="wheel_L" pos="0.121244 -0.0235 -0.07" quat="0.634409 0 -0.772998 0">
-            <inertial pos="-1.76984e-06 0.000274961 -5.86127e-07" mass="0.08166" fullinertia="3.1848e-05 5.8477e-05 3.1848e-05 1.6979e-10 3.4360e-11 4.9061e-11"/>
+          <body name="wheel_L" pos="0.0821304 -0.0235 -0.120147" quat="0.78393 0 -0.620849 0">
+            <inertial pos="-1.77327e-06 0.000238908 -5.47905e-07" mass="0.08204" fullinertia="3.1912e-05 5.8558e-05 3.1912e-05 1.7600e-10 3.4741e-11 4.7272e-11"/>
             <joint name="wheel_L" axis="0 -1 0" armature="1.2e-05" damping="0.002"/>
             <geom type="mesh" mesh="wheel_L" rgba=".2 .2 .2 1"/>
             <geom class="col" type="cylinder" size="0.04 0.0095" quat="0.70711 -0.70711 0 0"/>
           </body>
         </body>
       </body>
-      <body name="rocker_L" pos="-0.0082 0.0725 -0.0452" quat="0 -0.24283 0 0.970069">
-        <inertial pos="0.0441105 -0.0029855 6.88247e-09" mass="0.00993" fullinertia="9.0198e-08 9.6410e-06 9.6703e-06 -8.9833e-08 9.0648e-12 1.3942e-13"/>
-        <joint name="spring_L" axis="0 -1 0" stiffness="0.0" springref="0.4906" damping="0.002"/>
+      <body name="rocker_L" pos="0.00924094 0.0795 -0.0467515" quat="0 -0.17522 0 0.984529">
+        <inertial pos="0.0637393 0.0195 2.71425e-11" mass="0.02165" fullinertia="1.4857e-07 4.7087e-05 4.7044e-05 7.6289e-22 3.1800e-11 -1.0048e-23"/>
+        <joint name="spring_L" axis="0 -1 0" stiffness="0.0" springref="0.3523" damping="0.002"/>
         <geom type="mesh" mesh="rocker_L" rgba=".88 .63 .13 1"/>
       </body>
     </body>
@@ -76,8 +76,8 @@
     <exclude body1="base" body2="wheel_L"/><exclude body1="base" body2="wheel_R"/>
   </contact>
   <equality>
-    <connect name="loop_D_R" body1="coupler_R" body2="rocker_R" anchor="0.05700 0 0" solref="0.002 1"/>
-    <connect name="loop_D_L" body1="coupler_L" body2="rocker_L" anchor="0.05700 0 0" solref="0.002 1"/>
+    <connect name="loop_D_R" body1="coupler_R" body2="rocker_R" anchor="0.06863 0 0" solref="0.002 1"/>
+    <connect name="loop_D_L" body1="coupler_L" body2="rocker_L" anchor="0.06863 0 0" solref="0.002 1"/>
   </equality>
   <actuator>
     <motor name="hip_R" joint="hip_R" ctrlrange="-1.2 1.2" ctrllimited="true"/>

@@ -1,53 +1,53 @@
 <?xml version="1.0"?>
 <robot name="twin">
-  <!-- 自動生成 (cad/gen_model4.py, nospring)。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -45deg) -->
+  <!-- 自動生成 (cad/gen_model8.py, v0.15)。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -38.9deg) -->
   <!-- 脚は4節リンクの閉ループ。URDF では D 点 (coupler と rocker) の拘束を表せないので,
-       rocker は胴体から出た別の枝。ループを閉じたシミュレーションは twin.xml (MJCF) を使う -->
+       rocker は胴体から出た別の枝。ループを閉じたシミュレーションは robot.xml (MJCF) を使う -->
   <link name="base">
-    <inertial><origin xyz="0.00755543 -6.05468e-05 -0.000996323"/><mass value="1.14697"/><inertia ixx="2.5838e-03" iyy="5.4889e-03" izz="5.4734e-03" ixy="-1.2947e-05" ixz="3.3991e-04" iyz="-2.8617e-05"/></inertial>
+    <inertial><origin xyz="0.00556434 -5.70083e-05 -0.000109626"/><mass value="1.20054"/><inertia ixx="2.8268e-03" iyy="5.7156e-03" izz="5.8564e-03" ixy="-1.2851e-05" ixz="3.7792e-04" iyz="-2.8741e-05"/></inertial>
     <visual><geometry><mesh filename="meshes/base.stl" scale="0.001 0.001 0.001"/></geometry></visual>
     <collision><origin xyz="0.011 0 -0.005"/><geometry><box size="0.202 0.11 0.118"/></geometry></collision>
   </link>
   <link name="crank_R">
-    <inertial><origin xyz="0.00264201 -0.0177277 3.15498e-08"/><mass value="0.05986"/><inertia ixx="1.7039e-05" iyy="1.6217e-05" izz="2.2829e-05" ixy="-3.3176e-06" ixz="-9.3978e-12" iyz="1.6258e-11"/></inertial>
+    <inertial><origin xyz="0.0109503 -0.028184 2.04638e-05"/><mass value="0.07554"/><inertia ixx="1.7867e-05" iyy="4.5814e-05" izz="5.0329e-05" ixy="-1.0695e-05" ixz="-4.7053e-08" iyz="-1.2353e-08"/></inertial>
     <visual><geometry><mesh filename="meshes/crank_R.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
-  <joint name="hip_R" type="revolute"><axis xyz="0 -1 0"/><limit lower="-0.4712" upper="0.6981" effort="1.2" velocity="90.0"/><dynamics damping="0.02"/><parent link="base"/><child link="crank_R"/><origin xyz="-0.0502 -0.0725 0.012" rpy="0 0.785398 3.141593"/></joint>
+  <joint name="hip_R" type="revolute"><axis xyz="0 -1 0"/><limit lower="-0.3931" upper="1.3090" effort="1.2" velocity="90.0"/><dynamics damping="0.02"/><parent link="base"/><child link="crank_R"/><origin xyz="-0.0502 -0.0795 0.012" rpy="0 0.679373 3.141593"/></joint>
   <link name="coupler_R">
-    <inertial><origin xyz="0.0844436 0.00408673 -0.0467883"/><mass value="0.10488"/><inertia ixx="1.1447e-04" iyy="3.4143e-04" izz="2.5831e-04" ixy="-3.9280e-05" ixz="1.3971e-04" iyz="2.4589e-05"/></inertial>
+    <inertial><origin xyz="0.0600555 -0.000924922 -0.0658919"/><mass value="0.16501"/><inertia ixx="4.1919e-04" iyy="5.2876e-04" izz="1.5761e-04" ixy="-2.4059e-05" ixz="1.6771e-04" iyz="6.1439e-05"/></inertial>
     <visual><geometry><mesh filename="meshes/coupler_R.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
-  <joint name="knee_passive_R" type="continuous"><axis xyz="0 -1 0"/><parent link="crank_R"/><child link="coupler_R"/><origin xyz="0.054 0 0" rpy="0 0.981708 0"/></joint>
+  <joint name="knee_passive_R" type="continuous"><axis xyz="0 -1 0"/><parent link="crank_R"/><child link="coupler_R"/><origin xyz="0.0571838 0 0" rpy="0 0.660277 0"/></joint>
   <link name="wheel_R">
-    <inertial><origin xyz="-1.76984e-06 -0.000274961 -5.86129e-07"/><mass value="0.08166"/><inertia ixx="3.1848e-05" iyy="5.8477e-05" izz="3.1848e-05" ixy="-1.6979e-10" ixz="3.4360e-11" iyz="-4.9062e-11"/></inertial>
+    <inertial><origin xyz="-1.77327e-06 -0.000238908 -5.47905e-07"/><mass value="0.08204"/><inertia ixx="3.1912e-05" iyy="5.8558e-05" izz="3.1912e-05" ixy="-1.7600e-10" ixz="3.4741e-11" iyz="-4.7272e-11"/></inertial>
     <visual><geometry><mesh filename="meshes/wheel_R.stl" scale="0.001 0.001 0.001"/></geometry></visual>
     <collision><origin xyz="0 0 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.04" length="0.0190"/></geometry></collision>
   </link>
-  <joint name="wheel_R" type="continuous"><axis xyz="0 -1 0"/><limit effort="0.15" velocity="80.0"/><dynamics damping="0.002"/><parent link="coupler_R"/><child link="wheel_R"/><origin xyz="0.121244 0.0235 -0.07" rpy="0 -1.767106 0"/></joint>
+  <joint name="wheel_R" type="continuous"><axis xyz="0 -1 0"/><limit effort="0.15" velocity="80.0"/><dynamics damping="0.002"/><parent link="coupler_R"/><child link="wheel_R"/><origin xyz="0.0821304 0.0235 -0.120147" rpy="0 -1.339650 0"/></joint>
   <link name="rocker_R">
-    <inertial><origin xyz="0.0441105 0.0029855 6.88247e-09"/><mass value="0.00993"/><inertia ixx="9.0198e-08" iyy="9.6410e-06" izz="9.6703e-06" ixy="8.9833e-08" ixz="9.0648e-12" iyz="-1.3942e-13"/></inertial>
+    <inertial><origin xyz="0.0637393 -0.0195 2.71425e-11"/><mass value="0.02165"/><inertia ixx="1.4857e-07" iyy="4.7087e-05" izz="4.7044e-05" ixy="-8.8390e-22" ixz="3.1800e-11" iyz="1.4081e-23"/></inertial>
     <visual><geometry><mesh filename="meshes/rocker_R.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
-  <joint name="spring_R" type="revolute"><axis xyz="0 -1 0"/><limit lower="-1.2" upper="1.2" effort="10" velocity="100"/><parent link="base"/><child link="rocker_R"/><origin xyz="-0.0082 -0.0725 -0.0452" rpy="0 0.490564 3.141593"/></joint>
+  <joint name="spring_R" type="revolute"><axis xyz="0 -1 0"/><limit lower="-1.2" upper="1.2" effort="10" velocity="100"/><parent link="base"/><child link="rocker_R"/><origin xyz="0.00924094 -0.0795 -0.0467515" rpy="0 0.352259 3.141593"/></joint>
   <link name="crank_L">
-    <inertial><origin xyz="0.00264201 0.0177277 3.15498e-08"/><mass value="0.05986"/><inertia ixx="1.7039e-05" iyy="1.6217e-05" izz="2.2829e-05" ixy="3.3176e-06" ixz="-9.3978e-12" iyz="-1.6258e-11"/></inertial>
+    <inertial><origin xyz="0.0109503 0.028184 2.04638e-05"/><mass value="0.07554"/><inertia ixx="1.7867e-05" iyy="4.5814e-05" izz="5.0329e-05" ixy="1.0695e-05" ixz="-4.7053e-08" iyz="1.2353e-08"/></inertial>
     <visual><geometry><mesh filename="meshes/crank_L.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
-  <joint name="hip_L" type="revolute"><axis xyz="0 -1 0"/><limit lower="-0.4712" upper="0.6981" effort="1.2" velocity="90.0"/><dynamics damping="0.02"/><parent link="base"/><child link="crank_L"/><origin xyz="-0.0502 0.0725 0.012" rpy="0 0.785398 3.141593"/></joint>
+  <joint name="hip_L" type="revolute"><axis xyz="0 -1 0"/><limit lower="-0.3931" upper="1.3090" effort="1.2" velocity="90.0"/><dynamics damping="0.02"/><parent link="base"/><child link="crank_L"/><origin xyz="-0.0502 0.0795 0.012" rpy="0 0.679373 3.141593"/></joint>
   <link name="coupler_L">
-    <inertial><origin xyz="0.0844436 -0.00408673 -0.0467883"/><mass value="0.10488"/><inertia ixx="1.1447e-04" iyy="3.4143e-04" izz="2.5831e-04" ixy="3.9280e-05" ixz="1.3971e-04" iyz="-2.4589e-05"/></inertial>
+    <inertial><origin xyz="0.0600555 0.000924922 -0.0658919"/><mass value="0.16501"/><inertia ixx="4.1919e-04" iyy="5.2876e-04" izz="1.5761e-04" ixy="2.4059e-05" ixz="1.6771e-04" iyz="-6.1439e-05"/></inertial>
     <visual><geometry><mesh filename="meshes/coupler_L.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
-  <joint name="knee_passive_L" type="continuous"><axis xyz="0 -1 0"/><parent link="crank_L"/><child link="coupler_L"/><origin xyz="0.054 0 0" rpy="0 0.981708 0"/></joint>
+  <joint name="knee_passive_L" type="continuous"><axis xyz="0 -1 0"/><parent link="crank_L"/><child link="coupler_L"/><origin xyz="0.0571838 0 0" rpy="0 0.660277 0"/></joint>
   <link name="wheel_L">
-    <inertial><origin xyz="-1.76984e-06 0.000274961 -5.86127e-07"/><mass value="0.08166"/><inertia ixx="3.1848e-05" iyy="5.8477e-05" izz="3.1848e-05" ixy="1.6979e-10" ixz="3.4360e-11" iyz="4.9061e-11"/></inertial>
+    <inertial><origin xyz="-1.77327e-06 0.000238908 -5.47905e-07"/><mass value="0.08204"/><inertia ixx="3.1912e-05" iyy="5.8558e-05" izz="3.1912e-05" ixy="1.7600e-10" ixz="3.4741e-11" iyz="4.7272e-11"/></inertial>
     <visual><geometry><mesh filename="meshes/wheel_L.stl" scale="0.001 0.001 0.001"/></geometry></visual>
     <collision><origin xyz="0 0 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.04" length="0.0190"/></geometry></collision>
   </link>
-  <joint name="wheel_L" type="continuous"><axis xyz="0 -1 0"/><limit effort="0.15" velocity="80.0"/><dynamics damping="0.002"/><parent link="coupler_L"/><child link="wheel_L"/><origin xyz="0.121244 -0.0235 -0.07" rpy="0 -1.767106 0"/></joint>
+  <joint name="wheel_L" type="continuous"><axis xyz="0 -1 0"/><limit effort="0.15" velocity="80.0"/><dynamics damping="0.002"/><parent link="coupler_L"/><child link="wheel_L"/><origin xyz="0.0821304 -0.0235 -0.120147" rpy="0 -1.339650 0"/></joint>
   <link name="rocker_L">
-    <inertial><origin xyz="0.0441105 -0.0029855 6.88247e-09"/><mass value="0.00993"/><inertia ixx="9.0198e-08" iyy="9.6410e-06" izz="9.6703e-06" ixy="-8.9833e-08" ixz="9.0648e-12" iyz="1.3942e-13"/></inertial>
+    <inertial><origin xyz="0.0637393 0.0195 2.71425e-11"/><mass value="0.02165"/><inertia ixx="1.4857e-07" iyy="4.7087e-05" izz="4.7044e-05" ixy="7.6289e-22" ixz="3.1800e-11" iyz="-1.0048e-23"/></inertial>
     <visual><geometry><mesh filename="meshes/rocker_L.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
-  <joint name="spring_L" type="revolute"><axis xyz="0 -1 0"/><limit lower="-1.2" upper="1.2" effort="10" velocity="100"/><parent link="base"/><child link="rocker_L"/><origin xyz="-0.0082 0.0725 -0.0452" rpy="0 0.490564 3.141593"/></joint>
+  <joint name="spring_L" type="revolute"><axis xyz="0 -1 0"/><limit lower="-1.2" upper="1.2" effort="10" velocity="100"/><parent link="base"/><child link="rocker_L"/><origin xyz="0.00924094 0.0795 -0.0467515" rpy="0 0.352259 3.141593"/></joint>
 </robot>

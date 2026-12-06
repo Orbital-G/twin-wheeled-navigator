@@ -7124,7 +7124,7 @@
         (size 1.27 1.27))
       (justify right bottom))
     (uuid "72fc3435-e514-46c3-9c10-ec55934033c2"))
-  (text "5 5 V 電源 (AP63301Q)"
+  (text "5 5 V 電源 (AP63201Q)"
     (at 330 131 0)
     (effects
       (font
@@ -7449,7 +7449,7 @@
       (effects
         (font
           (size 1.27 1.27))))
-    (property "Value" "AP63301QWU-7"
+    (property "Value" "AP63201QWU-7"
       (at 416.56 135.89 0)
       (effects
         (font
@@ -7464,7 +7464,7 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "説明" "v0.7: AP63300WU-7 が DigiKey で入荷待ちのため, ピンも外形も同じ AP63301QWU-7 (軽い負荷でも PWM) に替えた"
+    (property "説明" "2026-12-04: AP63301QWU-7 が残り少ない (補充 52 週) ため, ピン, 外形, 帰還の基準 0.8 V, EN のしきい値が同じ 2 A 品 AP63201QWU-7 に替えた。3 A が要る時は同じ形の AP63301WU-7"
       (at 414.02 142.24 0)
       (effects
         (font

@@ -4417,7 +4417,7 @@
         (effects (font (size 0.8 0.8) (thickness 0.12)))
       (tstamp abe29793-ea4f-43bb-a681-32481e0bf2b8)
     )
-    (fp_text value "AP63301QWU-7" (at 0 2.4) (layer "F.Fab")
+    (fp_text value "AP63201QWU-7" (at 0 2.4) (layer "F.Fab")
         (effects (font (size 1 1) (thickness 0.15)))
       (tstamp ff53d4df-52ff-4671-8d50-fde061366901)
     )
