@@ -89,6 +89,18 @@ class TwrEnv:
         tab = loop_table(info.path)
         self.tab_hip = t(tab["hip"])
         self.tab = {s: {k: t(v) for k, v in tab[s].items()} for s in "RL"}
+        # cfg で "auto" の値はモデルの可動域と届く車高から決め, 保存する cfgs に数字で書き戻す (Pi への書き出しも読む)
+        lo, hi = float(info.hip_range[0, 0]), float(info.hip_range[0, 1])
+        ec = self.ec
+        if ec.get("hip_action_offset") == "auto":
+            ec["hip_action_offset"] = round((lo + hi) / 2, 4)   # 可動域の真ん中
+        if ec.get("hip_action_scale") == "auto":
+            ec["hip_action_scale"] = round((hi - lo) / 2, 4)    # 可動域の半分の幅
+        hc = self.cc.get("height")
+        if hc and hc.get("range") == "auto":
+            zb = -tab["R"]["wheel"][:, 2] + info.wheel_radius   # hip 角ごとの胴体の高さ (車輪が床の上)
+            m = hc.get("margin", 0.008)
+            hc["range"] = [round(float(zb.min()) + m, 4), round(float(zb.max()) - m, 4)]
         q = lambda n: e.get_joint(n).qs_idx_local[0]
         self.q_idx = {s: {"hip": q(f"hip_{s}"), "knee": q(f"knee_passive_{s}"), "rocker": q(f"spring_{s}")}
                       for s in "RL"}

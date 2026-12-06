@@ -115,17 +115,18 @@ TRAIN = {
 # タスク drive: balance に車高とジャンプの指令を足したもの (DualSense で操作する用)
 DRIVE = {
     "env": {
-        # hip の行動を可動域全体に広げる: 目標 = offset + a * scale。可動域 -0.47〜0.70 rad の真ん中と半分の幅
-        "hip_action_offset": 0.113,
-        "hip_action_scale": 0.585,
+        # hip の行動を可動域全体に広げる: 目標 = offset + a * scale。"auto" は可動域の真ん中と半分の幅 (env がモデルから決める)
+        "hip_action_offset": "auto",
+        "hip_action_scale": "auto",
         # 跳ぶには脚を速く伸ばす。kd 0.3 だと 15 rad/s で 4.5 N·m のブレーキになり跳べない (MuJoCo で車輪が 4 mm しか浮かない)。
         # kp 20 / kd 0.1 なら 1.2 N·m のままで車輪が約 37 mm, 0.2 s 浮く (learning/tools/check_jump.py)
         "hip_kp": 20.0,
         "hip_kd": 0.1,
     },
     "command": {
-        # 胴体の高さの目標 m (立ち姿勢は 0.173。脚を縮め切ると約 0.127, 伸ばし切ると約 0.201)
-        "height": {"range": [0.135, 0.195], "nominal_prob": 0.3},
+        # 胴体の高さの目標 m。"auto" は脚を縮め切った高さと伸ばし切った高さから margin だけ内側 (env がモデルから決める)。
+        # v0.15: 届く範囲 0.107〜0.203 → 0.115〜0.195。立ち姿勢は 0.173
+        "height": {"range": "auto", "margin": 0.008, "nominal_prob": 0.3},
         # 跳べという合図: 平均 interval_s 秒に 1 回。window_s の間に跳ぶ。次の合図まで min_gap_s あける
         "jump": {"interval_s": 4.0, "window_s": 0.7, "min_gap_s": 0.8},
     },
