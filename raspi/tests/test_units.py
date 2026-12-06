@@ -126,8 +126,10 @@ def test_dualsense_mapping():
     m = G.DualSenseMapper(cfg, meta)
     c = m.command()
     assert c == {"vx": 0.0, "wz": 0.0, "h": 0.173}          # 何も触っていない
-    m.handle(G.EV_ABS, G.ABS_Y, 0)                           # 左スティックを上いっぱい
-    m.handle(G.EV_ABS, G.ABS_RX, 255)                        # 右スティックを右いっぱい
+    m.handle(G.EV_ABS, G.ABS_Y, 0)                           # 左スティックを右上いっぱい (斜め)
+    m.handle(G.EV_ABS, G.ABS_X, 255)
+    m.handle(G.EV_ABS, G.ABS_RX, 0)                          # 右スティックは何をしても効かない (壊れていてもよい)
+    m.handle(G.EV_ABS, G.ABS_RY, 0)
     c = m.command()
     assert abs(c["vx"] - 0.3) < 1e-6 and abs(c["wz"] + 1.0) < 1e-6   # R1 を押していないので半分
     m.handle(G.EV_KEY, G.BTN_TR, 1)
@@ -142,10 +144,13 @@ def test_dualsense_mapping():
         m.handle(G.EV_ABS, G.ABS_HAT0Y, -1)
         m.handle(G.EV_ABS, G.ABS_HAT0Y, 0)
     assert abs(m.command()["h"] - 0.195) < 1e-6
-    for code, want in [(G.BTN_SOUTH, {"jump": 1}), (G.BTN_START, {"cmd": "start"}), (G.BTN_EAST, {"cmd": "stop"})]:
-        m.handle(G.EV_KEY, code, 1)
+    m.handle(G.EV_KEY, G.BTN_TL, 1)                          # L1 で立ち姿勢の高さに戻る
+    m.handle(G.EV_KEY, G.BTN_TL, 0)
+    assert abs(m.command()["h"] - 0.173) < 1e-6
+    for code, want in [(G.BTN_SOUTH, [{"jump": 1}]), (G.BTN_START, [{"cmd": "toggle"}]), (G.BTN_EAST, [])]:
+        m.handle(G.EV_KEY, code, 1)                          # ○ は何もしない (開始と停止は OPTIONS だけ)
         m.handle(G.EV_KEY, code, 0)
-        assert m.take_events() == [want]
+        assert m.take_events() == want
     # 車高とジャンプが無い方策 (balance) では h を送らず, × は何もしない
     m2 = G.DualSenseMapper(cfg, {"command_ranges": meta["command_ranges"], "command_names": ["vx", "wz"]})
     assert "h" not in m2.command()

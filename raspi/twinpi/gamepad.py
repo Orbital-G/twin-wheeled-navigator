@@ -2,17 +2,17 @@
 
 Linux のドライバ (hid-playstation) が出す入力イベントを evdev で読み, PC の teleop と同じ形の指示 (dict) にする:
   {"vx": .., "wz": .., "h": ..}   20 Hz で送り続ける (つながっている間)。途切れると Pi は 0.5 s で止まって立つ
-  {"cmd": "start"} / {"cmd": "stop"} / {"jump": 1}   ボタンを押した時に 1 回
+  {"cmd": "toggle"} / {"jump": 1}   ボタンを押した時に 1 回
 
-割り当て (config.yaml の dualsense で変えられる):
+割り当て (config.yaml の dualsense で変えられる)。移動は左スティックだけ (右スティックは使わない):
   左スティック 上下   前後 (上 = 前)
-  右スティック 左右   旋回 (ハンドル。右に倒すと右に回る)
+  左スティック 左右   旋回 (ハンドル。右に倒すと右に回る)。斜めに倒すと弧を描く
   R1 を押している間   速く (最高速度の 100%。離していると slow_ratio)
   L2 (アナログ)       しゃがむ (深く引くほど低く)
   十字 ↑ / ↓          車高を 1 段ずつ上げる / 下げる
+  L1                  車高を立ち姿勢の高さに戻す
   ×                   ジャンプ
-  OPTIONS             開始 (手で立てて持ってから)
-  ○                   停止 (モータを切る。倒れるので手で受ける)
+  OPTIONS             開始と停止 (止まっている時は開始: 手で立てて持ってから。走っている時は停止: モータを切るので手で受ける)
 """
 from __future__ import annotations
 
@@ -67,12 +67,12 @@ class DualSenseMapper:
             if value == 1:
                 self.keys.add(code)
                 b = self.d["buttons"]
-                if code == BUTTONS[b["start"]]:
-                    self.events.append({"cmd": "start"})
-                elif code == BUTTONS[b["stop"]]:
-                    self.events.append({"cmd": "stop"})
+                if code == BUTTONS[b["toggle"]]:
+                    self.events.append({"cmd": "toggle"})
                 elif code == BUTTONS[b["jump"]] and self.has_jump:
                     self.events.append({"jump": 1})
+                elif code == BUTTONS[b["height_reset"]]:
+                    self.h_base = self.h_nom
             elif value == 0:
                 self.keys.discard(code)
 
@@ -81,7 +81,7 @@ class DualSenseMapper:
         fast = BUTTONS[self.d["buttons"]["fast"]] in self.keys
         k = 1.0 if fast else float(self.d["slow_ratio"])
         vx = -self._stick(ABS_Y) * self.vx_max * k          # 上に倒すと ABS_Y が小さくなる
-        wz = -self._stick(ABS_RX) * self.wz_max * k         # 右に倒すと右回り (wz が -)
+        wz = -self._stick(ABS_X) * self.wz_max * k          # 左スティックを右に倒すと右回り (wz が -)
         msg = {"vx": round(vx, 3), "wz": round(wz, 3)}
         if self.has_h:
             crouch = float(np.clip(self.abs.get(ABS_Z, 0) / 255.0, 0, 1))   # L2 を引いた量

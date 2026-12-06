@@ -60,7 +60,7 @@ DRIVE = [
     (25.5, "udp", {"vx": 0.0, "wz": 0.0}),
     (26.0, "push", (4.0, 0.0, 0.0)),
     (28.0, "udp", {"jump": 1}),
-    (30.5, "udp", {"cmd": "stop"}),
+    (30.5, "udp", {"cmd": "toggle"}),                  # DualSense の OPTIONS (走っている時は停止)
 ]
 DRIVE_DURATION = 31.5
 

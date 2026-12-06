@@ -207,6 +207,9 @@ class Controller:
             want_start |= c == "start"
             want_stop |= c == "stop"
             want_calib |= c == "calib"
+            # 1 つのボタンで開始と停止 (DualSense の OPTIONS, キャリブのボタンの短押しと同じ)
+            want_start |= c == "toggle" and self.state != "RUNNING"
+            want_stop |= c == "toggle" and self.state == "RUNNING"
             if c == "status":
                 self.commands.reply(self.status(s))
 

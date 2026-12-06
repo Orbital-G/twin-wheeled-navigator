@@ -70,7 +70,7 @@ dualsense:                        # 割り当ては twinpi/gamepad.py の説明
   deadzone: 0.08                  # スティックの真ん中の遊び
   height_step: 0.01               # m。十字 ↑↓ で変える車高の 1 段
   send_hz: 20
-  buttons: {start: options, stop: circle, jump: cross, fast: r1}
+  buttons: {toggle: options, jump: cross, fast: r1, height_reset: l1}   # 移動は左スティックだけ
 
 logging:
   enabled: true
