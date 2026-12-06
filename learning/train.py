@@ -2,6 +2,7 @@
 
   python learning/train.py --exp balance_dr                  # 既定: CUDA があれば 4096 env, Mac (Metal) は 2048 env
   python learning/train.py --exp drive --task drive          # 車高とジャンプの指令あり (DualSense で操作する用)
+  python learning/train.py --exp balance --no_dr             # ドメインランダム化と外乱なし (比較用)
   python learning/train.py --exp balance --max_iterations 50 --num_envs 256   # 動作確認
 
 出力:
@@ -25,6 +26,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--resume", action="store_true", help="logs/<exp>/ の最新チェックポイントから続ける")
     ap.add_argument("--no_eval", action="store_true")
+    ap.add_argument("--no_dr", action="store_true", help="ドメインランダム化と外乱なし (exp balance, 比較用)")
     a = ap.parse_args()
 
     device = init_genesis(a.backend, a.seed)
@@ -42,6 +44,8 @@ def main():
     log_dir.mkdir(parents=True, exist_ok=True)
 
     cfgs = default_cfgs(a.task)
+    if a.no_dr:
+        cfgs["domain_rand"]["enabled"] = False
     cfgs["train"]["run_name"] = a.exp
     save_yaml(log_dir / "cfgs.yaml", cfgs)
     print(f"[train] exp={a.exp} envs={n} device={device} commit={git_rev()}")
