@@ -8,7 +8,7 @@ ENV = {
     "model": "hardware/model/twin.xml",  # リポジトリルートからの相対パス
     # 制御周期 100 Hz。物理は substeps で細かく刻む (ループ拘束の時定数は 2*substep_dt に引き上げられる)
     "control_dt": 0.01,
-    "substeps": 4,
+    "substeps": 4,            # 物理の刻み = control_dt / substeps (膝のばねの力は刻みごとに計算し直す)
     "episode_length_s": 20.0,
     "simulate_action_latency": True,  # 1 制御周期の遅れ (domain_rand が有効なら latency_steps が優先)
     # 行動 (4): [hip_R, hip_L, wheel_R, wheel_L] ∈ [-1, 1]
@@ -38,6 +38,7 @@ DOMAIN_RAND = {
     "hip_kd_scale": [0.7, 1.3],
     "latency_steps": [0, 2],             # 行動の遅れ (制御周期の数, 両端を含む)
     "imu_tilt": 0.035,                   # rad (IMU の取り付け誤差 ±2 deg, 重力方向の観測にだけ効く)
+    "knee_spring_scale": [0.85, 1.15],   # 膝のばねの力の比 (ばね定数と初張力はカタログ値, 紐の張りにも個体差)
     # 外乱: 平均 push_interval_s 秒に 1 回, 胴体の速度を突然変える
     "push_interval_s": 4.0,
     "push_lin_vel": 0.5,                 # m/s (水平, ±)

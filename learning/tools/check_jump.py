@@ -3,8 +3,8 @@
 胴体の傾きを押さえ (縦の動きだけ見る), 脚を縮め切って 0.3 s 待ち, hip を伸ばし切る目標に PD で動かす。
 hip のトルク上限はモデルの値 (5010 + 5:1 で 1.2 N·m)。PD のゲインを変えると車輪がどれだけ浮くかを比べる。
 
-結果 (v0.10): kp 8 / kd 0.3 (balance) は 4 mm しか浮かない。kd が速く伸ばす時のブレーキになる。
-kp 20 / kd 0.1 (drive) で約 37 mm, 0.2 s。トルクを上限で出し続けると 47 mm。
+結果 (v0.15, 膝のばねは TESS-77244 + 紐): kp 8 / kd 0.3 (balance) は 13 mm しか浮かない。kd が速く伸ばす時の
+ブレーキになる。kp 20 / kd 0.1 (drive) で約 77 mm, 0.34 s。トルクを上限で出し続けると 87 mm。
 
 使い方: python learning/tools/check_jump.py [--record]
 """
@@ -19,6 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "learning"))
 sys.path.insert(0, str(ROOT / "learning/tools"))
 from twr.cfg import default_cfgs  # noqa: E402
+from twr.robot import MjKneeSpring  # noqa: E402
 
 RES, FPS = (480, 360), 30
 CROUCH_S, TOTAL_S = 0.3, 0.9
@@ -28,6 +29,7 @@ def trial(kp, kd, bang=False, record=False):
     m = mujoco.MjModel.from_xml_path(str(ROOT / default_cfgs()["env"]["model"]))
     d = mujoco.MjData(m)
     mujoco.mj_forward(m, d)
+    knee = MjKneeSpring(m)
     hips = [m.joint(f"hip_{s}") for s in "RL"]
     lo, hi = m.jnt_range[hips[0].id]
     lim = float(m.actuator_forcerange[m.actuator("hip_R").id][1]) if m.actuator_forcelimited[m.actuator("hip_R").id] \
@@ -51,6 +53,7 @@ def trial(kp, kd, bang=False, record=False):
             tau = 1e3 * e if bang else kp * e - kd * d.qvel[j.dofadr[0]]
             d.qfrc_applied[j.dofadr[0]] = np.clip(tau, -lim, lim)
         d.qpos[3:7] = q0; d.qvel[3:6] = 0.0
+        knee.apply(d)
         mujoco.mj_step(m, d); t += m.opt.timestep
         clear = min(d.xpos[w][2] for w in wheels) - r
         if t >= CROUCH_S:

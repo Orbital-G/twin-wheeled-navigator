@@ -37,6 +37,7 @@ class ModelInfo:
     wheel_radius: float                # 車輪の接触形状 (cylinder) の半径 [m]
     track_width: float                 # 左右の車輪中心の間隔 [m]
     springs: list = field(default_factory=list)  # [(joint 名, k, springref)]
+    knee_spring: tuple | None = None             # (R, k, Fi, qe, slack): <custom> の knee_spring (片側だけのばね)
 
     def summary(self):
         return (f"{self.path.relative_to(ROOT)}: mass {self.total_mass:.3f} kg, base z {self.base_init_pos[2]:.4f} m, "
@@ -89,6 +90,7 @@ def load_info(path=DEFAULT_MODEL) -> ModelInfo:
 
     springs = [(m.joint(j).name, float(m.jnt_stiffness[j]), float(m.qpos_spring[m.jnt_qposadr[j]]))
                for j in range(m.njnt) if m.jnt_stiffness[j] > 0 and m.jnt_type[j] == mujoco.mjtJoint.mjJNT_HINGE]
+    knee_spring = read_knee_spring(m)
 
     return ModelInfo(
         path=path,
@@ -100,7 +102,40 @@ def load_info(path=DEFAULT_MODEL) -> ModelInfo:
         wheel_radius=float(np.mean(wheel_r)),
         track_width=float(abs(wl[1] - wr[1])),
         springs=springs,
+        knee_spring=knee_spring,
     )
+
+
+def read_knee_spring(m: mujoco.MjModel):
+    """<custom><numeric name="knee_spring" data="R k Fi qe slack"/> を読む (無ければ None)。"""
+    try:
+        return tuple(float(x) for x in m.numeric("knee_spring").data)
+    except KeyError:
+        return None
+
+
+def knee_spring_torque(q, p, scale=1.0):
+    """膝のばね (引張ばね + 紐) のトルク。紐は立ち姿勢でちょうど張り, 伸ばす側ではたるむ。
+    s = R (qe - q) - slack が正の時だけ R (Fi + k s)。q は knee_passive。numpy でも torch でも使える。"""
+    R, k, Fi, qe, slack = p
+    s = R * (qe - q) - slack
+    tau = R * (Fi + k * s) * scale
+    return tau * (s > 0)
+
+
+class MjKneeSpring:
+    """MuJoCo で膝のばねを効かせる。mj_step の前に毎回 apply(d) を呼ぶ (qfrc_applied の膝の分を書き換える)。"""
+
+    def __init__(self, m: mujoco.MjModel, scale=1.0):
+        self.p = read_knee_spring(m)
+        js = [m.joint(f"knee_passive_{s}") for s in "RL"]
+        self.qa = np.array([m.jnt_qposadr[j.id] for j in js])
+        self.dof = np.array([m.jnt_dofadr[j.id] for j in js])
+        self.scale = scale
+
+    def apply(self, d: mujoco.MjData):
+        if self.p is not None:
+            d.qfrc_applied[self.dof] = knee_spring_torque(d.qpos[self.qa], self.p, self.scale)
 
 
 def loop_table(path=DEFAULT_MODEL, n=41):
@@ -172,4 +207,5 @@ class GenesisRobot:
         # springref の補正: Genesis のばねは q=0 が中立なので、一定トルク k*springref を足す
         self.spring_dofs = dof([s[0] for s in self.info.springs])
         self.spring_preload = np.array([k * ref for _, k, ref in self.info.springs])
+        self.knee_dofs = dof(["knee_passive_R", "knee_passive_L"])
         self.base_link = e.get_link(BASE_BODY)

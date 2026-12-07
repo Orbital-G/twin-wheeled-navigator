@@ -16,6 +16,7 @@ import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from twr.robot import MjKneeSpring, knee_spring_torque, read_knee_spring  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PASSIVE = ["knee_passive_R", "spring_R", "knee_passive_L", "spring_L"]
 HIPS = ("hip_R", "hip_L")
@@ -59,6 +60,7 @@ def run_mujoco(xml, sc, eqs, frame_dt=None):
     if not sc.gravity:
         m.opt.gravity[:] = 0
     d = mujoco.MjData(m); d.qpos[2] = Z0
+    knee = MjKneeSpring(m)
     adr = [m.jnt_qposadr[m.joint(n).id] for n in PASSIVE]
     hip = [m.actuator(n).id for n in HIPS]
     rd = cam = None
@@ -67,7 +69,7 @@ def run_mujoco(xml, sc, eqs, frame_dt=None):
         cam = mujoco.MjvCamera(); cam.distance = CAM_DIST; cam.azimuth = 90.0; cam.elevation = -CAM_ELEV_DEG
     ts, traj, viol, frames, next_f = [], [], [], [], 0.0
     while d.time < sc.T - 1e-9:
-        d.ctrl[hip] = sc.tau(d.time); mujoco.mj_step(m, d)
+        d.ctrl[hip] = sc.tau(d.time); knee.apply(d); mujoco.mj_step(m, d)
         ts.append(d.time); traj.append(d.qpos[adr].copy())
         viol.append(max(np.linalg.norm((d.xpos[m.body(b1).id] + d.xmat[m.body(b1).id].reshape(3, 3) @ p1)
                                        - (d.xpos[m.body(b2).id] + d.xmat[m.body(b2).id].reshape(3, 3) @ p2))
@@ -95,6 +97,8 @@ def run_genesis(xml, sc, eqs, dt, fix, frame_dt=None):
     m = mujoco.MjModel.from_xml_path(str(xml))
     sp = [(r.get_joint(m.joint(j).name).dofs_idx_local[0], m.jnt_stiffness[j] * m.qpos_spring[m.jnt_qposadr[j]])
           for j in range(m.njnt) if m.jnt_stiffness[j] > 0 and m.jnt_type[j] == mujoco.mjtJoint.mjJNT_HINGE]
+    kp = read_knee_spring(m)   # 膝のばね (<custom>, 片側だけ): 学習の環境と同じく刻みごとに力を足す
+    kd = [r.get_joint(f"knee_passive_{s}").dofs_idx_local[0] for s in "RL"]
     links = [(r.get_link(b1), p1, r.get_link(b2), p2) for b1, p1, b2, p2 in eqs]
     base = r.get_link("base")
     e = np.deg2rad(CAM_ELEV_DEG)
@@ -103,6 +107,8 @@ def run_genesis(xml, sc, eqs, dt, fix, frame_dt=None):
         r.control_dofs_force(np.full(2, sc.tau(t)), hip)
         if fix and sp:
             r.control_dofs_force(np.array([s[1] for s in sp]), [s[0] for s in sp])
+        if kp is not None:
+            r.control_dofs_force(knee_spring_torque(r.get_dofs_position(kd).cpu().numpy(), kp), kd)
         scene.step(); t += dt
         q = r.get_qpos().cpu().numpy()
         v = 0.0

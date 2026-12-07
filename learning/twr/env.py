@@ -21,7 +21,7 @@ from tensordict import TensorDict
 import genesis as gs
 from genesis.utils.geom import inv_quat, transform_by_quat, xyz_to_quat
 
-from .robot import ROOT, GenesisRobot, load_info, loop_table, HIP_JOINTS, WHEEL_JOINTS
+from .robot import ROOT, GenesisRobot, load_info, loop_table, knee_spring_torque, HIP_JOINTS, WHEEL_JOINTS
 
 
 def _rand(lo, hi, shape):
@@ -52,8 +52,11 @@ class TwrEnv:
         self.use_dr = bool(self.dr.get("enabled", False))
 
         self.info = load_info(ROOT / ec["model"])
+        self.n_sub = int(ec["substeps"])
         self.scene = gs.Scene(
-            sim_options=gs.options.SimOptions(dt=self.dt, substeps=ec["substeps"]),
+            # 膝のばね (<custom> の knee_spring) は膝の角度で力が変わるので, 物理の 1 刻みごとに力を計算し直す。
+            # そのため Genesis の substeps は使わず, step() の中で n_sub 回 scene.step() を呼ぶ
+            sim_options=gs.options.SimOptions(dt=self.dt / self.n_sub, substeps=1),
             rigid_options=gs.options.RigidOptions(enable_self_collision=False, max_collision_pairs=16,
                                                   batch_links_info=self.use_dr, batch_dofs_info=self.use_dr),
             viewer_options=gs.options.ViewerOptions(camera_pos=(0.8, -0.8, 0.5), camera_lookat=(0, 0, 0.1)),
@@ -151,7 +154,8 @@ class TwrEnv:
         self.wheel_scale = torch.ones((n, 1), dtype=gs.tc_float, device=gs.device)
         self.imu_quat = torch.zeros((n, 4), dtype=gs.tc_float, device=gs.device)
         self.imu_quat[:, 0] = 1.0
-        self.dr_obs = z(9)  # critic に見せる値 (正規化済み)
+        self.dr_obs = z(10)  # critic に見せる値 (正規化済み)
+        self.knee_scale = torch.ones(n, dtype=gs.tc_float, device=gs.device)  # 膝のばねの強さの比 (ばらつき)
         self.push_count = 0
 
     # ------------------------------------------------------------------ step
@@ -166,9 +170,14 @@ class TwrEnv:
         e.control_dofs_force(a[:, 2:] * self.wheel_tau_max * self.wheel_scale, self.wheel_dofs)
         if self.use_dr and self.dr["push_interval_s"] > 0:
             self._push()
-        if self.spring_preload is not None:
-            e.control_dofs_force(self.spring_preload.expand(self.num_envs, -1), self.robot.spring_dofs)
-        self.scene.step()
+        for _ in range(self.n_sub):
+            if self.spring_preload is not None:
+                e.control_dofs_force(self.spring_preload.expand(self.num_envs, -1), self.robot.spring_dofs)
+            if self.info.knee_spring is not None:
+                qk = e.get_dofs_position(self.robot.knee_dofs)
+                tau = knee_spring_torque(qk, self.info.knee_spring) * self.knee_scale.unsqueeze(-1)
+                e.control_dofs_force(tau, self.robot.knee_dofs)
+            self.scene.step()
 
         self.episode_length_buf += 1
         self._update_state()
@@ -384,6 +393,7 @@ class TwrEnv:
         e.set_dofs_kp((kp * self.ec["hip_kp"])[idx].unsqueeze(-1).expand(-1, 2).contiguous(), self.hip_dofs, envs_idx=idx)
         e.set_dofs_kv((kd * self.ec["hip_kd"])[idx].unsqueeze(-1).expand(-1, 2).contiguous(), self.hip_dofs, envs_idx=idx)
         lat = torch.randint(d["latency_steps"][0], d["latency_steps"][1] + 1, (n,), device=gs.device)
+        ks = u(d.get("knee_spring_scale", [1.0, 1.0]))
         # IMU の取り付け誤差 (roll, pitch)
         tilt = (torch.rand((n, 3), dtype=gs.tc_float, device=gs.device) * 2 - 1) * d["imu_tilt"]
         tilt[:, 2] = 0.0
@@ -393,10 +403,12 @@ class TwrEnv:
         self.wheel_scale = torch.where(m1, ws.unsqueeze(-1), self.wheel_scale)
         self.latency = torch.where(mask, lat, self.latency)
         self.imu_quat = torch.where(m1, iq, self.imu_quat)
+        self.knee_scale = torch.where(mask, ks, self.knee_scale)
         c = lambda x, r: (x - (r[0] + r[1]) / 2) / ((r[1] - r[0]) / 2)  # [-1, 1] に
         obs = torch.stack([c(dm, d["base_mass_add"]), dc[:, 0] / w[0], dc[:, 1] / w[1], dc[:, 2] / w[2],
                            c(fr, d["friction"]), c(ws, d["wheel_torque_scale"]), c(kp, d["hip_kp_scale"]),
-                           c(kd, d["hip_kd_scale"]), c(lat.to(gs.tc_float), d["latency_steps"])], dim=-1)
+                           c(kd, d["hip_kd_scale"]), c(lat.to(gs.tc_float), d["latency_steps"]),
+                           c(ks, d.get("knee_spring_scale", [0.0, 2.0]))], dim=-1)
         self.dr_obs = torch.where(m1, obs, self.dr_obs)
 
     def _push(self):
