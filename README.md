@@ -26,7 +26,7 @@
 - シミュレーション上で倒立 + 速度・旋回指令への追従を学習済み。ドメインランダム化と外乱あり (`learning/media/balance_dr.mp4`)
 - Raspberry Pi 4 と MKS のコードを作った。Pi のコードを MuJoCo で通しで動かして確認済み (`learning/media/raspi_sim.mp4`)。実機ではまだ動かしていない
 - PS5 のコントローラ (DualSense, Bluetooth) で操作できる。前後, 旋回 (ハンドル), 車高 (しゃがむ, 伸びる), ジャンプ。方策 `drive` を使う (`learning/media/drive.mp4`, `learning/media/raspi_sim_drive.mp4`)
-- **学習した方策と Pi のシミュレーションの結果は, どれもハードウェア v0.10 のモデルのもの** (下の v0.12〜v0.15 の変更の前)
+- 方策 `balance_dr` は v0.15 (膝のばね TESS-77244) のモデルで学習し直した (転倒率 2.7%, Pi のコードごと MuJoCo で 3 回とも転ばない)。**`drive` と `balance` はまだハードウェア v0.10 のモデルのもの** (学習し直し中)
 - 実機のハードウェアはまだ
 - ハードウェア v0.12 で脚を作り直した (膝にばね)。MJCF が変わったので, 学習とシミュレーションは作り直しが要る (立ち姿勢のクランク角 -45 → -38.9 度, 膝のばね, 質量)
 - ハードウェア v0.14 で膝を φ6 の軸にした。股関節は出力側の AS5048 で整流と位置の制御をする (SimpleFOC の極対数は 7 x 5 = 35 の想定)。[`hardware/MOUNTING.md`](hardware/MOUNTING.md) の 9

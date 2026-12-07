@@ -38,6 +38,9 @@ domain_rand:
   - 0
   - 2
   imu_tilt: 0.035
+  knee_spring_scale:
+  - 0.85
+  - 1.15
   push_interval_s: 4.0
   push_lin_vel: 0.5
   push_ang_vel: 1.5
@@ -125,3 +128,4 @@ train:
   logger: tensorboard
   run_name: balance_dr
   multi_gpu: null
+task: balance
