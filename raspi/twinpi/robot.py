@@ -57,11 +57,12 @@ class Robot:
             sign=int(h["sign"][side]), gear=float(h["gear"]), kt=float(h["kt"]), i_max=float(h["i_max"]),
             tau_max=float(meta["hip_torque_limit"][i]),
             zero=float(self.calib["hip_zero"][side]) if calibrated else 0.0,
-            win_lo=hip_window_lo(hip_range, float(h["gear"])), vel_tf=float(h["vel_tf"]))
+            win_lo=hip_window_lo(hip_range, float(h["sensor_gear"])), vel_tf=float(h["vel_tf"]),
+            sensor_gear=float(h["sensor_gear"]))
         wheel = P.MotorConfig(
             mode=P.MODE_TORQUE, sign=int(w["sign"][side]), gear=float(w["gear"]), kt=float(w["kt"]),
             i_max=float(w["i_max"]), tau_max=float(meta["wheel_torque_limit"][i]), zero=0.0, win_lo=-np.pi,
-            vel_tf=float(w["vel_tf"]))
+            vel_tf=float(w["vel_tf"]), sensor_gear=float(w["sensor_gear"]))
         return [hip, wheel]
 
     def set_calibration(self, calib):

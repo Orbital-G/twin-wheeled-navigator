@@ -35,7 +35,11 @@
 
 // ---------------------------------------------------------------- モータ 仮
 #define SUPPLY_V 16.0f       // 4S
-#define M0_POLE_PAIRS 7      // 5010 (12N14P)
+// 股関節の AS5048 は v0.14 から減速機の出力側 (股のピンの先の磁石)。SimpleFOC はセンサ 1 回転あたりの
+// 電気角の周回で整流するので, 5010 の極対数 7 x 減速比 5 = 35。減速機のガタは電気角で 35 倍に効く (実物で確かめる)
+#define M0_MOTOR_POLE_PAIRS 7  // 5010 (12N14P)
+#define M0_GEAR_TO_SENSOR 5    // モータの回転 / センサの回転 (センサがモータ軸なら 1)
+#define M0_POLE_PAIRS (M0_MOTOR_POLE_PAIRS * M0_GEAR_TO_SENSOR)
 #define M1_POLE_PAIRS 11     // GM3506 (24N22P)
 #define M0_SHUNT 0.002f      // 股関節の J4 は R20, R26 を 2 mΩ に替えた
 #define M1_SHUNT 0.010f
@@ -105,9 +109,11 @@ static void apply_config() {
     const MotorConfig &m = cfg.m[i];
     sensor[i].update();
     float raw = sensor[i].getMechanicalAngle();  // 0〜2π
-    float width = 2.0f * PI / m.gear;
-    float qa = m.sign * (raw - m.zero) / m.gear;
-    q0[i] = m.win_lo + wrap_pos(qa - m.win_lo, width);  // 窓の中の値を選ぶ (減速機の何回転目か)
+    // 関節角 = センサの角度 / sensor_gear。sensor_gear > 1 (センサがモータ軸) の時は何回転目かが分からないので
+    // 窓 [win_lo, win_lo + 2π/sensor_gear) の中の値を選ぶ。センサが出力側 (sensor_gear = 1) なら窓は 1 周
+    float width = 2.0f * PI / m.sensor_gear;
+    float qa = m.sign * (raw - m.zero) / m.sensor_gear;
+    q0[i] = m.win_lo + wrap_pos(qa - m.win_lo, width);
     theta0[i] = sensor[i].getAngle();                   // あとは連続した角度で追う
     theta_prev[i] = theta0[i];
     dq[i] = 0;
@@ -269,11 +275,11 @@ static void control_1khz(float dt) {
       continue;
     }
     const MotorConfig &m = cfg.m[i];
-    // 2000 rad/s (モータ側, 約 19000 rpm) より速く動いたことになる値はセンサの読み違い
+    // 2000 rad/s (約 19000 rpm) より速く動いたことになる値はセンサの読み違い
     if (fabsf(th - theta_prev[i]) > 2000.0f * dt) flags |= F_SENSOR_ERR;
-    float raw_dq = m.sign * (th - theta_prev[i]) / (m.gear * dt);
+    float raw_dq = m.sign * (th - theta_prev[i]) / (m.sensor_gear * dt);
     theta_prev[i] = th;
-    q[i] = q0[i] + m.sign * (th - theta0[i]) / m.gear;
+    q[i] = q0[i] + m.sign * (th - theta0[i]) / m.sensor_gear;
     float a = dt / (m.vel_tf + dt);
     dq[i] += a * (raw_dq - dq[i]);
   }

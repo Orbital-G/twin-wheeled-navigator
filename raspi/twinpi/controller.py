@@ -157,15 +157,16 @@ class Controller:
         return None
 
     def calibrate(self, s):
-        """今の股関節の姿勢を hip_ref (脚をいっぱいに縮めた止まり) として原点を決める。"""
+        """今の股関節の姿勢を脚をいっぱいに縮めた止まり (= 方策の可動域の上の端, モデルの値) として原点を決める。"""
         ok, why = self._mks_ready(s)
         if not ok:
             return why
-        h, q_ref = self.cfg["mks"]["hip"], float(self.cfg["calibration"]["hip_ref"])
-        zero = {side: hip_zero_from_ref(float(s.hip_raw[i]), int(h["sign"][side]), float(h["gear"]), q_ref)
+        h = self.cfg["mks"]["hip"]
+        q_ref = {side: float(self.hip_hi[i]) for i, side in enumerate(SIDES)}
+        zero = {side: hip_zero_from_ref(float(s.hip_raw[i]), int(h["sign"][side]), float(h["sensor_gear"]), q_ref[side])
                 for i, side in enumerate(SIDES)}
         try:
-            self.calib = save_calib(self.cfg, zero, note="キャリブのボタン")
+            self.calib = save_calib(self.cfg, zero, q_ref, note="キャリブのボタン")
         except OSError as e:
             return f"キャリブを保存できない: {e}"
         self.robot.set_calibration(self.calib)

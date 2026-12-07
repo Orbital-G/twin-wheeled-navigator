@@ -15,7 +15,7 @@ import binascii
 import struct
 from dataclasses import dataclass, field
 
-PROTOCOL_VERSION = 1
+PROTOCOL_VERSION = 2
 SYNC = b"\xA5\x5A"
 BAUD = 921600
 
@@ -42,8 +42,8 @@ F_DRIVER_ERR = 1 << 4     # 初期化 (initFOC) に失敗した
 F_OVERCURRENT = 1 << 5    # 電流が i_max を大きく超えた
 F_NO_POWER = 1 << 6       # モータの電源電圧が無い (緊急停止で切れている)
 
-# 1 モータ分の CONFIG: mode, sign, gear, kt, i_max, tau_max, zero, win_lo, vel_tf
-_CFG_M = struct.Struct("<Bb7f")
+# 1 モータ分の CONFIG: mode, sign, gear, kt, i_max, tau_max, zero, win_lo, vel_tf, sensor_gear (v2)
+_CFG_M = struct.Struct("<Bb8f")
 _CFG_TAIL = struct.Struct("<HH")            # stream_hz, watchdog_ms
 # 1 モータ分の COMMAND: target, kp, kd, tau_ff
 _CMD_HEAD = struct.Struct("<HB")            # seq, enable (bit0 = モータ 0, bit1 = モータ 1)
@@ -72,8 +72,9 @@ class MotorConfig:
     i_max: float = 5.0     # A (モータ側の電流の上限)
     tau_max: float = 1.0   # N·m (関節側のトルクの上限)
     zero: float = 0.0      # 関節 0 rad の時のエンコーダの値 (rad, 0〜2π)
-    win_lo: float = -3.14  # 起動した時の関節角の決め方: [win_lo, win_lo + 2π/gear) に入る値を選ぶ
+    win_lo: float = -3.14  # 起動した時の関節角の決め方: [win_lo, win_lo + 2π/sensor_gear) に入る値を選ぶ
     vel_tf: float = 0.002  # 角速度の一次遅れフィルタの時定数 (s)
+    sensor_gear: float = 1.0  # センサの回転 / 関節の回転。角度の換算に使う (トルクの換算は gear)。股関節は v0.14 から 1
 
 
 @dataclass
@@ -113,7 +114,8 @@ class Info:
 
 
 def pack_config(motors, stream_hz=250, watchdog_ms=50) -> bytes:
-    p = b"".join(_CFG_M.pack(m.mode, m.sign, m.gear, m.kt, m.i_max, m.tau_max, m.zero, m.win_lo, m.vel_tf)
+    p = b"".join(_CFG_M.pack(m.mode, m.sign, m.gear, m.kt, m.i_max, m.tau_max, m.zero, m.win_lo, m.vel_tf,
+                             m.sensor_gear)
                  for m in motors)
     return frame(T_CONFIG, p + _CFG_TAIL.pack(stream_hz, watchdog_ms))
 

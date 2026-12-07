@@ -95,7 +95,7 @@ def main():
         robot._send_config(s)
     time.sleep(0.2)
     print("キャリブ:", "あり" if calib else "なし (q は窓 [%.2f, ...) で決めた仮の値)" % hip_window_lo(
-        policy.meta["hip_range"][0], cfg["mks"]["hip"]["gear"]))
+        policy.meta["hip_range"][0], cfg["mks"]["hip"]["sensor_gear"]))
 
     def line():
         s = robot.read()

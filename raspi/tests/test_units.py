@@ -22,7 +22,7 @@ def test_crc_check_value():
 def test_sizes_match_firmware():
     """protocol.h の static_assert と同じ大きさ (Python と C で形が揃っている)。"""
     h = FW.read_text()
-    assert "sizeof(MotorConfig) == 30" in h and P._CFG_M.size == 30
+    assert "sizeof(MotorConfig) == 34" in h and P._CFG_M.size == 34
     assert "sizeof(CommandPayload) == 35" in h and P._CMD_HEAD.size + 2 * P._CMD_M.size == 35
     assert "sizeof(StatePayload) == 55" in h and P._STATE_HEAD.size + 2 * P._STATE_M.size == 55
     assert f"#define PROTOCOL_VERSION {P.PROTOCOL_VERSION}" in h
@@ -39,7 +39,7 @@ def test_roundtrip_and_parser():
     st = P.State(7, 0xDEADBEEF, 123456, P.F_CONFIGURED | P.F_ENABLED, 15.5,
                  [P.MotorState(0.1, -0.2, 3.0, 1.5, 0.3), P.MotorState(1, 2, 3, 4, 5)])
     cmd = P.pack_command(9, 3, [P.MotorCommand(0.2, 8, 0.3, 0), P.MotorCommand(0.1, 0, 0, 0)])
-    cfg = P.pack_config([P.MotorConfig(1, -1, 5, 0.03, 10, 1.2, 1.0, -0.5, 0.002), P.MotorConfig()], 250, 50)
+    cfg = P.pack_config([P.MotorConfig(1, -1, 5, 0.03, 10, 1.2, 1.0, -0.5, 0.002, 1.0), P.MotorConfig()], 250, 50)
     stream = b"\x00garbage\xA5" + P.pack_state(st) + b"\xA5\x5A\x82" + cmd + cfg
     bad = bytearray(P.pack_state(st))
     bad[10] ^= 0xFF  # CRC が合わないフレーム
@@ -57,15 +57,16 @@ def test_roundtrip_and_parser():
     seq, en, cmds = P.unpack_command(frames[1][1])
     assert seq == 9 and en == 3 and abs(cmds[0].kd - 0.3) < 1e-6
     ms, hz, wd = P.unpack_config(frames[2][1])
-    assert ms[0].sign == -1 and hz == 250 and wd == 50
+    assert ms[0].sign == -1 and hz == 250 and wd == 50 and ms[0].gear == 5 and ms[0].sensor_gear == 1
     assert P.unpack_info(frames[3][1]).side == "R"
 
 
 @pytest.mark.parametrize("sign", [1, -1])
-def test_hip_calibration_recovers_angle(sign):
-    """キャリブ (止まり = hip_ref で押さえた時の生の値) から, 可動域のどの角度でも関節角が一つに決まる。"""
+@pytest.mark.parametrize("gear, lo, hi", [(1.0, -0.3931, 1.3090),    # v0.15: センサが出力側, 可動域 1.70 rad
+                                          (5.0, -0.4712, 0.6981)])   # v0.10: センサがモータ軸 (窓で決める)
+def test_hip_calibration_recovers_angle(sign, gear, lo, hi):
+    """キャリブ (止まり = 可動域の上の端で押さえた時の生の値) から, 可動域のどの角度でも関節角が一つに決まる。"""
     rng = np.random.default_rng(1)
-    gear, lo, hi = 5.0, -0.4712, 0.6981
     win_lo = hip_window_lo((lo, hi), gear)
     for _ in range(50):
         true_zero = rng.uniform(0, 2 * math.pi)            # エンコーダの取り付けのずれ
@@ -77,7 +78,7 @@ def test_hip_calibration_recovers_angle(sign):
 
 def test_window_too_narrow():
     with pytest.raises(ValueError):
-        hip_window_lo((-1.0, 1.0), 5.0)  # 2 rad > 2π/5
+        hip_window_lo((-0.3931, 1.3090), 5.0)  # v0.15 の可動域 1.70 rad はセンサがモータ軸だと決まらない
 
 
 def test_mahony_static_tilt():

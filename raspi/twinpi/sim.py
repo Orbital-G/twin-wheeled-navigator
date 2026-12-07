@@ -45,6 +45,14 @@ class World:
         self.mks = {}
         self.floor = self.m.geom("floor").id
         self.wheel_bodies = {self.m.body("wheel_R").id, self.m.body("wheel_L").id}
+        # 膝のばね (twin.xml の <custom> の knee_spring = R, k, Fi, qe, slack)。紐は立ち姿勢で張り, 伸ばす側でたるむ
+        # 片側だけの力なので MuJoCo の関節のばねにはできない。学習 (learning/twr/robot.py) と同じ計算
+        try:
+            self.knee_spring = np.array(self.m.numeric("knee_spring").data, dtype=float)
+        except KeyError:
+            self.knee_spring = None
+        self.knee_q = [self.m.jnt_qposadr[self.m.joint(f"knee_passive_{s}").id] for s in "RL"]
+        self.knee_v = [self.m.jnt_dofadr[self.m.joint(f"knee_passive_{s}").id] for s in "RL"]
         self.reset()
 
     def reset(self, tilt=0.0):
@@ -78,6 +86,12 @@ class World:
         if self.hip_push:
             for n in ("hip_R", "hip_L"):
                 self.d.qfrc_applied[self.jv[n]] += self.hip_push
+        if self.knee_spring is not None:
+            r, k, fi, qe, slack = self.knee_spring
+            for qa, va in zip(self.knee_q, self.knee_v):
+                s = r * (qe - self.d.qpos[qa]) - slack
+                if s > 0:
+                    self.d.qfrc_applied[va] += r * (fi + k * s)
         if self.t < self.push_until:
             self.d.xfrc_applied[self.base, :3] = self.push_force
         mujoco.mj_step(self.m, self.d)
@@ -188,15 +202,15 @@ class SimTransport:
 
 class FakeMks:
     """MKS のファーム (firmware/mks_esp32_foc/src/main.cpp) と同じ計算をする。"""
-    FW_VERSION = 1
+    FW_VERSION = 2
 
-    def __init__(self, world, side, sign=(1, -1), gear=(5.0, 1.0), seed=0):
+    def __init__(self, world, side, sign=(1, -1), sensor_gear=(1.0, 1.0), seed=0):
         self.world, self.side = world, side
         rng = np.random.default_rng(seed + (0 if side == "R" else 1))
         self.joints = (f"hip_{side}", f"wheel_{side}")
-        # 実機の配線で決まるもの (Pi は知らない): モータの向き, 減速比, エンコーダの原点
+        # 実機の配線で決まるもの (Pi は知らない): モータの向き, センサの回転 / 関節の回転, センサの原点
         self.true_sign = sign
-        self.true_gear = gear
+        self.true_sensor_gear = sensor_gear
         self.true_zero = rng.uniform(0, 2 * math.pi, 2)
         self.out = lambda b: None
         self.parser = P.Parser()
@@ -221,13 +235,13 @@ class FakeMks:
 
     # ---------------------------------------------------------------- モータの値
     def _theta(self, i):
-        """エンコーダの連続した角度 (モータ側, rad)。生の値は 2π で割った余り。"""
+        """センサの連続した角度 (rad)。生の値は 2π で割った余り。"""
         q, _ = self.world.joint(self.joints[i])
-        return self.true_zero[i] + self.true_sign[i] * self.true_gear[i] * q
+        return self.true_zero[i] + self.true_sign[i] * self.true_sensor_gear[i] * q
 
     def _theta_vel(self, i):
         _, dq = self.world.joint(self.joints[i])
-        return self.true_sign[i] * self.true_gear[i] * dq
+        return self.true_sign[i] * self.true_sensor_gear[i] * dq
 
     # ---------------------------------------------------------------- 受信
     def receive(self, data):
@@ -242,8 +256,8 @@ class FakeMks:
                 self.cfg, self.stream_hz, self.wd_ms = ms, hz, wd
                 for i, m in enumerate(ms):  # 起動した時の関節角: 窓の中の値を選び, あとは連続して追う
                     raw = self._theta(i) % (2 * math.pi)
-                    width = 2 * math.pi / m.gear
-                    qa = m.sign * (raw - m.zero) / m.gear
+                    width = 2 * math.pi / m.sensor_gear
+                    qa = m.sign * (raw - m.zero) / m.sensor_gear
                     self.q0[i] = m.win_lo + ((qa - m.win_lo) % width)
                     self.theta0[i] = self._theta(i)
                 self.flags |= P.F_CONFIGURED
@@ -277,8 +291,8 @@ class FakeMks:
                 w.d.ctrl[w.act[j]] = 0.0
                 continue
             m = self.cfg[i]
-            q[i] = self.q0[i] + m.sign * (self._theta(i) - self.theta0[i]) / m.gear
-            raw_dq = m.sign * self._theta_vel(i) / m.gear
+            q[i] = self.q0[i] + m.sign * (self._theta(i) - self.theta0[i]) / m.sensor_gear
+            raw_dq = m.sign * self._theta_vel(i) / m.sensor_gear
             a = World.PD_DT / (m.vel_tf + World.PD_DT)
             self.dq_f[i] += a * (raw_dq - self.dq_f[i])
             dq[i] = self.dq_f[i]
@@ -334,7 +348,8 @@ def make_sim_robot(cfg, meta, seed=0, true_sign=None):
     links = {}
     for s in SIDES:
         sg = true_sign[s] if true_sign else (cfg["mks"]["hip"]["sign"][s], cfg["mks"]["wheel"]["sign"][s])
-        fake = FakeMks(world, s, sign=sg, gear=(cfg["mks"]["hip"]["gear"], cfg["mks"]["wheel"]["gear"]), seed=seed)
+        fake = FakeMks(world, s, sign=sg, sensor_gear=(cfg["mks"]["hip"]["sensor_gear"], cfg["mks"]["wheel"]["sensor_gear"]),
+                       seed=seed)
         world.add_mks(s, fake)
         tr = SimTransport(fake)
         link = MksLink(tr, name=f"FakeMKS-{s}", clock=clock.now)

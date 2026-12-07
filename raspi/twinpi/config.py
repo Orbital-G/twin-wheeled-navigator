@@ -26,26 +26,30 @@ def wrap2pi(x):
     return x % (2 * math.pi)
 
 
-def hip_zero_from_ref(raw_at_ref, sign, gear, q_ref):
-    """関節が q_ref の時のエンコーダの値 raw_at_ref から, 関節 0 rad の時のエンコーダの値 (zero) を出す。
-    ファーム: φ = sign*(raw - zero), 関節角 = φ/gear + k*2π/gear (窓に入る k)。"""
-    return wrap2pi(raw_at_ref - sign * gear * q_ref)
+# sensor_gear = センサの回転 / 関節の回転。股関節は v0.14 からセンサ (AS5048) が減速機の出力側にあるので 1
+# (v0.10 まではモータ軸で 5。その時はモータが 1 回転しても関節は 2π/5 しか回らず, 何回転目かを窓で決めていた)
+
+def hip_zero_from_ref(raw_at_ref, sign, sensor_gear, q_ref):
+    """関節が q_ref の時のセンサの値 raw_at_ref から, 関節 0 rad の時のセンサの値 (zero) を出す。
+    ファーム: φ = sign*(raw - zero), 関節角 = φ/sensor_gear + k*2π/sensor_gear (窓に入る k)。"""
+    return wrap2pi(raw_at_ref - sign * sensor_gear * q_ref)
 
 
-def hip_window_lo(hip_range, gear):
-    """起動した時に関節角を一つに決める窓 [lo, lo + 2π/gear) の下の端。可動域を真ん中に置く。"""
+def hip_window_lo(hip_range, sensor_gear):
+    """起動した時に関節角を一つに決める窓 [lo, lo + 2π/sensor_gear) の下の端。可動域を真ん中に置く。"""
     lo, hi = hip_range
-    width = 2 * math.pi / gear
+    width = 2 * math.pi / sensor_gear
     spare = width - (hi - lo)
     if spare <= 0:
-        raise ValueError(f"可動域 {hi - lo:.3f} rad が 2π/減速比 = {width:.3f} rad より広い: エンコーダの値から関節角が決まらない")
+        raise ValueError(f"可動域 {hi - lo:.3f} rad が 2π/sensor_gear = {width:.3f} rad より広い: "
+                         "センサの値から関節角が決まらない (センサを出力側に付けると 2π まで使える)")
     return lo - spare / 2
 
 
-def joint_from_raw(raw, zero, sign, gear, win_lo):
-    """エンコーダの値 (0〜2π) から関節角を一つ選ぶ (ファームと同じ計算, テストと道具用)。"""
-    width = 2 * math.pi / gear
-    q = (sign * (raw - zero)) / gear
+def joint_from_raw(raw, zero, sign, sensor_gear, win_lo):
+    """センサの値 (0〜2π) から関節角を一つ選ぶ (ファームと同じ計算, テストと道具用)。"""
+    width = 2 * math.pi / sensor_gear
+    q = (sign * (raw - zero)) / sensor_gear
     return win_lo + ((q - win_lo) % width)
 
 
@@ -63,12 +67,13 @@ def load_calib(cfg):
     return d
 
 
-def save_calib(cfg, hip_zero: dict, note=""):
+def save_calib(cfg, hip_zero: dict, hip_ref: dict, note=""):
     import datetime
     p = calib_path(cfg)
     p.parent.mkdir(parents=True, exist_ok=True)
     d = {"hip_zero": {s: float(hip_zero[s]) for s in SIDES},
-         "hip_ref": float(cfg["calibration"]["hip_ref"]),
+         "hip_ref": {s: float(hip_ref[s]) for s in SIDES},
+         "sensor_gear": float(cfg["mks"]["hip"]["sensor_gear"]),
          "date": datetime.datetime.now().isoformat(timespec="seconds"), "note": note}
     p.write_text(yaml.safe_dump(d, sort_keys=False, allow_unicode=True))
     return d

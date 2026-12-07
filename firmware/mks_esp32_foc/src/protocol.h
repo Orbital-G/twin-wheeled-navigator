@@ -7,8 +7,8 @@
 #pragma once
 #include <stdint.h>
 
-#define PROTOCOL_VERSION 1
-#define FW_VERSION 1
+#define PROTOCOL_VERSION 2
+#define FW_VERSION 2
 
 enum : uint8_t {
   T_HELLO = 0x01,
@@ -35,10 +35,11 @@ enum : uint8_t {
 };
 
 #pragma pack(push, 1)
-struct MotorConfig {   // 30 バイト
+struct MotorConfig {   // 34 バイト
   uint8_t mode;
   int8_t sign;
   float gear, kt, i_max, tau_max, zero, win_lo, vel_tf;
+  float sensor_gear;   // センサの回転 / 関節の回転 (v2)。股関節は v0.14 からセンサが出力側なので 1, 車輪も 1
 };
 struct ConfigPayload {
   MotorConfig m[2];
@@ -70,7 +71,7 @@ struct StatePayload {
 };
 #pragma pack(pop)
 
-static_assert(sizeof(MotorConfig) == 30, "MotorConfig");
+static_assert(sizeof(MotorConfig) == 34, "MotorConfig");
 static_assert(sizeof(CommandPayload) == 35, "CommandPayload");
 static_assert(sizeof(StatePayload) == 55, "StatePayload");
 

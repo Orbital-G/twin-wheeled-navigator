@@ -69,8 +69,9 @@ def test_full_scenario(setup):
 def test_start_refused_when_tilted_or_uncalibrated(setup):
     cfg, policy = setup
     cfg = _cfg_tmp(cfg)
-    ev = [(0.0, "hold", None), (2.5, "udp", {"cmd": "start"})]   # キャリブしていない
-    ctrl, world, _ = _sim(cfg, policy, ev, 3.0)
+    # キャリブしていない。持った直後は膝のばねで脚が揺れて, ジャイロのずれを測り終えるのは 3 s ほど
+    ev = [(0.0, "hold", None), (3.5, "udp", {"cmd": "start"})]
+    ctrl, world, _ = _sim(cfg, policy, ev, 4.0)
     assert ctrl.state == "NEED_CALIB"
     assert any("キャリブ" in r.get("msg", "") for r in ctrl.commands.replies)
     # キャリブしてから傾けて持つ → 開始できない
