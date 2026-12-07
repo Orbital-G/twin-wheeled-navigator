@@ -14,7 +14,7 @@
   </link>
   <joint name="hip_R" type="revolute"><axis xyz="0 -1 0"/><limit lower="-0.3931" upper="1.3090" effort="1.2" velocity="90.0"/><dynamics damping="0.02"/><parent link="base"/><child link="crank_R"/><origin xyz="-0.0502 -0.0795 0.012" rpy="0 0.679373 3.141593"/></joint>
   <link name="coupler_R">
-    <inertial><origin xyz="0.0600555 -0.000924922 -0.0658919"/><mass value="0.16501"/><inertia ixx="4.1919e-04" iyy="5.2876e-04" izz="1.5761e-04" ixy="-2.4059e-05" ixz="1.6771e-04" iyz="6.1439e-05"/></inertial>
+    <inertial><origin xyz="0.0601138 -0.000924922 -0.0659537"/><mass value="0.16501"/><inertia ixx="4.1840e-04" iyy="5.2769e-04" izz="1.5728e-04" ixy="-2.3995e-05" ixz="1.6721e-04" iyz="6.1370e-05"/></inertial>
     <visual><geometry><mesh filename="meshes/coupler_R.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
   <joint name="knee_passive_R" type="continuous"><axis xyz="0 -1 0"/><parent link="crank_R"/><child link="coupler_R"/><origin xyz="0.0571838 0 0" rpy="0 0.660277 0"/></joint>
@@ -35,7 +35,7 @@
   </link>
   <joint name="hip_L" type="revolute"><axis xyz="0 -1 0"/><limit lower="-0.3931" upper="1.3090" effort="1.2" velocity="90.0"/><dynamics damping="0.02"/><parent link="base"/><child link="crank_L"/><origin xyz="-0.0502 0.0795 0.012" rpy="0 0.679373 3.141593"/></joint>
   <link name="coupler_L">
-    <inertial><origin xyz="0.0600555 0.000924922 -0.0658919"/><mass value="0.16501"/><inertia ixx="4.1919e-04" iyy="5.2876e-04" izz="1.5761e-04" ixy="2.4059e-05" ixz="1.6771e-04" iyz="-6.1439e-05"/></inertial>
+    <inertial><origin xyz="0.0601138 0.000924922 -0.0659537"/><mass value="0.16501"/><inertia ixx="4.1840e-04" iyy="5.2769e-04" izz="1.5728e-04" ixy="2.3995e-05" ixz="1.6721e-04" iyz="-6.1370e-05"/></inertial>
     <visual><geometry><mesh filename="meshes/coupler_L.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
   <joint name="knee_passive_L" type="continuous"><axis xyz="0 -1 0"/><parent link="crank_L"/><child link="coupler_L"/><origin xyz="0.0571838 0 0" rpy="0 0.660277 0"/></joint>

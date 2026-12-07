@@ -184,6 +184,236 @@
   "exception": null
  },
  {
+  "part": "IB_bracket_x4",
+  "d": 2.8,
+  "center": [
+   0.0,
+   0.0,
+   2.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   0.0,
+   -1.4,
+   3.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "IB_bracket_x4",
+  "d": 2.8,
+  "center": [
+   0.0,
+   21.9,
+   2.0
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 3.1,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   -0.0,
+   23.3,
+   3.0
+  ],
+  "exception": null
+ },
+ {
+  "part": "MKS_ESP32_FOC_V1.0_block",
+  "d": 6.6,
+  "center": [
+   3.29,
+   3.28,
+   -1.7
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 0.19,
+  "limit": 4.95,
+  "ok": false,
+  "at": [
+   0.18,
+   4.39,
+   -0.85
+  ],
+  "exception": null
+ },
+ {
+  "part": "MKS_ESP32_FOC_V1.0_block",
+  "d": 6.6,
+  "center": [
+   3.29,
+   51.47,
+   -1.83
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 0.2,
+  "limit": 4.95,
+  "ok": false,
+  "at": [
+   4.41,
+   54.57,
+   -0.85
+  ],
+  "exception": null
+ },
+ {
+  "part": "MKS_ESP32_FOC_V1.0_block",
+  "d": 6.6,
+  "center": [
+   65.21,
+   51.47,
+   -1.7
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 0.2,
+  "limit": 4.95,
+  "ok": false,
+  "at": [
+   64.09,
+   54.57,
+   -0.85
+  ],
+  "exception": null
+ },
+ {
+  "part": "MKS_ESP32_FOC_V1.0_block",
+  "d": 3.0,
+  "center": [
+   65.21,
+   51.47,
+   0.8
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 1.79,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   65.21,
+   52.97,
+   1.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "MKS_ESP32_FOC_V1.0_block",
+  "d": 3.0,
+  "center": [
+   3.29,
+   51.47,
+   0.8
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 1.79,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   3.29,
+   52.97,
+   1.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "MKS_ESP32_FOC_V1.0_block",
+  "d": 6.6,
+  "center": [
+   65.21,
+   3.28,
+   -1.7
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 0.19,
+  "limit": 4.95,
+  "ok": false,
+  "at": [
+   68.32,
+   4.39,
+   -0.85
+  ],
+  "exception": null
+ },
+ {
+  "part": "MKS_ESP32_FOC_V1.0_block",
+  "d": 3.0,
+  "center": [
+   65.21,
+   3.28,
+   0.8
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 1.78,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   65.21,
+   1.78,
+   1.2
+  ],
+  "exception": null
+ },
+ {
+  "part": "MKS_ESP32_FOC_V1.0_block",
+  "d": 3.0,
+  "center": [
+   3.29,
+   3.28,
+   0.8
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 1.78,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   3.29,
+   1.78,
+   1.2
+  ],
+  "exception": null
+ },
+ {
   "part": "Pi_shelf",
   "d": 2.8,
   "center": [
@@ -364,6 +594,144 @@
    41.87,
    18.63,
    30.95
+  ],
+  "exception": null
+ },
+ {
+  "part": "RPi4_block",
+  "d": 6.0,
+  "center": [
+   61.5,
+   3.5,
+   -0.75
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 16.77,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   64.46,
+   4.0,
+   -0.38
+  ],
+  "exception": null
+ },
+ {
+  "part": "RPi4_block",
+  "d": 6.0,
+  "center": [
+   61.5,
+   52.5,
+   -0.76
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 16.77,
+  "limit": 3.0,
+  "ok": true,
+  "at": [
+   64.46,
+   52.0,
+   -0.38
+  ],
+  "exception": null
+ },
+ {
+  "part": "RPi4_block",
+  "d": 2.7,
+  "center": [
+   3.5,
+   3.5,
+   0.7
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 2.15,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   3.5,
+   2.15,
+   1.05
+  ],
+  "exception": null
+ },
+ {
+  "part": "RPi4_block",
+  "d": 2.7,
+  "center": [
+   61.5,
+   3.5,
+   0.7
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 2.15,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   61.5,
+   2.15,
+   1.05
+  ],
+  "exception": null
+ },
+ {
+  "part": "RPi4_block",
+  "d": 2.7,
+  "center": [
+   3.5,
+   52.5,
+   0.7
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 2.15,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   3.5,
+   53.85,
+   1.05
+  ],
+  "exception": null
+ },
+ {
+  "part": "RPi4_block",
+  "d": 2.7,
+  "center": [
+   61.5,
+   52.5,
+   0.7
+  ],
+  "axis": [
+   -0.0,
+   -0.0,
+   -1.0
+  ],
+  "wall": 2.15,
+  "limit": 3.0,
+  "ok": false,
+  "at": [
+   61.5,
+   53.85,
+   1.05
   ],
   "exception": null
  },

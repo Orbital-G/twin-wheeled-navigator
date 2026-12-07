@@ -33,8 +33,8 @@
         <joint name="hip_R" axis="0 -1 0" range="-0.3931 1.3090" armature="0.00053" damping="0.02"/>
         <geom type="mesh" mesh="crank_R" rgba=".83 .34 .16 1"/>
         <body name="coupler_R" pos="0.0571838 0 0" quat="0.945998 0 0.324174 0">
-          <inertial pos="0.0600555 -0.000924922 -0.0658919" mass="0.16501" fullinertia="4.1919e-04 5.2876e-04 1.5761e-04 -2.4059e-05 1.6771e-04 6.1439e-05"/>
-          <joint name="knee_passive_R" axis="0 -1 0" damping="0.001" stiffness="0.3281" springref="0.7857"/>
+          <inertial pos="0.0601138 -0.000924922 -0.0659537" mass="0.16501" fullinertia="4.1840e-04 5.2769e-04 1.5728e-04 -2.3995e-05 1.6721e-04 6.1370e-05"/>
+          <joint name="knee_passive_R" axis="0 -1 0" damping="0.001"/>
           <geom type="mesh" mesh="coupler_R" rgba=".27 .39 .41 1"/>
           <body name="wheel_R" pos="0.0821304 0.0235 -0.120147" quat="0.78393 0 -0.620849 0">
             <inertial pos="-1.77327e-06 -0.000238908 -5.47905e-07" mass="0.08204" fullinertia="3.1912e-05 5.8558e-05 3.1912e-05 -1.7600e-10 3.4741e-11 -4.7272e-11"/>
@@ -54,8 +54,8 @@
         <joint name="hip_L" axis="0 -1 0" range="-0.3931 1.3090" armature="0.00053" damping="0.02"/>
         <geom type="mesh" mesh="crank_L" rgba=".83 .34 .16 1"/>
         <body name="coupler_L" pos="0.0571838 0 0" quat="0.945998 0 0.324174 0">
-          <inertial pos="0.0600555 0.000924922 -0.0658919" mass="0.16501" fullinertia="4.1919e-04 5.2876e-04 1.5761e-04 2.4059e-05 1.6771e-04 -6.1439e-05"/>
-          <joint name="knee_passive_L" axis="0 -1 0" damping="0.001" stiffness="0.3281" springref="0.7857"/>
+          <inertial pos="0.0601138 0.000924922 -0.0659537" mass="0.16501" fullinertia="4.1840e-04 5.2769e-04 1.5728e-04 2.3995e-05 1.6721e-04 -6.1370e-05"/>
+          <joint name="knee_passive_L" axis="0 -1 0" damping="0.001"/>
           <geom type="mesh" mesh="coupler_L" rgba=".27 .39 .41 1"/>
           <body name="wheel_L" pos="0.0821304 -0.0235 -0.120147" quat="0.78393 0 -0.620849 0">
             <inertial pos="-1.77327e-06 0.000238908 -5.47905e-07" mass="0.08204" fullinertia="3.1912e-05 5.8558e-05 3.1912e-05 1.7600e-10 3.4741e-11 4.7272e-11"/>
@@ -85,6 +85,11 @@
     <motor name="wheel_R" joint="wheel_R" ctrlrange="-0.15 0.15" ctrllimited="true"/>
     <motor name="wheel_L" joint="wheel_L" ctrlrange="-0.15 0.15" ctrllimited="true"/>
   </actuator>
+  <custom>
+    <!-- 膝のばね (TESS-77244 + 紐)。片側だけの力なので関節のばねにしていない。シミュレーションでは毎ステップ
+         s = R (qe - q) - slack (q = knee_passive), s > 0 の時 qfrc_applied[knee_passive] += R (Fi + k s) を足す。値: R (m), k (N/m), Fi (N), qe (rad), slack (m) -->
+    <numeric name="knee_spring" data="0.01250 2069.0 15.691 0.59519 0.00744"/>
+  </custom>
   <sensor>
     <framequat name="imu_quat" objtype="site" objname="imu"/>
     <gyro name="imu_gyro" site="imu"/>
