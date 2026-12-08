@@ -1,5 +1,5 @@
 <mujoco model="twin">
-  <!-- 自動生成 (cad/gen_model8.py, v0.16)。単位 m, kg。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -38.9deg) -->
+  <!-- 自動生成 (cad/gen_model8.py, v0.17)。単位 m, kg。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -38.9deg) -->
   <compiler angle="radian" meshdir="meshes"/>
   <option timestep="0.0005" integrator="implicitfast"/>
   <default>
@@ -33,7 +33,7 @@
         <joint name="hip_R" axis="0 -1 0" range="-0.3931 1.3090" armature="0.00053" damping="0.02"/>
         <geom type="mesh" mesh="crank_R" rgba=".83 .34 .16 1"/>
         <body name="coupler_R" pos="0.0571838 0 0" quat="0.945998 0 0.324174 0">
-          <inertial pos="0.0601138 -0.000924922 -0.0659537" mass="0.16501" fullinertia="4.1840e-04 5.2769e-04 1.5728e-04 -2.3995e-05 1.6721e-04 6.1370e-05"/>
+          <inertial pos="0.0592138 -0.00102304 -0.0638496" mass="0.18370" fullinertia="4.5410e-04 5.7149e-04 1.6757e-04 -2.4969e-05 1.8290e-04 6.2565e-05"/>
           <joint name="knee_passive_R" axis="0 -1 0" damping="0.001"/>
           <geom type="mesh" mesh="coupler_R" rgba=".27 .39 .41 1"/>
           <body name="wheel_R" pos="0.0821304 0.0235 -0.120147" quat="0.78393 0 -0.620849 0">
@@ -54,7 +54,7 @@
         <joint name="hip_L" axis="0 -1 0" range="-0.3931 1.3090" armature="0.00053" damping="0.02"/>
         <geom type="mesh" mesh="crank_L" rgba=".83 .34 .16 1"/>
         <body name="coupler_L" pos="0.0571838 0 0" quat="0.945998 0 0.324174 0">
-          <inertial pos="0.0601138 0.000924922 -0.0659537" mass="0.16501" fullinertia="4.1840e-04 5.2769e-04 1.5728e-04 2.3995e-05 1.6721e-04 -6.1370e-05"/>
+          <inertial pos="0.0592138 0.00102304 -0.0638496" mass="0.18370" fullinertia="4.5410e-04 5.7149e-04 1.6757e-04 2.4969e-05 1.8290e-04 -6.2565e-05"/>
           <joint name="knee_passive_L" axis="0 -1 0" damping="0.001"/>
           <geom type="mesh" mesh="coupler_L" rgba=".27 .39 .41 1"/>
           <body name="wheel_L" pos="0.0821304 -0.0235 -0.120147" quat="0.78393 0 -0.620849 0">

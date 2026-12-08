@@ -317,13 +317,14 @@ class Controller:
         return np.array([v[k] for k in self.cmd_names])
 
     def _collect_bias(self, s):
-        an = np.linalg.norm(s.acc)
-        if 0.9 * 9.81 < an < 1.1 * 9.81:
-            self._bias_samples.append(s.gyro.copy())
+        # 加速度の大きさは振動で 1 サンプルずつは揺れるので, 区間の平均で見る
+        self._bias_samples.append(np.concatenate([s.gyro, [np.linalg.norm(s.acc)]]))
         n = int(self.cfg["imu"]["bias_seconds"] / self.dt)
         if len(self._bias_samples) >= n:
             g = np.array(self._bias_samples[-n:])
-            if np.all(g.std(0) < 0.02):   # 動かしていない
+            an = g[:, 3].mean()
+            g = g[:, :3]
+            if np.all(g.std(0) < 0.02) and 0.9 * 9.81 < an < 1.1 * 9.81:   # 動かしていない
                 self.bias = g.mean(0)
                 self.att.reset_from_acc(s.acc)
                 self._bias_ok = True
