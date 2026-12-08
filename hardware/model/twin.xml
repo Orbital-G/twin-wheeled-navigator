@@ -1,5 +1,5 @@
 <mujoco model="twin">
-  <!-- 自動生成 (cad/gen_model8.py, v0.15)。単位 m, kg。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -38.9deg) -->
+  <!-- 自動生成 (cad/gen_model8.py, v0.16)。単位 m, kg。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -38.9deg) -->
   <compiler angle="radian" meshdir="meshes"/>
   <option timestep="0.0005" integrator="implicitfast"/>
   <default>
@@ -24,12 +24,12 @@
     <geom name="floor" type="plane" size="3 3 0.05" material="grid" contype="1" conaffinity="1"/>
     <body name="base" pos="0 0 0.1734">
       <freejoint name="root"/>
-      <inertial pos="0.00556434 -5.70083e-05 -0.000109626" mass="1.20054" fullinertia="2.8268e-03 5.7156e-03 5.8564e-03 -1.2851e-05 3.7792e-04 -2.8741e-05"/>
+      <inertial pos="0.00567309 -5.53343e-05 -0.00134516" mass="1.23727" fullinertia="2.9859e-03 6.0565e-03 6.1839e-03 -1.2859e-05 3.5884e-04 -2.8657e-05"/>
       <geom type="mesh" mesh="base" rgba=".6 .64 .68 1"/>
       <geom class="col" type="box" pos="0.011 0 -0.005" size="0.101 0.055 0.059"/>
       <site name="imu" pos="0 0 0"/>
       <body name="crank_R" pos="-0.0502 -0.0795 0.012" quat="0 -0.333192 0 0.942859">
-        <inertial pos="0.0109503 -0.028184 2.04638e-05" mass="0.07554" fullinertia="1.7867e-05 4.5814e-05 5.0329e-05 -1.0695e-05 -4.7053e-08 -1.2353e-08"/>
+        <inertial pos="0.0109987 -0.0281473 2.05566e-05" mass="0.07521" fullinertia="1.7745e-05 4.5576e-05 5.0167e-05 -1.0665e-05 -4.6979e-08 -1.2295e-08"/>
         <joint name="hip_R" axis="0 -1 0" range="-0.3931 1.3090" armature="0.00053" damping="0.02"/>
         <geom type="mesh" mesh="crank_R" rgba=".83 .34 .16 1"/>
         <body name="coupler_R" pos="0.0571838 0 0" quat="0.945998 0 0.324174 0">
@@ -50,7 +50,7 @@
         <geom type="mesh" mesh="rocker_R" rgba=".88 .63 .13 1"/>
       </body>
       <body name="crank_L" pos="-0.0502 0.0795 0.012" quat="0 -0.333192 0 0.942859">
-        <inertial pos="0.0109503 0.028184 2.04638e-05" mass="0.07554" fullinertia="1.7867e-05 4.5814e-05 5.0329e-05 1.0695e-05 -4.7053e-08 1.2353e-08"/>
+        <inertial pos="0.0109987 0.0281473 2.05566e-05" mass="0.07521" fullinertia="1.7745e-05 4.5576e-05 5.0167e-05 1.0665e-05 -4.6979e-08 1.2295e-08"/>
         <joint name="hip_L" axis="0 -1 0" range="-0.3931 1.3090" armature="0.00053" damping="0.02"/>
         <geom type="mesh" mesh="crank_L" rgba=".83 .34 .16 1"/>
         <body name="coupler_L" pos="0.0571838 0 0" quat="0.945998 0 0.324174 0">

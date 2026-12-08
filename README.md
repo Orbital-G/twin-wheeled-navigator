@@ -5,7 +5,7 @@
 足先にタイヤを持つ2脚の倒立振子型ジャンプロボット
 
 左右それぞれ 4節リンクの脚 (hip を 5010 + 5:1 減速で駆動) と車輪 (GM3506) で構成
-総質量：1.89 kg (ハードウェア v0.15)
+総質量：1.93 kg (ハードウェア v0.16)
 
 ![全体図](docs/views/sheet_third_angle.png)
 
@@ -13,7 +13,7 @@
 
 | パス | 中身 |
 |---|---|
-| [`hardware/`](hardware/README.md) | メカ(v0.15)：シミュレーション用モデル `model/twin.xml`, 印刷する部品 `print_stl/`, 部品表 `bom/`, 脚の取り付け寸法 [`MOUNTING.md`](hardware/MOUNTING.md) |
+| [`hardware/`](hardware/README.md) | メカ(v0.16)：シミュレーション用モデル `model/twin.xml`, 印刷する部品 `print_stl/`, 部品表 `bom/`, 脚の取り付け寸法 [`MOUNTING.md`](hardware/MOUNTING.md) |
 | [`electronics/`](electronics/README.md) | 電装（統合基板 v0.8 (KiCad, 配線済み), 顔パネル v0.1 (部品とつなぎ方だけ)） |
 | [`docs/`](docs/README.md) | 資料：全体図, 詳細・分解図, MuJoCo の検証ビデオ, 回路図, MKS の改造図 |
 | [`learning/`](learning/README.md) | 制御の学習 (Genesis + rsl_rl)。学習済みポリシーは `learning/results/`, 録画は [`learning/media/`](learning/media/README.md) |
@@ -32,3 +32,4 @@
 - ハードウェア v0.14 で膝を φ6 の軸にした。股関節は出力側の AS5048 で整流と位置の制御をする (SimpleFOC の極対数は 7 x 5 = 35 の想定)。[`hardware/MOUNTING.md`](hardware/MOUNTING.md) の 9
 - ハードウェア v0.15 で印刷部品の穴のまわりの肉を全部 3 mm 以上 (φ10 以下は 0.75 x 径以上, 軸受の座は 4) にした。膝は 696ZZ と E 形止め輪, 股のセンサの磁石はクランクに圧入した φ4 のピンの先。[`hardware/MOUNTING.md`](hardware/MOUNTING.md) の 12
 - 膝のばねを TRUSCO TESS-77244 に変えた (印刷部品は同じ)。紐は立ち姿勢でちょうど張り, 伸ばす側ではたるむ片側だけの力なので, MJCF では関節のばねをやめて `<custom>` の `knee_spring` の値をシミュレーション側で足す形にした (学習とシミュレーションのコードに追加が要る)。[`hardware/README.md`](hardware/README.md) の 膝のばね
+- ハードウェア v0.16 で箱を 5 部品に分けた (前 (顔), 後ろ, 側面 x2, 底)。減速機のキャリア上板を φ45.0 に

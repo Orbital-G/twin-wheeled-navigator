@@ -1,15 +1,15 @@
 <?xml version="1.0"?>
 <robot name="twin">
-  <!-- 自動生成 (cad/gen_model8.py, v0.15)。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -38.9deg) -->
+  <!-- 自動生成 (cad/gen_model8.py, v0.16)。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -38.9deg) -->
   <!-- 脚は4節リンクの閉ループ。URDF では D 点 (coupler と rocker) の拘束を表せないので,
        rocker は胴体から出た別の枝。ループを閉じたシミュレーションは robot.xml (MJCF) を使う -->
   <link name="base">
-    <inertial><origin xyz="0.00556434 -5.70083e-05 -0.000109626"/><mass value="1.20054"/><inertia ixx="2.8268e-03" iyy="5.7156e-03" izz="5.8564e-03" ixy="-1.2851e-05" ixz="3.7792e-04" iyz="-2.8741e-05"/></inertial>
+    <inertial><origin xyz="0.00567309 -5.53343e-05 -0.00134516"/><mass value="1.23727"/><inertia ixx="2.9859e-03" iyy="6.0565e-03" izz="6.1839e-03" ixy="-1.2859e-05" ixz="3.5884e-04" iyz="-2.8657e-05"/></inertial>
     <visual><geometry><mesh filename="meshes/base.stl" scale="0.001 0.001 0.001"/></geometry></visual>
     <collision><origin xyz="0.011 0 -0.005"/><geometry><box size="0.202 0.11 0.118"/></geometry></collision>
   </link>
   <link name="crank_R">
-    <inertial><origin xyz="0.0109503 -0.028184 2.04638e-05"/><mass value="0.07554"/><inertia ixx="1.7867e-05" iyy="4.5814e-05" izz="5.0329e-05" ixy="-1.0695e-05" ixz="-4.7053e-08" iyz="-1.2353e-08"/></inertial>
+    <inertial><origin xyz="0.0109987 -0.0281473 2.05566e-05"/><mass value="0.07521"/><inertia ixx="1.7745e-05" iyy="4.5576e-05" izz="5.0167e-05" ixy="-1.0665e-05" ixz="-4.6979e-08" iyz="-1.2295e-08"/></inertial>
     <visual><geometry><mesh filename="meshes/crank_R.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
   <joint name="hip_R" type="revolute"><axis xyz="0 -1 0"/><limit lower="-0.3931" upper="1.3090" effort="1.2" velocity="90.0"/><dynamics damping="0.02"/><parent link="base"/><child link="crank_R"/><origin xyz="-0.0502 -0.0795 0.012" rpy="0 0.679373 3.141593"/></joint>
@@ -30,7 +30,7 @@
   </link>
   <joint name="spring_R" type="revolute"><axis xyz="0 -1 0"/><limit lower="-1.2" upper="1.2" effort="10" velocity="100"/><parent link="base"/><child link="rocker_R"/><origin xyz="0.00924094 -0.0795 -0.0467515" rpy="0 0.352259 3.141593"/></joint>
   <link name="crank_L">
-    <inertial><origin xyz="0.0109503 0.028184 2.04638e-05"/><mass value="0.07554"/><inertia ixx="1.7867e-05" iyy="4.5814e-05" izz="5.0329e-05" ixy="1.0695e-05" ixz="-4.7053e-08" iyz="1.2353e-08"/></inertial>
+    <inertial><origin xyz="0.0109987 0.0281473 2.05566e-05"/><mass value="0.07521"/><inertia ixx="1.7745e-05" iyy="4.5576e-05" izz="5.0167e-05" ixy="1.0665e-05" ixz="-4.6979e-08" iyz="1.2295e-08"/></inertial>
     <visual><geometry><mesh filename="meshes/crank_L.stl" scale="0.001 0.001 0.001"/></geometry></visual>
   </link>
   <joint name="hip_L" type="revolute"><axis xyz="0 -1 0"/><limit lower="-0.3931" upper="1.3090" effort="1.2" velocity="90.0"/><dynamics damping="0.02"/><parent link="base"/><child link="crank_L"/><origin xyz="-0.0502 0.0795 0.012" rpy="0 0.679373 3.141593"/></joint>
