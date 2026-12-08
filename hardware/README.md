@@ -1,6 +1,6 @@
 # TWIN ハードウェア v0.16
 
-シミュレーション用のモデル `model/twin.xml` (MJCF) と `model/twin.urdf`, 印刷する部品 `print_stl/`, 部品表 `bom/`, 組み立ての寸法 [`MOUNTING.md`](MOUNTING.md)。電装は [`../electronics/`](../electronics/), 図は [`../docs/`](../docs/)。
+シミュレーション用のモデル `model/twin.xml` (MJCF) と `model/twin.urdf`, 印刷する部品 `print_stl/`, 部品表 `bom/`, 組み立ての寸法 [`MOUNTING.md`](MOUNTING.md)。部品ごとの STEP は [Releases](https://github.com/Orbital-G/twin-wheeled-navigator/releases) に版ごとの zip で置く。電装は [`../electronics/`](../electronics/), 図は [`../docs/`](../docs/)。
 
 - v0.16 (2026-12-08): 箱を 5 部品 (前 (顔), 後ろ, 側面 x2, 底) に分け, M3 インサートと皿小ねじで組む。減速機のキャリア上板を φ45.0 に。総質量 1.93 kg
 - v0.15: 膝のばねを TESS-77244 + 紐に, 印刷部品の穴のまわりの肉を 3 mm 以上に
