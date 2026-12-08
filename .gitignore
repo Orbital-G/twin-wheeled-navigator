@@ -18,6 +18,7 @@ __pycache__/
 *.zip
 *.3mf
 hardware/**/print/
+# STEP は git に入れない。部品ごとの STEP は GitHub の Releases に版ごとの zip で置く
 # CAD スクリプトの出力先 (run10.sh)
 hardware/out*/
 out*_nospring/
