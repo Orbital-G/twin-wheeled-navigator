@@ -114,12 +114,18 @@ def read_knee_spring(m: mujoco.MjModel):
         return None
 
 
+CORD_TAKEUP = 0.0005  # m。紐が張り始めてから初張力が全部かかるまでの紐の伸び (下を参照)
+
+
 def knee_spring_torque(q, p, scale=1.0):
     """膝のばね (引張ばね + 紐) のトルク。紐は立ち姿勢でちょうど張り, 伸ばす側ではたるむ。
-    s = R (qe - q) - slack が正の時だけ R (Fi + k s)。q は knee_passive。numpy でも torch でも使える。"""
+    s = R (qe - q) - slack が正の時 R (Fi min(s / CORD_TAKEUP, 1) + k s)。q は knee_passive。numpy でも torch でも使える。
+    初張力 Fi は紐が張った瞬間に段で入るが, そのままだと立ち姿勢 (s = 0) で力が 0 と R Fi の間を行き来して膝が細かく震える。
+    紐の伸び 0.5 mm (膝で 0.04 rad) の間に Fi を入れて滑らかにする。"""
     R, k, Fi, qe, slack = p
     s = R * (qe - q) - slack
-    tau = R * (Fi + k * s) * scale
+    ramp = (s / CORD_TAKEUP).clip(0, 1) if hasattr(s, "clip") else min(max(s / CORD_TAKEUP, 0.0), 1.0)
+    tau = R * (Fi * ramp + k * s) * scale
     return tau * (s > 0)
 
 

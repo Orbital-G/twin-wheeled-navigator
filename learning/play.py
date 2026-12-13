@@ -29,6 +29,53 @@ SCRIPT_DRIVE = [(0.0, 0.0, 0.0, "stand", None, False), (2.0, 0.3, 0.0, "forward"
 DURATION_DRIVE = 22.0
 
 
+class CourseDriver:
+    """terrain の録画: twr/terrain.py の COURSE を人が操作するように走る (位置を見て指令を出す)。
+    段に跳び乗る → 降りる → S 字 (傾いて曲がる) → 右の車輪だけ縁石 → 傾いて U ターン。"""
+
+    def __init__(self, course):
+        self.C = course
+        self.phase, self.t0, self.jumped = "stand", 0.0, False
+
+    def _hold_line(self, y, yaw, k=1.5):
+        """y = 0 の線に戻る旋回の指令。"""
+        return float(np.clip(3.0 * (-np.arctan(k * y) - yaw), -1.5, 1.5))
+
+    def __call__(self, t, x, y, yaw, wheel_x):
+        C, ph = self.C, self.phase
+        jump = False
+        if ph == "stand" and t > 1.5:
+            ph = "approach"
+        elif ph == "approach" and wheel_x > C["step_up"][0] - 0.10:
+            ph, jump, self.t0 = "jump up", True, t
+        elif ph == "jump up" and wheel_x > C["step_up"][0] + 0.15:
+            ph = "on step"
+        elif ph == "jump up" and t - self.t0 > 1.5:   # 乗れなかったら跳び直す
+            jump, self.t0 = True, t
+        elif ph == "on step" and wheel_x > C["step_up"][1]:
+            ph = "step down"
+        elif ph == "step down" and x > C["step_up"][1] + 0.4:
+            ph, self.t0 = "S-curves (lean)", t
+        elif ph == "S-curves (lean)" and t - self.t0 > 4.0:
+            ph = "drive"
+        elif ph == "drive" and wheel_x > C["curb"][0] - 0.3:
+            ph = "one wheel on curb"
+        elif ph == "one wheel on curb" and x > C["curb"][1] + 0.4:
+            ph, self.t0 = "leaning U-turn", t
+        elif ph == "leaning U-turn" and t - self.t0 > np.pi / 1.3:
+            ph, self.t0 = "stop", t
+        self.phase = ph
+        if ph == "stand":
+            return 0.0, 0.0, ph, jump
+        if ph == "S-curves (lean)":
+            return 0.45, 1.8 * np.cos(np.pi * (t - self.t0)), ph, jump
+        if ph == "leaning U-turn":
+            return 0.4, 1.3, ph, jump
+        if ph == "stop":
+            return 0.0, 0.0, ph, jump
+        return (0.45 if ph == "drive" else 0.3), self._hold_line(y, yaw), ph, jump
+
+
 def command_at(script, t):
     cur = script[0]
     for s in script:
@@ -55,6 +102,12 @@ def main():
     cfgs["command"]["resampling_time_s"] = 1e9  # 指令は SCRIPT で与える
     drive = bool(cfgs["command"].get("jump"))
     script, duration = (SCRIPT_DRIVE, DURATION_DRIVE) if drive else (SCRIPT, DURATION)
+    course = None
+    if cfgs.get("terrain"):        # 地形のタスクは録画用のコースを走る
+        from twr.terrain import COURSE
+        cfgs["terrain"]["course"] = True
+        cfgs["env"]["fixed_spawn"] = True
+        course, duration = CourseDriver(COURSE), 30.0
     if drive:
         cfgs["command"]["jump"]["interval_s"] = 1e9  # 勝手に跳ばない (台本の時だけ)
     cfgs["env"]["episode_length_s"] = duration + 5
@@ -73,6 +126,12 @@ def main():
             t = i * env.dt
             s = command_at(script, t)
             vx, wz, name = s[1], s[2], s[3]
+            if course is not None:
+                q = env.base_quat[0].cpu().numpy()
+                yaw = float(np.arctan2(2 * (q[0] * q[3] + q[1] * q[2]), 1 - 2 * (q[2] ** 2 + q[3] ** 2)))
+                bx, by = (float(v) for v in env.base_pos[0, :2])
+                vx, wz, name, jmp = course(t, bx, by, yaw, float(env.wheel_pos[0, :, 0].max()))
+                s = (t, vx, wz, name, None, jmp)
             env.commands[:, 0] = vx
             env.commands[:, 1] = wz
             if drive:
@@ -90,11 +149,16 @@ def main():
             if done.any() and not env.extras["time_outs"].bool().any():
                 falls += 1
             if not a.viewer and i % every == 0:
-                img = np.ascontiguousarray(env.render_follow())
+                img = np.ascontiguousarray(env.render_follow(dist=1.3, elev_deg=28.0) if course else env.render_follow())
                 txt = [f"t={t:4.1f}s  cmd: {name}  vx={vx:+.1f} wz={wz:+.1f}",
                        f"meas: vx={env.base_lin_vel[0, 0]:+.2f} wz={env.base_ang_vel[0, 2]:+.2f}  falls={falls}"]
+                if course is not None:
+                    g = env.projected_gravity[0]
+                    txt.insert(1, f"roll {np.degrees(np.arcsin(float(g[1]))):+5.1f} deg (target "
+                                  f"{np.degrees(np.arcsin(float(env.lean_target()[0]))):+5.1f})  "
+                                  f"hip R/L {float(env.hip_pos[0, 0]):+.2f}/{float(env.hip_pos[0, 1]):+.2f}")
                 if drive:
-                    txt.insert(1, f"height cmd {float(env.h_target[0]):.3f} m  meas {float(env.base_pos[0, 2]):.3f} m"
+                    txt.insert(1, f"height cmd {float(env.h_target[0]):.3f} m  meas {float(env.ride_h[0]):.3f} m"
                                   + ("  JUMP" if env.jumping[0] else "") + ("  AIR" if env.in_air[0] else ""))
                 for k, s in enumerate(txt):
                     cv2.putText(img, s, (8, img.shape[0] - 12 - 18 * (len(txt) - 1) + 18 * k), cv2.FONT_HERSHEY_SIMPLEX, 0.5,

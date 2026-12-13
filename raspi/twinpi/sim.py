@@ -90,8 +90,8 @@ class World:
             r, k, fi, qe, slack = self.knee_spring
             for qa, va in zip(self.knee_q, self.knee_v):
                 s = r * (qe - self.d.qpos[qa]) - slack
-                if s > 0:
-                    self.d.qfrc_applied[va] += r * (fi + k * s)
+                if s > 0:  # 初張力は紐の伸び 0.5 mm の間に入れる (learning/twr/robot.py の knee_spring_torque と同じ)
+                    self.d.qfrc_applied[va] += r * (fi * min(s / 0.0005, 1.0) + k * s)
         if self.t < self.push_until:
             self.d.xfrc_applied[self.base, :3] = self.push_force
         mujoco.mj_step(self.m, self.d)

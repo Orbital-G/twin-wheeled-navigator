@@ -9,6 +9,9 @@
 指令 (cfg の command): vx, yaw_rate は必ず。height (車高) と jump があれば足す (exp drive)。
   height: 胴体の高さの目標 m。観測は (h - 立ち姿勢の高さ) * 10
   jump  : 跳べという合図。合図から window_s の間だけ 1 → 0 へ減る値を観測に入れる (Pi でも同じ値を作る)
+地形 (cfg の terrain, exp terrain): 縁石, 台, 凸凹, 山 (twr/terrain.py)。ロボットは地形を見ない (観測は平らな床と同じ)。
+  車高は「胴体と左右の車輪の中心の高さの差 + 車輪の半径」(平らな床なら胴体の高さと同じ) で測る
+傾いて曲がる (reward の lean): 胴体を遠心力とつり合う向き (tan = v * yaw_rate / g) に傾ける
 """
 from __future__ import annotations
 
@@ -22,6 +25,7 @@ import genesis as gs
 from genesis.utils.geom import inv_quat, transform_by_quat, xyz_to_quat
 
 from .robot import ROOT, GenesisRobot, load_info, loop_table, knee_spring_torque, HIP_JOINTS, WHEEL_JOINTS
+from .terrain import TerrainMap
 
 
 def _rand(lo, hi, shape):
@@ -57,13 +61,19 @@ class TwrEnv:
             # 膝のばね (<custom> の knee_spring) は膝の角度で力が変わるので, 物理の 1 刻みごとに力を計算し直す。
             # そのため Genesis の substeps は使わず, step() の中で n_sub 回 scene.step() を呼ぶ
             sim_options=gs.options.SimOptions(dt=self.dt / self.n_sub, substeps=1),
-            rigid_options=gs.options.RigidOptions(enable_self_collision=False, max_collision_pairs=16,
+            rigid_options=gs.options.RigidOptions(enable_self_collision=False, max_collision_pairs=32,
                                                   batch_links_info=self.use_dr, batch_dofs_info=self.use_dr),
             viewer_options=gs.options.ViewerOptions(camera_pos=(0.8, -0.8, 0.5), camera_lookat=(0, 0, 0.1)),
             vis_options=gs.options.VisOptions(rendered_envs_idx=[0]),
             show_viewer=show_viewer,
         )
         self.robot = GenesisRobot(self.scene, self.info)  # 床は MJCF の worldbody に入っている
+        self.tc = cfgs.get("terrain")
+        self.terrain = TerrainMap(self.tc, seed=self.tc.get("seed", 0)) if self.tc else None
+        # 無地 (既定の模様は録画が重くなる)
+        self.terrain_entity = self.scene.add_entity(self.terrain.genesis_morph(),
+                                                    surface=gs.surfaces.Default(color=(0.62, 0.6, 0.56))) \
+            if self.terrain else None
         self.cam = self.scene.add_camera(res=(480, 360), pos=(0.6, -0.6, 0.35), lookat=(0, 0, 0.1), fov=45,
                                          GUI=False) if camera else None
         self.scene.build(n_envs=num_envs)
@@ -111,6 +121,12 @@ class TwrEnv:
         self.init_qpos[:3] = t(info.base_init_pos)
         self.init_qpos[3:7] = t([1, 0, 0, 0])
         self.gravity_dir = t([0.0, 0.0, -1.0])
+        if self.terrain:
+            T = self.terrain
+            self.ground_hf = t(T.hf)
+            self.ground_pool = t(T.pooled_max(info.wheel_radius))   # 車輪の下の地面 (車輪の半径の窓の最大)
+            self.spawn_xy, self.spawn_z = t(T.spawn_xy), t(T.spawn_z)
+            self.terrain_origin = t(T.origin)
 
         # ドメインランダム化で使う元の値
         L = R.base_link
@@ -120,6 +136,8 @@ class TwrEnv:
         names = [l.name for l in e.links]
         self.fric_links = [names.index(n) for n in ("world", "wheel_R", "wheel_L")]  # 床は world に付いている
         self.wheel_links = [names.index(n) for n in ("wheel_R", "wheel_L")]
+        self.ride_h = torch.full((self.num_envs,), self.base_z0, dtype=gs.tc_float, device=gs.device)
+        self.wheel_ground = torch.zeros((self.num_envs, 2), dtype=gs.tc_float, device=gs.device)
         # 指令の観測の変換: (指令 - offset) * scale
         s = self.oc["scales"]
         off = {"vx": 0.0, "wz": 0.0, "height": self.base_z0, "jump": 0.0}
@@ -201,7 +219,7 @@ class TwrEnv:
             "/err/yaw_rate": torch.abs(self.commands[:, 1] - self.base_ang_vel[:, 2]).mean(),
         }
         if "height" in self.cmd_names:
-            self.extras["log"]["/err/height"] = torch.abs(self.h_target - self.base_pos[:, 2]).mean()
+            self.extras["log"]["/err/height"] = torch.abs(self.h_target - self.ride_h).mean()
         if "jump" in self.cmd_names and self.jump_stats["n"]:
             js = self.jump_stats
             self.extras["log"]["/jump/air_rate"] = js["air"] / js["n"]
@@ -222,10 +240,27 @@ class TwrEnv:
         self.hip_pos = e.get_dofs_position(self.hip_dofs)
         self.hip_vel = e.get_dofs_velocity(self.hip_dofs)
         self.wheel_vel = e.get_dofs_velocity(self.wheel_dofs)
+        wp = e.get_links_pos()[:, self.wheel_links]
+        self.wheel_pos = wp
+        # 車高 = 胴体と車輪の中心の高さの差 + 半径 (平らな床なら胴体の高さ)
+        self.ride_h = self.base_pos[:, 2] - wp[:, :, 2].mean(-1) + self.info.wheel_radius
+        self.wheel_ground = self.ground_at(wp[..., :2], pooled=True)
+
+    def ground_at(self, xy, pooled=False):
+        """地面の高さ (地形の外は 0)。xy: (..., 2)"""
+        if self.terrain is None:
+            return torch.zeros(xy.shape[:-1], dtype=gs.tc_float, device=gs.device)
+        hf = self.ground_pool if pooled else self.ground_hf
+        ij = torch.round((xy - self.terrain_origin) / self.terrain.hs).long()
+        n0, n1 = hf.shape
+        inside = (ij[..., 0] >= 0) & (ij[..., 0] < n0) & (ij[..., 1] >= 0) & (ij[..., 1] < n1)
+        v = hf[ij[..., 0].clamp(0, n0 - 1), ij[..., 1].clamp(0, n1 - 1)]
+        return torch.where(inside, v, torch.zeros_like(v))
 
     def _check_termination(self):
         tilt = torch.acos(torch.clamp(-self.projected_gravity[:, 2], -1, 1))
-        bad = (tilt > self.ec["max_tilt"]) | (self.base_pos[:, 2] < self.ec["min_base_height"])
+        gz = self.ground_at(self.base_pos[:, :2])
+        bad = (tilt > self.ec["max_tilt"]) | (self.base_pos[:, 2] - gz < self.ec["min_base_height"])
         bad |= self.scene.rigid_solver.get_error_envs_mask().bool()
         bad |= ~torch.isfinite(self.base_pos).all(-1)
         return bad
@@ -248,8 +283,10 @@ class TwrEnv:
             noisy(self.wheel_vel, "wheel_vel") * s["wheel_vel"],
             self.last_actions,
         ], dim=-1)
-        priv = torch.cat([self.base_lin_vel * s["lin_vel"], (self.base_pos[:, 2:3] - self.base_z0) * 10.0,
-                          self.dr_obs], dim=-1)
+        priv = [self.base_lin_vel * s["lin_vel"], (self.ride_h.unsqueeze(-1) - self.base_z0) * 10.0, self.dr_obs]
+        if self.terrain is not None:   # critic には車輪の下の地面の高さ (胴体から見た差) も見せる
+            priv.append(((self.wheel_ground - self.wheel_pos[:, :, 2] + self.info.wheel_radius) * 20.0).clamp(-2, 2))
+        priv = torch.cat(priv, dim=-1)
         return TensorDict({"policy": policy, "privileged": priv}, batch_size=[self.num_envs])
 
     # ------------------------------------------------------------------ reset
@@ -284,9 +321,9 @@ class TwrEnv:
         return self.jumping & ~self.jump_landed
 
     def _update_jump(self):
-        # 両輪の中心が床から半径 + 4 mm より上 (平らな床だけ)。接触力は 1 ステップごとにちらつくので使わない
+        # 両輪の中心が地面から半径 + 4 mm より上。接触力は 1 ステップごとにちらつくので使わない
         was_air = self.in_air
-        wz = self.robot.entity.get_links_pos()[:, self.wheel_links, 2]
+        wz = self.wheel_pos[:, :, 2] - self.wheel_ground
         self.wheel_clear = (wz - self.info.wheel_radius).min(-1).values * (self.episode_length_buf > int(0.3 / self.dt))
         self.in_air = self.wheel_clear > 0.004
         if "jump" not in self.cmd_names:
@@ -342,6 +379,14 @@ class TwrEnv:
         wz = torch.stack([transform_by_quat(w, quat)[:, 2] for w in wheel_rel], dim=-1)
         qpos[:, 2] = -(wz.min(-1).values - self.info.wheel_radius) + ec["drop_margin"]
         qpos[:, :2] = 0.0
+        if ec.get("fixed_spawn"):      # 録画: 原点に +x 向き
+            rpy[:, 2] = 0.0
+            quat = xyz_to_quat(rpy, rpy=True)
+            qpos[:, 3:7] = quat
+        elif self.terrain is not None:   # 地形の上の平らな所 (地面か台の上) に置く
+            k = torch.randint(0, len(self.spawn_z), (n,), device=gs.device)
+            qpos[:, :2] = self.spawn_xy[k]
+            qpos[:, 2] += self.spawn_z[k]
 
         e = self.robot.entity
         e.set_qpos(qpos, envs_idx=mask, zero_velocity=True)
@@ -387,6 +432,8 @@ class TwrEnv:
         fr = u(d["friction"])
         e.set_friction_ratio(fr[idx].unsqueeze(-1).expand(-1, len(self.fric_links)).contiguous(), self.fric_links,
                              envs_idx=idx)
+        if self.terrain_entity is not None:
+            self.terrain_entity.set_friction_ratio(fr[idx].unsqueeze(-1).contiguous(), [0], envs_idx=idx)
         # モータ
         ws = u(d["wheel_torque_scale"])
         kp, kd = u(d["hip_kp_scale"]), u(d["hip_kd_scale"])
@@ -435,8 +482,20 @@ class TwrEnv:
     def _reward_tracking_yaw_rate(self):
         return torch.exp(-torch.square(self.commands[:, 1] - self.base_ang_vel[:, 2]) / self.rc["tracking_sigma"])
 
+    def lean_target(self):
+        """遠心力とつり合う傾き: 重力の向き (胴体座標) の y の目標。左に曲がりながら前に進むと左に傾く (g_y > 0)。"""
+        a = (self.base_lin_vel[:, 0] * self.base_ang_vel[:, 2]).clamp(-self.rc["lean_max_acc"], self.rc["lean_max_acc"])
+        return a / torch.sqrt(a * a + 9.81 ** 2)
+
     def _reward_upright(self):
-        return torch.sum(torch.square(self.projected_gravity[:, :2]), dim=-1)
+        g = self.projected_gravity
+        if self.rc.get("lean_max_acc"):
+            return torch.square(g[:, 0]) + torch.square(g[:, 1] - self.lean_target())
+        return torch.sum(torch.square(g[:, :2]), dim=-1)
+
+    def _reward_tracking_lean(self):
+        e = torch.square(self.projected_gravity[:, 1] - self.lean_target())
+        return torch.exp(-e / self.rc["lean_sigma"])
 
     def _reward_ang_vel_xy(self):
         return torch.sum(torch.square(self.base_ang_vel[:, :2]), dim=-1)
@@ -445,10 +504,10 @@ class TwrEnv:
         return torch.square(self.base_lin_vel[:, 2]) * ~self.jumping
 
     def _reward_base_height(self):
-        return torch.square(self.base_pos[:, 2] - self.h_target) * ~self.jumping
+        return torch.square(self.ride_h - self.h_target) * ~self.jumping
 
     def _reward_tracking_height(self):
-        e = torch.square(self.base_pos[:, 2] - self.h_target)
+        e = torch.square(self.ride_h - self.h_target)
         return torch.exp(-e / self.rc.get("height_sigma", 1e-3)) * ~self.jumping
 
     def _reward_jump_height(self):
@@ -457,7 +516,7 @@ class TwrEnv:
 
     def _reward_jump_air(self):
         """合図の間に両輪が床から離れて, 胴体が目標の高さより上にある (脚を縮めて車輪を浮かせるだけでは貰えない)。"""
-        up = self.base_pos[:, 2] > self.h_target + 0.01
+        up = self.ride_h + self.wheel_clear > self.h_target + 0.01
         return (self.in_air & self.jump_active & up).to(gs.tc_float)
 
     def _reward_air_no_cmd(self):

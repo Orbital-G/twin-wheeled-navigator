@@ -148,6 +148,37 @@ DRIVE = {
 }
 
 
+# タスク terrain: drive に 傾いて曲がる と 凸凹の地形 を足したもの (動画の 段差・縁石・傾いて曲がる を参考に)。
+# ロボットは地形を見ない。段差は車輪で乗り上げられない (数 mm まで) ので, 上がるのは坂かジャンプ。
+TERRAIN = {
+    "terrain": {
+        "horizontal_scale": 0.02,   # m (セルの大きさ)
+        "vertical_scale": 0.0005,   # m
+        "tile_size": 2.0,           # m (区画)
+        "n_tiles": 8,               # 8 x 8 区画 = 16 m 四方
+        "weights": [1.0, 3.0, 2.5, 1.5, 1.0],   # flat, curb, platform, bumps, ridge の割合
+        "height": [0.01, 0.04],     # m (縁石, 台, 山の高さ。脚で左右の差を吸収できるのは 4 cm ほど)
+        "ramp_deg": [6.0, 14.0],    # 坂の傾き (車輪のトルクで上がれるのは 20 度ほどまで)
+        "curb_width": [0.12, 0.5],  # m
+        "platform_size": [0.6, 1.3],  # m
+        "ramp_prob": 0.5,           # 台の辺が坂になっている割合 (残りは切り立った段)
+        "bump_height": 0.015,       # m
+        "spawn_radius": 0.3,        # m (まわりがこれだけ平らな所に置く)
+        "spawn_margin": 1.0,        # m (地形の端から)
+        "seed": 0,
+    },
+    "reward": {
+        # 傾いて曲がる: 重力の向きの y の目標 = a / sqrt(a^2 + g^2), a = v * yaw_rate (遠心力の加速度, ここで頭打ち)
+        "lean_max_acc": 2.0,        # m/s^2 (約 11.5 度)
+        "lean_sigma": 0.003,
+        "scales": {
+            "tracking_lean": 1.0,
+            "hip_sym": None,        # 片輪だけ段に乗る時や傾いて曲がる時は左右の脚の長さが違ってよい
+        },
+    },
+}
+
+
 def _merge(base, over):
     for k, v in over.items():
         if isinstance(v, dict) and isinstance(base.get(k), dict):
@@ -159,11 +190,14 @@ def _merge(base, over):
     return base
 
 
-TASKS = {"balance": {}, "drive": DRIVE}
+TASKS = {"balance": [], "drive": [DRIVE], "terrain": [DRIVE, TERRAIN]}  # 既定に順に重ねる
 
 
 def default_cfgs(task="balance"):
     c = copy.deepcopy({"env": ENV, "domain_rand": DOMAIN_RAND, "obs": OBS, "command": COMMAND, "reward": REWARD,
                        "train": TRAIN})
     c["task"] = task
-    return _merge(c, TASKS[task])
+    c["terrain"] = None
+    for over in TASKS[task]:
+        _merge(c, over)
+    return c
