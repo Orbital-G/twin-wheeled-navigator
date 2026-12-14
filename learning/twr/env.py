@@ -372,7 +372,7 @@ class TwrEnv:
         # 胴体の傾き (roll, pitch) と向き (yaw)
         rpy = torch.stack([_rand(-ec["init_tilt_noise"], ec["init_tilt_noise"], (n,)),
                            _rand(-ec["init_tilt_noise"], ec["init_tilt_noise"], (n,)),
-                           _rand(-math.pi, math.pi, (n,))], dim=-1)
+                           _rand(-1, 1, (n,)) * ec.get("spawn_yaw", math.pi)], dim=-1)
         quat = xyz_to_quat(rpy, rpy=True)
         qpos[:, 3:7] = quat
         # 車輪の一番低い所が床 + drop_margin に来るようにベースの高さを決める

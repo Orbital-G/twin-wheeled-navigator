@@ -55,7 +55,7 @@ def main():
     if a.task == "hurdle":
         from twr.nav import NavEnv
         env = NavEnv(n, cfgs)
-        print("[train] low level:", cfgs["nav"]["low_level"], "top", round(env.top_nom, 3), "half width", round(env.half_w, 3))
+        print("[train] low level:", cfgs["nav"]["low_level"], "head", round(env.top_nom, 3), "half width", round(env.half_w, 3))
     else:
         env = TwrEnv(n, cfgs)
         print("[train] model:", env.info.summary())

@@ -1,0 +1,19 @@
+{
+ "exp": "slope",
+ "date": "2026-12-15 01:04",
+ "commit": "cfd6ed6+dirty",
+ "machine": "Mac (Darwin, mps)",
+ "num_envs": 2048,
+ "iterations": 1499,
+ "train_minutes": 75.5,
+ "model": "hardware/model/twin.xml",
+ "height_abs_err": 0.011,
+ "jumps": 3010,
+ "jump_air_rate": 0.933,
+ "jump_clear_cm": 6.09,
+ "eval_seconds": 10.0,
+ "eval_envs": 2048,
+ "fall_rate": 0.1641,
+ "lin_vel_abs_err": 0.1671,
+ "yaw_rate_abs_err": 0.3003
+}

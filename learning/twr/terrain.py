@@ -36,6 +36,9 @@ class TerrainMap:
         if cfg.get("course"):
             self._course()
             return
+        if cfg.get("lanes"):
+            self._lanes(rng)
+            return
         n_tile = cfg["n_tiles"]
         self.tile_cells = int(round(cfg["tile_size"] / self.hs))
         n = n_tile * self.tile_cells + 1
@@ -76,6 +79,44 @@ class TerrainMap:
         self.hf = hf
         self.spawn_xy = np.zeros((1, 2))
         self.spawn_z = np.zeros(1)
+
+    def _lanes(self, rng):
+        """タスク hurdle のコース: +x 向きのレーンを並べる。各レーンに ハードル 2 本 (地形には置かない) → 坂の山 → ジャンプの角材。
+        レーンの中の位置 (x, レーンの始まりが 0) は self.lane に入れる (nav.py が読む)。"""
+        c, hs = self.c["lanes"], self.hs
+        nl, lw, ll = int(c["n"]), c["width"], c["length"]
+        nx, ny = int(round(ll / hs)) + 1, int(round(nl * lw / hs)) + 1
+        self.origin = np.array([-0.5, -nl * lw / 2])
+        x = self.origin[0] + np.arange(nx) * hs
+        hf = np.zeros((nx, ny), dtype=np.float32)
+        U = lambda r: float(rng.uniform(*r))
+        lanes = []
+        for j in range(nl):
+            yc = self.origin[1] + (j + 0.5) * lw
+            h1 = U(c["first"]); h2 = h1 + U(c["gap"])
+            a = h2 + U(c["gap_slope"])
+            hh = U(c["hump_height"])
+            up = hh / math.tan(math.radians(U(c["hump_ramp_deg"])))
+            dn = hh / math.tan(math.radians(U(c["hump_ramp_deg"])))
+            top = U(c["hump_top"])
+            b = a + up + top + dn
+            jx = b + U(c["gap_jump"])
+            jh, jd = U(c["jump_height"]), U(c["jump_depth"])
+            prof = np.clip(np.minimum((x - a) / up, (b - x) / dn), 0, 1) * hh
+            prof = np.where((x >= jx) & (x < jx + jd), jh, prof).astype(np.float32)
+            j0 = int(round((yc - lw / 2 + c["edge"] - self.origin[1]) / hs))
+            j1 = int(round((yc + lw / 2 - c["edge"] - self.origin[1]) / hs))
+            hf[:, j0:j1] = prof[:, None]
+            lanes.append(dict(y=yc, h1=h1, h2=h2, slope0=a, slope1=b, hump_h=hh, jump=jx, jump_h=jh, jump_d=jd))
+        hf[0, :] = hf[-1, :] = hf[:, 0] = hf[:, -1] = 0.0
+        self.hf = hf
+        self.lane = {k: np.array([L[k] for L in lanes], dtype=np.float32) for k in lanes[0]}
+        self.lane_width = lw
+        # 置く所: レーンの始まり (x = 0) の真ん中のまわり
+        k = np.arange(nl).repeat(5)
+        dy = np.tile(np.linspace(-c["spawn_lateral"], c["spawn_lateral"], 5), nl)
+        self.spawn_xy = np.stack([np.zeros(len(k)), self.lane["y"][k] + dy], -1)
+        self.spawn_z = np.zeros(len(k))
 
     # ------------------------------------------------------------ 区画の形
     def _h(self, rng):
