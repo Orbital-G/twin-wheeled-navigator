@@ -4,7 +4,7 @@ env:
   substeps: 4
   episode_length_s: 20.0
   simulate_action_latency: true
-  hip_action_scale: 0.585
+  hip_action_scale: 0.851
   hip_kp: 20.0
   hip_kd: 0.1
   max_tilt: 0.8
@@ -13,7 +13,7 @@ env:
   init_tilt_noise: 0.15
   init_vel_noise: 0.2
   drop_margin: 0.003
-  hip_action_offset: 0.113
+  hip_action_offset: 0.4579
 domain_rand:
   enabled: true
   base_mass_add:
@@ -39,6 +39,9 @@ domain_rand:
   - 0
   - 2
   imu_tilt: 0.035
+  knee_spring_scale:
+  - 0.85
+  - 1.15
   push_interval_s: 4.0
   push_lin_vel: 0.5
   push_ang_vel: 1.5
@@ -69,8 +72,9 @@ command:
   zero_prob: 0.15
   height:
     range:
-    - 0.135
-    - 0.195
+    - 0.1146
+    - 0.1952
+    margin: 0.008
     nominal_prob: 0.3
   jump:
     interval_s: 4.0
@@ -142,3 +146,4 @@ train:
   run_name: drive
   multi_gpu: null
 task: drive
+terrain: null
