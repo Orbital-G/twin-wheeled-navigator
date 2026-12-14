@@ -179,6 +179,67 @@ TERRAIN = {
 }
 
 
+# タスク slope: drive に坂の山 (上り → 平ら → 下り) の地形を足したもの。コースのスロープ用。
+# drive の重みから始める (train.py --init_from drive)。ロボットは地形を見ないので, Pi の方策の形は drive と同じ
+SLOPE = {
+    "terrain": {
+        "horizontal_scale": 0.02, "vertical_scale": 0.0005, "tile_size": 2.0, "n_tiles": 8,
+        "weights": [1.0, 0, 0, 0, 0, 3.0],   # flat, curb, platform, bumps, ridge, hump
+        "hump_height": [0.03, 0.08],          # m (仮。コースのスロープの実物が決まったら合わせる)
+        "hump_ramp_deg": [6.0, 15.0],
+        "hump_top": [0.3, 0.8],               # m (平らな所の長さ)
+        "height": [0.01, 0.04], "ramp_deg": [6.0, 14.0], "curb_width": [0.12, 0.5], "platform_size": [0.6, 1.3],
+        "ramp_prob": 0.5, "bump_height": 0.015,
+        "spawn_radius": 0.3, "spawn_margin": 1.0, "seed": 0,
+    },
+    "reward": {"scales": {"hip_sym": None}},  # 斜めに上る時は左右の脚の長さが違ってよい
+}
+
+# タスク hurdle: 上位の方策 (twr/nav.py)。下位は学習済みの drive を固定して使い, 上位は 10 Hz で [vx, wz, 車高] を出す。
+# AprilTag の付いたハードルへ向かい, 着く時にしゃがんでくぐる
+HURDLE = {
+    "low_level": "drive",          # results/<名前>/policy.pt と cfgs.yaml
+    "decimation": 10,              # 上位の 1 周期 = 下位の 10 周期 (0.1 s, カメラの速さ)
+    "episode_length_s": 25.0,
+    "push_interval_s": 8.0,        # 下位の押しの外乱 (drive の学習は 4 s)
+    "action": {"vx": [-0.2, 0.6], "wz": 1.5},   # m/s, rad/s。車高は drive の範囲全体
+    "course": {
+        "n": 3,                    # ハードルの数
+        "first": [0.8, 1.5],       # m (置いた所から 1 本目)
+        "gap": [1.0, 2.0],         # m (ハードルの間)
+        "lateral": 0.1,            # m (コースの線と置いた所の横のずれ)
+        "heading_deg": 25.0,       # 置いた時の向きとコースの向きのずれ
+        "bar_h": [0.21, 0.30],     # m (バーの下の端。立ち姿勢の頭は 0.252, しゃがみ切ると約 0.193)
+        "width": [0.36, 0.50],     # m (柱の間。ロボットの横幅は車輪の外側で 0.276)
+        "bar_radius": 0.01,        # m
+    },
+    "camera": {
+        "pos": [0.1125, 0.0, -0.0405],  # 胴体の座標 (前パネルのレンズ, cam_front の位置)
+        "hfov_deg": 54.0, "vfov_deg": 41.0,  # OV5647 (KEYESTUDIO 5MP)
+        "range": [0.15, 2.5],      # m (10 cm のタグを 640 x 480 で)
+        "tag_z": [0.12, 0.25],     # m (柱に立てたタグの中心の高さ)
+        "tag_offset": 0.03,        # m (柱の外側)
+        "max_incidence_deg": 65.0,
+        "drop_prob": 0.15,         # 見えているのに検出できない割合 (ブレ)
+        "noise_rel": 0.03, "noise_abs": 0.01, "noise_yaw_deg": 3.0,
+    },
+    "odometry": {"pos": 0.05, "yaw": 0.05, "yaw_per_rad": 0.05},   # 見えない間のずれ (進んだ m, 回った rad あたり)
+    "noise": {"vx": 0.05, "wz": 0.1, "height": 0.005},
+    "reward": {
+        "scales": {
+            "progress": 2.0,       # コースに沿って進む速さ
+            "cross": 5.0,          # 1 本くぐるごと
+            "success": 10.0,       # 全部くぐった
+            "hit": -20.0,          # バーか柱に当たった
+            "fall": -20.0,
+            "crouch": -0.5,        # しゃがんでいる (立ち姿勢との差 x 10)
+            "lateral": -0.5,       # バーの中心からの横のずれ
+            "action_rate": -0.05,
+        },
+    },
+}
+
+
 def _merge(base, over):
     for k, v in over.items():
         if isinstance(v, dict) and isinstance(base.get(k), dict):
@@ -190,10 +251,14 @@ def _merge(base, over):
     return base
 
 
-TASKS = {"balance": [], "drive": [DRIVE], "terrain": [DRIVE, TERRAIN]}  # 既定に順に重ねる
+TASKS = {"balance": [], "drive": [DRIVE], "terrain": [DRIVE, TERRAIN], "slope": [DRIVE, SLOPE]}  # 既定に順に重ねる
 
 
 def default_cfgs(task="balance"):
+    if task == "hurdle":
+        tr = copy.deepcopy(TRAIN)
+        tr["num_steps_per_env"] = 32
+        return {"task": task, "nav": copy.deepcopy(HURDLE), "train": tr}
     c = copy.deepcopy({"env": ENV, "domain_rand": DOMAIN_RAND, "obs": OBS, "command": COMMAND, "reward": REWARD,
                        "train": TRAIN})
     c["task"] = task

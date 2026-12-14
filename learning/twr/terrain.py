@@ -7,6 +7,7 @@
   platform 台。辺ごとに坂か切り立った段 (降りる / 跳び乗る)
   bumps    低い凸凹
   ridge    なだらかな山 (左右に傾いた面)
+  hump     坂の山: 上り → 平ら → 下り を区画の端から端まで (コースのスロープのアップダウン)。向きは x か y
 heightfield の行は x, 列は y。セル (i, j) の高さは点 (x0 + i h, y0 + j h) の高さ。
 """
 from __future__ import annotations
@@ -15,7 +16,7 @@ import math
 
 import numpy as np
 
-TYPES = ("flat", "curb", "platform", "bumps", "ridge")
+TYPES = ("flat", "curb", "platform", "bumps", "ridge", "hump")
 
 
 # 録画用のコース (play.py)。ロボットは原点から +x 向きに走る。y = 0 が道の真ん中
@@ -41,7 +42,8 @@ class TerrainMap:
         self.hf = np.zeros((n, n), dtype=np.float32)
         size = (n - 1) * self.hs
         self.origin = np.array([-size / 2, -size / 2])   # ロボットは原点のまわりに置く
-        w = np.asarray(cfg["weights"], dtype=float)
+        w = np.zeros(len(TYPES))
+        w[:len(cfg["weights"])] = cfg["weights"]   # 足りない種類は 0
         self.tile_type = np.empty((n_tile, n_tile), dtype=object)
         for a in range(n_tile):
             for b in range(n_tile):
@@ -146,6 +148,23 @@ class TerrainMap:
         band = np.tile(prof[:, None], (1, L)).astype(np.float32)
         band[:, :int(0.2 / self.hs)] = 0
         band[:, L - int(0.2 / self.hs):] = 0
+        if rng.random() < 0.5:
+            band = band.T
+        np.maximum(tile, band, out=tile)
+
+    def _hump(self, tile, rng):
+        """坂の山。上りと下りの傾きは別々に引く。端から 0.2 m は平ら。"""
+        L = tile.shape[0]
+        h = float(rng.uniform(*self.c["hump_height"]))
+        up = h / math.tan(math.radians(rng.uniform(*self.c["hump_ramp_deg"]))) / self.hs
+        dn = h / math.tan(math.radians(rng.uniform(*self.c["hump_ramp_deg"]))) / self.hs
+        top = rng.uniform(*self.c["hump_top"]) / self.hs
+        span = up + top + dn
+        lo = int(0.2 / self.hs)
+        a = rng.uniform(lo, max(lo + 1, L - lo - span))
+        u = np.arange(L, dtype=np.float32)
+        prof = np.clip(np.minimum((u - a) / up, (a + span - u) / dn), 0, 1) * h
+        band = np.tile(prof[:, None], (1, L)).astype(np.float32)
         if rng.random() < 0.5:
             band = band.T
         np.maximum(tile, band, out=tile)

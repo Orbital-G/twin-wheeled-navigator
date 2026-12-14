@@ -4,6 +4,7 @@
   python learning/train.py --exp drive --task drive          # 車高とジャンプの指令あり (DualSense で操作する用)
   python learning/train.py --exp balance --no_dr             # ドメインランダム化と外乱なし (比較用)
   python learning/train.py --exp balance --max_iterations 50 --num_envs 256   # 動作確認
+  python learning/train.py --exp slope --task slope --init_from drive  # drive の方策 (actor) から始める
 
 出力:
   learning/logs/<exp>/     全チェックポイントと tensorboard (git に入れない)。同じ exp 名で再実行すると消して作り直す
@@ -18,13 +19,14 @@ from twr.common import LOGS, RESULTS, init_genesis, default_num_envs, git_rev, m
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exp", default="balance_dr")
-    ap.add_argument("--task", default="balance", choices=["balance", "drive", "terrain"],
+    ap.add_argument("--task", default="balance", choices=["balance", "drive", "terrain", "slope", "hurdle"],
                     help="balance: 速度と旋回だけ / drive: 車高とジャンプの指令も (DualSense 用)")
     ap.add_argument("--num_envs", type=int, default=None)
     ap.add_argument("--max_iterations", type=int, default=1500)
     ap.add_argument("--backend", default="auto", choices=["auto", "gpu", "cpu"])
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--resume", action="store_true", help="logs/<exp>/ の最新チェックポイントから続ける")
+    ap.add_argument("--init_from", default=None, help="results/<exp>/model.pt の actor から始める (critic は作り直す)")
     ap.add_argument("--no_eval", action="store_true")
     ap.add_argument("--no_dr", action="store_true", help="ドメインランダム化と外乱なし (exp balance, 比較用)")
     a = ap.parse_args()
@@ -50,12 +52,21 @@ def main():
     save_yaml(log_dir / "cfgs.yaml", cfgs)
     print(f"[train] exp={a.exp} envs={n} device={device} commit={git_rev()}")
 
-    env = TwrEnv(n, cfgs)
-    print("[train] model:", env.info.summary())
+    if a.task == "hurdle":
+        from twr.nav import NavEnv
+        env = NavEnv(n, cfgs)
+        print("[train] low level:", cfgs["nav"]["low_level"], "top", round(env.top_nom, 3), "half width", round(env.half_w, 3))
+    else:
+        env = TwrEnv(n, cfgs)
+        print("[train] model:", env.info.summary())
     runner = OnPolicyRunner(env, cfgs["train"], str(log_dir), device=str(device))
     if ckpts:
         runner.load(str(ckpts[-1]))
         print("[train] resume from", ckpts[-1].name)
+    elif a.init_from:
+        ck = torch.load(RESULTS / a.init_from / "model.pt", map_location=str(device), weights_only=False)
+        runner.alg.load(ck, {"actor": True}, strict=True)
+        print("[train] actor from", a.init_from)
     t0 = time.time()
     runner.learn(num_learning_iterations=a.max_iterations, init_at_random_ep_len=True)
     train_min = (time.time() - t0) / 60
@@ -69,12 +80,15 @@ def main():
     shutil.copy(last, out / "model.pt")
     runner.export_policy_to_jit(str(out), "policy.pt")
     save_yaml(out / "cfgs.yaml", cfgs)
-    from tools.export_policy import export as export_npz
-    export_npz(a.exp)  # Raspberry Pi 用 (numpy だけで動く policy.npz)
+    if a.task != "hurdle":
+        from tools.export_policy import export as export_npz
+        export_npz(a.exp)  # Raspberry Pi 用 (numpy だけで動く policy.npz)
     summary = {"exp": a.exp, "date": now(), "commit": git_rev(), "machine": machine(), "num_envs": n,
                "iterations": int(last.stem.split("_")[1]), "train_minutes": round(train_min, 1),
                "model": cfgs["env"]["model"]}
-    if not a.no_eval:
+    if a.task == "hurdle":
+        summary.update({k.split("/")[-1]: round(float(v), 3) for k, v in env.extras["log"].items()})
+    elif not a.no_eval:
         policy = torch.jit.load(str(out / "policy.pt"), map_location=str(device)).eval()
         summary.update(evaluate(env, policy))
     write_json(out / "summary.json", summary)
