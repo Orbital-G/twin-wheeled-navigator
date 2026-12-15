@@ -241,11 +241,12 @@ class NavEnv:
             st["fall"] += int((self.ev["fall"] & ~self.ev["hit"] & ~self.ev["out"]).sum())
             st["timeout"] += int(timeout.sum())
             st["gates"] += int(self.target[done].clamp(max=self.ng).sum())
+        now = {"success": success, "hit": self.ev["hit"], "out": self.ev["out"],
+               "fall": self.ev["fall"] & ~self.ev["hit"] & ~self.ev["out"], "timeout": timeout,
+               "gates": self.target.clamp(max=self.ng)}
+        self.last_outcome = {"done": done.clone(), **{k: v.clone() for k, v in now.items()}}   # 評価用 (reset の前)
         if done.any():
             nd = int(done.sum())
-            now = {"success": success, "hit": self.ev["hit"], "out": self.ev["out"],
-                   "fall": self.ev["fall"] & ~self.ev["hit"] & ~self.ev["out"], "timeout": timeout,
-                   "gates": self.target.clamp(max=self.ng)}
             a = min(1.0, nd / 2000)
             for k, v in now.items():
                 self.recent[k] += a * (float(v[done].float().mean()) - self.recent[k])
@@ -420,3 +421,31 @@ class NavEnv:
 
     def _reward_action_rate(self):
         return torch.sum(torch.square(self.actions[:, :3] - self.last_actions[:, :3]), dim=-1)
+
+
+@torch.inference_mode()
+def evaluate_nav(env, policy):
+    """本来のコース (段階づけ level 1) で, 全 env を一斉に置き直して 1 回ずつ走らせた結果。"""
+    cu, lv = env.nc.get("curriculum"), env.level
+    env.nc["curriculum"], env.level = None, 1.0
+    obs = env.reset()
+    n = env.num_envs
+    first = {k: torch.zeros(n, device=gs.device) for k in ("success", "hit", "out", "fall", "timeout", "gates")}
+    got = torch.zeros(n, dtype=torch.bool, device=gs.device)
+    t = torch.zeros(n, device=gs.device)
+    for i in range(int(env.max_episode_length) + 5):
+        obs, _, _, _ = env.step(policy(obs["policy"]))
+        o = env.last_outcome
+        new = o["done"] & ~got
+        for k in first:
+            first[k] = torch.where(new, o[k].float(), first[k])
+        t = torch.where(new, torch.full_like(t, (i + 1) * env.dt), t)
+        got |= new
+        if got.all():
+            break
+    env.nc["curriculum"], env.level = cu, lv
+    out = {f"eval_{k}": round(float(v[got].mean()), 3) for k, v in first.items()}
+    ok = got & (first["success"] > 0)
+    out["eval_success_time_s"] = round(float(t[ok].mean()), 1) if ok.any() else None
+    out["eval_envs"] = n
+    return out

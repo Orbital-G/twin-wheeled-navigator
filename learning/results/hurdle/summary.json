@@ -1,0 +1,20 @@
+{
+ "exp": "hurdle",
+ "date": "2026-12-16 02:53",
+ "commit": "cb10332",
+ "machine": "Mac (Darwin, mps)",
+ "num_envs": 1024,
+ "iterations": 799,
+ "train_minutes": 303.4,
+ "model": "slope",
+ "train_success": 0.799,
+ "train_gates": 3.546,
+ "eval_success": 0.785,
+ "eval_hit": 0.055,
+ "eval_out": 0.023,
+ "eval_fall": 0.121,
+ "eval_timeout": 0.016,
+ "eval_gates": 3.492,
+ "eval_success_time_s": 12.9,
+ "eval_envs": 256
+}

@@ -85,9 +85,12 @@ def main():
         export_npz(a.exp)  # Raspberry Pi 用 (numpy だけで動く policy.npz)
     summary = {"exp": a.exp, "date": now(), "commit": git_rev(), "machine": machine(), "num_envs": n,
                "iterations": int(last.stem.split("_")[1]), "train_minutes": round(train_min, 1),
-               "model": cfgs["env"]["model"]}
+               "model": cfgs["env"]["model"] if "env" in cfgs else cfgs["nav"]["low_level"]}
     if a.task == "hurdle":
-        summary.update({k.split("/")[-1]: round(float(v), 3) for k, v in env.extras["log"].items()})
+        from twr.nav import evaluate_nav
+        summary.update({"train_" + k.split("/")[-1]: round(float(v), 3) for k, v in env.extras["log"].items()})
+        policy = torch.jit.load(str(out / "policy.pt"), map_location=str(device)).eval()
+        summary.update(evaluate_nav(env, policy))
     elif not a.no_eval:
         policy = torch.jit.load(str(out / "policy.pt"), map_location=str(device)).eval()
         summary.update(evaluate(env, policy))
