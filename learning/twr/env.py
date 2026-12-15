@@ -56,6 +56,8 @@ class TwrEnv:
         self.use_dr = bool(self.dr.get("enabled", False))
 
         self.info = load_info(ROOT / ec["model"])
+        if not ec.get("knee_spring", True):
+            self.info.knee_spring = None   # 膝のばねを外した機体
         self.n_sub = int(ec["substeps"])
         self.scene = gs.Scene(
             # 膝のばね (<custom> の knee_spring) は膝の角度で力が変わるので, 物理の 1 刻みごとに力を計算し直す。

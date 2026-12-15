@@ -262,7 +262,11 @@ def _merge(base, over):
     return base
 
 
-TASKS = {"balance": [], "drive": [DRIVE], "terrain": [DRIVE, TERRAIN], "slope": [DRIVE, SLOPE]}  # 既定に順に重ねる
+# 膝のばねを外した機体 (ばねが壊れた, 付けない時の保険)。腰のモータだけで脚を支える
+NOSPRING = {"env": {"knee_spring": False}}
+
+TASKS = {"balance": [], "drive": [DRIVE], "terrain": [DRIVE, TERRAIN], "slope": [DRIVE, SLOPE],
+         "drive_nospring": [DRIVE, NOSPRING]}  # 既定に順に重ねる
 
 
 def default_cfgs(task="balance"):

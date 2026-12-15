@@ -22,7 +22,7 @@ from .config import ROOT, SIDES, imu_rotation
 class World:
     PD_DT = 0.001  # MKS の PD の周期
 
-    def __init__(self, cfg, model_path=None, seed=0):
+    def __init__(self, cfg, model_path=None, seed=0, knee_spring=True):
         self.cfg = cfg
         self.m = mujoco.MjModel.from_xml_path(str(model_path or ROOT / "hardware/model/twin.xml"))
         self.d = mujoco.MjData(self.m)
@@ -51,6 +51,8 @@ class World:
             self.knee_spring = np.array(self.m.numeric("knee_spring").data, dtype=float)
         except KeyError:
             self.knee_spring = None
+        if not knee_spring:
+            self.knee_spring = None   # 膝のばねを外した機体 (policy meta の knee_spring)
         self.knee_q = [self.m.jnt_qposadr[self.m.joint(f"knee_passive_{s}").id] for s in "RL"]
         self.knee_v = [self.m.jnt_dofadr[self.m.joint(f"knee_passive_{s}").id] for s in "RL"]
         self.reset()
@@ -343,7 +345,7 @@ def make_sim_robot(cfg, meta, seed=0, true_sign=None):
     from .mks import MksLink
     from .robot import Robot
 
-    world = World(cfg, seed=seed)
+    world = World(cfg, seed=seed, knee_spring=meta.get("knee_spring", True))
     clock = SimClock(world)
     links = {}
     for s in SIDES:

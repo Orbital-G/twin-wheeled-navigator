@@ -75,6 +75,7 @@ def export(exp: str) -> pathlib.Path:
         "num_actions": int(arrays[f"w{len(layers) - 1}"].shape[0]),
         "action_order": ["hip_R", "hip_L", "wheel_R", "wheel_L"],
         "control_dt": ec["control_dt"],
+        "knee_spring": bool(ec.get("knee_spring", True)),   # False: 膝のばねを外した機体で学習した
         "hip_action_scale": ec["hip_action_scale"],
         "hip_action_offset": ec.get("hip_action_offset", 0.0),
         "hip_kp": ec["hip_kp"],
