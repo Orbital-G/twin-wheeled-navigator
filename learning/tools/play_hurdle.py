@@ -98,8 +98,11 @@ def main():
                 if g == tgt and env.seen[0] > 0:
                     cv2.rectangle(img, (q[0] - s - 3, q[1] - s - 3), (q[0] + s + 3, q[1] + s + 3), (40, 220, 255), 2)
         act = rec["act"]
+        from genesis.utils.geom import transform_by_quat
+        pw = transform_by_quat(env.pts, L.base_quat[0].expand(len(env.pts), -1)) + L.base_pos[0]
+        head = float(pw[:, 2].max())   # 当たり判定の点の一番高い所 (頭)
         txt = [f"t={rec['t']:4.1f}s  next: {KIND[min(tgt, 4)]}" + (f"  bar {100 * float(env.gate_h[0, tgt]):.0f} cm" if tgt < 2 else ""),
-               f"cmd vx {act[0]:+.2f}  wz {act[1]:+.2f}  height {float(L.h_target[0]):.3f} m"
+               f"vx {act[0]:+.2f} wz {act[1]:+.2f}  h {100 * float(L.ride_h[0]):.1f}/{100 * float(L.h_target[0]):.1f} cm  head {100 * head:.1f} cm"
                + ("  JUMP" if L.jumping[0] else "") + ("  tag seen" if env.seen[0] > 0 else ""),
                rec["outcome"]]
         for i, s in enumerate(t for t in txt if t):
