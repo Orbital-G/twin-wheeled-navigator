@@ -139,6 +139,8 @@ class NavEnv:
         self.reset_buf = torch.ones(n, dtype=torch.bool, device=gs.device)
         self.extras = {"log": {}}
         self.stats = {k: 0 for k in ("ep", "success", "hit", "out", "fall", "timeout", "gates", "jumps")}
+        self.recent = {k: 0.0 for k in ("success", "hit", "out", "fall", "timeout", "gates", "jumps")}   # 最近の試行の平均
+        self.level = 0.0 if self.nc.get("curriculum") else 1.0
         self.ev = {k: torch.zeros(n, dtype=torch.bool, device=gs.device)
                    for k in ("cross", "hit", "out", "fall", "done", "jump_cmd")}
 
@@ -148,8 +150,10 @@ class NavEnv:
         y = L.base_pos[:, 1]
         j = ((y - self.lane_y0) / self.lane_w - 0.5).round().long().clamp(0, len(self.lane["y"]) - 1)
         ln = {k: v[j] for k, v in self.lane.items()}
-        bh = torch.stack([_rand(*c["bar_h"], (n,)) for _ in range(2)], -1)
-        bw = torch.stack([_rand(*c["bar_width"], (n,)) for _ in range(2)], -1)
+        cu, lv = self.nc.get("curriculum"), self.level
+        rng = {k: [e + (h - e) * lv for e, h in zip(cu[k], c[k])] if cu else c[k] for k in ("bar_h", "bar_width")}
+        bh = torch.stack([_rand(*rng["bar_h"], (n,)) for _ in range(2)], -1)
+        bw = torch.stack([_rand(*rng["bar_width"], (n,)) for _ in range(2)], -1)
         gx = torch.stack([ln["h1"], ln["h2"], ln["slope0"], ln["jump"]], -1)
         cx = torch.stack([ln["h1"], ln["h2"], ln["slope1"], ln["jump"] + ln["jump_d"]], -1) + 0.05
         gh = torch.stack([bh[:, 0], bh[:, 1], ln["hump_h"], ln["jump_h"]], -1)
@@ -237,9 +241,25 @@ class NavEnv:
             st["fall"] += int((self.ev["fall"] & ~self.ev["hit"] & ~self.ev["out"]).sum())
             st["timeout"] += int(timeout.sum())
             st["gates"] += int(self.target[done].clamp(max=self.ng).sum())
+        if done.any():
+            nd = int(done.sum())
+            now = {"success": success, "hit": self.ev["hit"], "out": self.ev["out"],
+                   "fall": self.ev["fall"] & ~self.ev["hit"] & ~self.ev["out"], "timeout": timeout,
+                   "gates": self.target.clamp(max=self.ng)}
+            a = min(1.0, nd / 2000)
+            for k, v in now.items():
+                self.recent[k] += a * (float(v[done].float().mean()) - self.recent[k])
+            self.recent["jumps"] = st["jumps"] / st["ep"]
+            cu = self.nc.get("curriculum")
+            if cu and st["ep"] > 2000:
+                g = self.recent["gates"]
+                if g > cu["up"]:
+                    self.level = min(1.0, self.level + cu["step"] * a)
+                elif g < cu["down"]:
+                    self.level = max(0.0, self.level - cu["step"] * a)
         if st["ep"]:
-            e = st["ep"]
-            self.extras["log"] = {f"/nav/{k}": st[k] / e for k in ("success", "hit", "out", "fall", "timeout", "gates", "jumps")}
+            self.extras["log"] = {f"/nav/{k}": v for k, v in self.recent.items()}
+            self.extras["log"]["/nav/level"] = self.level
         self._reset_idx(done)
         self.last_actions = self.actions.clone()
         return self.get_observations(), self.rew_buf.clone(), self.reset_buf.clone(), self.extras
