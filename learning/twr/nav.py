@@ -138,6 +138,7 @@ class NavEnv:
         self.rew_buf = z()
         self.reset_buf = torch.ones(n, dtype=torch.bool, device=gs.device)
         self.extras = {"log": {}}
+        self.on_low_step = None
         self.stats = {k: 0 for k in ("ep", "success", "hit", "out", "fall", "timeout", "gates", "jumps")}
         self.recent = {k: 0.0 for k in ("success", "hit", "out", "fall", "timeout", "gates", "jumps")}   # 最近の試行の平均
         self.level = 0.0 if self.nc.get("curriculum") else 1.0
@@ -217,6 +218,8 @@ class NavEnv:
             self.ev["fall"] |= fell
             self.ev["done"] |= fell
             self._check_gates(live & ~fell)
+            if self.on_low_step is not None:   # 録画用 (下位の 1 周期ごと)
+                self.on_low_step()
         self.episode_length_buf += 1
         success = (self.target >= self.ng) & ~self.ev["done"]
         timeout = (self.episode_length_buf >= self.max_episode_length) & ~self.ev["done"] & ~success
