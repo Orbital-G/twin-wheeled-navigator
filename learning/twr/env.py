@@ -95,6 +95,7 @@ class TwrEnv:
         e.set_dofs_kp([self.ec["hip_kp"]] * 2, self.hip_dofs)
         e.set_dofs_kv([self.ec["hip_kd"]] * 2, self.hip_dofs)
         e.set_dofs_force_range(-t(info.hip_torque_limit), t(info.hip_torque_limit), self.hip_dofs)
+        self.hip_tau_lim = float(max(info.hip_torque_limit))
         self.hip_lo, self.hip_hi = t(info.hip_range[:, 0]), t(info.hip_range[:, 1])
         self.wheel_tau_max = t(info.wheel_torque_limit)
         self.spring_preload = t(R.spring_preload) if len(R.spring_dofs) else None
@@ -180,6 +181,7 @@ class TwrEnv:
 
     # ------------------------------------------------------------------ step
     def step(self, actions):
+        self.raw_actions = actions            # 方策の生の出力 (±1 を超えた分は使われない)
         self.actions = torch.clip(actions, -1.0, 1.0)
         self.act_hist = torch.roll(self.act_hist, 1, dims=1)
         self.act_hist[:, 0] = self.actions
@@ -187,6 +189,7 @@ class TwrEnv:
         e = self.robot.entity
         hip_tgt = torch.clip(self.hip_offset + a[:, :2] * self.ec["hip_action_scale"], self.hip_lo, self.hip_hi)
         e.control_dofs_position(hip_tgt, self.hip_dofs)
+        self.hip_tgt = hip_tgt
         e.control_dofs_force(a[:, 2:] * self.wheel_tau_max * self.wheel_scale, self.wheel_dofs)
         if self.use_dr and self.dr["push_interval_s"] > 0:
             self._push()
@@ -537,6 +540,16 @@ class TwrEnv:
 
     def _reward_action_rate(self):
         return torch.sum(torch.square(self.actions - self.last_actions), dim=-1)
+
+    def _reward_hip_torque(self):
+        """腰のトルク (PD の式から, 上限で割った値) の二乗。振り切りで支えないように。"""
+        lim = self.hip_tau_lim
+        tau = (self.ec["hip_kp"] * (self.hip_tgt - self.hip_pos) - self.ec["hip_kd"] * self.hip_vel).clamp(-lim, lim)
+        return torch.sum(torch.square(tau / lim), dim=-1)
+
+    def _reward_action_clip(self):
+        """方策の出力が ±1 を超えた分 (3 で頭打ち)。出力を大きくして振り切るのを防ぐ。"""
+        return torch.sum(torch.square((self.raw_actions.abs() - 1.0).clamp(0.0, 3.0)), dim=-1)
 
     def _reward_wheel_torque(self):
         return torch.sum(torch.square(self.actions[:, 2:]), dim=-1)

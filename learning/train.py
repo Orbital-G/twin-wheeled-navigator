@@ -19,7 +19,7 @@ from twr.common import LOGS, RESULTS, init_genesis, default_num_envs, git_rev, m
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exp", default="balance_dr")
-    ap.add_argument("--task", default="balance", choices=["balance", "drive", "terrain", "slope", "hurdle", "drive_nospring"],
+    ap.add_argument("--task", default="balance", choices=["balance", "drive", "terrain", "slope", "hurdle", "drive_nospring", "drive_smooth"],
                     help="balance: 速度と旋回だけ / drive: 車高とジャンプの指令も (DualSense 用)")
     ap.add_argument("--num_envs", type=int, default=None)
     ap.add_argument("--max_iterations", type=int, default=1500)
