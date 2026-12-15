@@ -177,7 +177,8 @@ def run_sim(cfg, policy, record=False, duration=None, seed=0, verbose=True):
         from media import save_video
         if drive:
             js = ", ".join(f"{j['air_s']:.2f} s / {j['gain_cm']} cm" for j in res["jumps"])
-            save_video("raspi_sim_drive", frames, fps, {"policy": policy.meta["exp"], "engine": "mujoco"},
+            save_video(f"raspi_sim_{policy.meta['exp']}", frames, fps,
+                       {"policy": policy.meta["exp"], "engine": "mujoco", "knee_spring": policy.meta.get("knee_spring", True)},
                        note=f"Pi のコードを MuJoCo で動かした (DualSense と同じ指示: 走る, ハンドル, しゃがむ, 伸びる, "
                             f"ジャンプ)。転倒 {falls} 回, 車高誤差 {res['height_err']} m, ジャンプ (滞空 / 高さ): {js}")
         else:
