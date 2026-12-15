@@ -376,6 +376,7 @@ class NavEnv:
         self.last_actions.masked_fill_(mask.unsqueeze(-1), 0.0)
         cnt = mask.sum().clamp(min=1)
         self.extras["episode"] = {f"rew_{k}": (v * mask).sum() / cnt for k, v in self.episode_sums.items()}
+        self.extras["episode"].update(self.extras.get("log", {}))   # rsl_rl は episode があると log を読まない
         for v in self.episode_sums.values():
             v.masked_fill_(mask, 0.0)
 
