@@ -112,9 +112,11 @@ class TwrEnv:
             ec["hip_action_offset"] = round((lo + hi) / 2, 4)   # 可動域の真ん中
         if ec.get("hip_action_scale") == "auto":
             ec["hip_action_scale"] = round((hi - lo) / 2, 4)    # 可動域の半分の幅
+        zb = -tab["R"]["wheel"][:, 2] + info.wheel_radius   # hip 角ごとの胴体の高さ (車輪が床の上)
+        # 脚を縮める向きの hip の行動の符号 (胴体が一番低くなる hip 角が真ん中のどちら側か)
+        self.crouch_sign = 1.0 if float(tab["hip"][int(zb.argmin())]) > (lo + hi) / 2 else -1.0
         hc = self.cc.get("height")
         if hc and hc.get("range") == "auto":
-            zb = -tab["R"]["wheel"][:, 2] + info.wheel_radius   # hip 角ごとの胴体の高さ (車輪が床の上)
             m = hc.get("margin", 0.008)
             hc["range"] = [round(float(zb.min()) + m, 4), round(float(zb.max()) - m, 4)]
         q = lambda n: e.get_joint(n).qs_idx_local[0]
@@ -524,9 +526,15 @@ class TwrEnv:
         up = self.ride_h + self.wheel_clear > self.h_target + 0.01
         return (self.in_air & self.jump_active & up).to(gs.tc_float)
 
-    def _reward_jump_vz(self):
-        """合図の間の胴体の上向きの速さ (1 m/s で頭打ち)。車輪が浮くほど強く押さなくても貰えるので, 跳び方を見つける手がかりになる。"""
-        return self.base_lin_vel[:, 2].clamp(0.0, 1.0) * self.jump_active
+    def _reward_jump_ref(self):
+        """跳び方の手本: 合図から ref_s[0] 秒は脚を縮め切り, 次の ref_s[1] 秒は伸ばし切る腰の行動を褒める。
+        ノイズの小さい滑らかな方策は, 縮めてから伸ばす 2 段の動きに偶然たどり着かないので, 行動そのものに手がかりを出す。
+        (力ずくで縮め 0.2 s → 伸ばし 0.2 s で車輪が約 86 mm 浮く。着地は方策が覚える)"""
+        t0, t1 = self.rc.get("jump_ref_s", [0.2, 0.2])
+        e = self.jump_elapsed
+        d = torch.where(e < t0, 1.0, -1.0) * self.crouch_sign
+        on = self.jump_active & (e < t0 + t1)
+        return (self.actions[:, :2] * d[:, None]).clamp(0, 1).mean(-1) * on
 
     def _reward_air_no_cmd(self):
         """合図が無いのに, または着地した後にもう一度跳ねている (罰)。"""
