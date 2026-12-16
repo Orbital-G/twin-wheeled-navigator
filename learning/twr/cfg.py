@@ -263,7 +263,8 @@ def _merge(base, over):
 
 
 # drive に, 振り切り (バンバン) で支えないための罰を足したもの。drive は腰の出力が ±200 で常に上限のトルク
-SMOOTH = {"reward": {"smooth_free_jump": True,
+SMOOTH = {"command": {"jump": {"land_after_s": 0.2}},   # 縮める勢いで車輪が一瞬浮いても, 着地で合図を終わらせない
+          "reward": {"smooth_free_jump": True,
                      # 滑らかな方策はノイズが小さく, 縮めてから伸ばす跳び方に偶然たどり着かない → 手本の行動を褒める
                      "jump_ref_s": [0.2, 0.2],
                      "scales": {"action_rate": -0.1, "hip_torque": -0.5, "action_clip": -0.5, "jump_ref": 4.0}}}

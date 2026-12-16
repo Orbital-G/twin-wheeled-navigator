@@ -352,7 +352,9 @@ class TwrEnv:
         self.jump_peak = torch.where(new, torch.zeros_like(self.jump_peak), self.jump_peak)
         self.jump_air_t = torch.where(new, torch.zeros_like(self.jump_air_t), self.jump_air_t)
         self.jump_landed &= ~new
-        self.jump_landed |= self.jumping & was_air & ~self.in_air   # 1 回目の着地。合図 1 回につき跳ぶのは 1 回
+        # 1 回目の着地。合図 1 回につき跳ぶのは 1 回。land_after_s より前 (縮める間) に一瞬浮いて着いたのは数えない
+        late = self.jump_elapsed > jc.get("land_after_s", 0.0)
+        self.jump_landed |= self.jumping & was_air & ~self.in_air & late
         act = self.jump_active
         gain = self.wheel_clear.clamp(min=0)   # 跳んだ高さ = 低い方の車輪が床から離れた高さ
         self.jump_peak = torch.where(act, torch.maximum(self.jump_peak, gain), self.jump_peak)
