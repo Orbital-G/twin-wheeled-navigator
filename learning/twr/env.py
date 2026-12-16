@@ -536,7 +536,8 @@ class TwrEnv:
         e = self.jump_elapsed
         d = torch.where(e < t0, 1.0, -1.0) * self.crouch_sign
         on = self.jump_active & (e < t0 + t1)
-        return (self.actions[:, :2] * d[:, None]).clamp(0, 1).mean(-1) * on
+        # 0..1 の一次式。clamp(0, 1) だと反対向きにいる間はノイズで少し動いても差が出ず, 向きを変える手がかりにならない
+        return ((self.actions[:, :2] * d[:, None] + 1.0) / 2).mean(-1) * on
 
     def _reward_air_no_cmd(self):
         """合図が無いのに, または着地した後にもう一度跳ねている (罰)。"""
