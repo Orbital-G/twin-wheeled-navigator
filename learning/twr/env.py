@@ -538,14 +538,20 @@ class TwrEnv:
     def _reward_hip_sym(self):
         return torch.square(self.hip_pos[:, 0] - self.hip_pos[:, 1])
 
+    def _smooth_gate(self):
+        """smooth_free_jump: 跳ぶ合図の間 (着地まで含む) は滑らかさの罰を外す。跳ぶ・着地するには一瞬だけ上限のトルクが要る。"""
+        if self.rc.get("smooth_free_jump"):
+            return (~self.jumping).to(gs.tc_float)
+        return 1.0
+
     def _reward_action_rate(self):
-        return torch.sum(torch.square(self.actions - self.last_actions), dim=-1)
+        return torch.sum(torch.square(self.actions - self.last_actions), dim=-1) * self._smooth_gate()
 
     def _reward_hip_torque(self):
         """腰のトルク (PD の式から, 上限で割った値) の二乗。振り切りで支えないように。"""
         lim = self.hip_tau_lim
         tau = (self.ec["hip_kp"] * (self.hip_tgt - self.hip_pos) - self.ec["hip_kd"] * self.hip_vel).clamp(-lim, lim)
-        return torch.sum(torch.square(tau / lim), dim=-1)
+        return torch.sum(torch.square(tau / lim), dim=-1) * self._smooth_gate()
 
     def _reward_action_clip(self):
         """方策の出力が ±1 を超えた分 (3 で頭打ち)。出力を大きくして振り切るのを防ぐ。"""

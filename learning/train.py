@@ -27,6 +27,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--resume", action="store_true", help="logs/<exp>/ の最新チェックポイントから続ける")
     ap.add_argument("--init_from", default=None, help="results/<exp>/model.pt の actor から始める (critic は作り直す)")
+    ap.add_argument("--init_std", type=float, default=None, help="--init_from の行動のばらつきをこの値まで広げる (縮み切った探索を戻す)")
     ap.add_argument("--no_eval", action="store_true")
     ap.add_argument("--no_dr", action="store_true", help="ドメインランダム化と外乱なし (exp balance, 比較用)")
     a = ap.parse_args()
@@ -65,6 +66,10 @@ def main():
         print("[train] resume from", ckpts[-1].name)
     elif a.init_from:
         ck = torch.load(RESULTS / a.init_from / "model.pt", map_location=str(device), weights_only=False)
+        if a.init_std:
+            sp = ck["actor_state_dict"]["distribution.std_param"]
+            sp.clamp_(min=a.init_std)
+            print("[train] action std from", a.init_std, sp.tolist())
         runner.alg.load(ck, {"actor": True}, strict=True)
         print("[train] actor from", a.init_from)
     t0 = time.time()

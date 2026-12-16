@@ -263,7 +263,8 @@ def _merge(base, over):
 
 
 # drive に, 振り切り (バンバン) で支えないための罰を足したもの。drive は腰の出力が ±200 で常に上限のトルク
-SMOOTH = {"reward": {"scales": {"action_rate": -0.1, "hip_torque": -0.5, "action_clip": -0.5}}}
+SMOOTH = {"reward": {"smooth_free_jump": True,
+                     "scales": {"action_rate": -0.1, "hip_torque": -0.5, "action_clip": -0.5}}}
 
 # 膝のばねを外した機体 (ばねが壊れた, 付けない時の保険)。腰のモータだけで脚を支える
 NOSPRING = {"env": {"knee_spring": False}}
