@@ -524,6 +524,10 @@ class TwrEnv:
         up = self.ride_h + self.wheel_clear > self.h_target + 0.01
         return (self.in_air & self.jump_active & up).to(gs.tc_float)
 
+    def _reward_jump_vz(self):
+        """合図の間の胴体の上向きの速さ (1 m/s で頭打ち)。車輪が浮くほど強く押さなくても貰えるので, 跳び方を見つける手がかりになる。"""
+        return self.base_lin_vel[:, 2].clamp(0.0, 1.0) * self.jump_active
+
     def _reward_air_no_cmd(self):
         """合図が無いのに, または着地した後にもう一度跳ねている (罰)。"""
         return (self.in_air & ~self.jump_active).to(gs.tc_float)
