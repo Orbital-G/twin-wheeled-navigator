@@ -1,0 +1,19 @@
+{
+ "exp": "drive_smooth",
+ "date": "2026-12-16 11:11",
+ "commit": "03b6007",
+ "machine": "MacBook-Air-76.local (Darwin, mps)",
+ "num_envs": 2048,
+ "iterations": 1899,
+ "train_minutes": 48.0,
+ "model": "hardware/model/twin.xml",
+ "height_abs_err": 0.0046,
+ "jumps": 3146,
+ "jump_air_rate": 0.556,
+ "jump_clear_cm": 1.52,
+ "eval_seconds": 10.0,
+ "eval_envs": 2048,
+ "fall_rate": 0.0557,
+ "lin_vel_abs_err": 0.1035,
+ "yaw_rate_abs_err": 0.0888
+}
