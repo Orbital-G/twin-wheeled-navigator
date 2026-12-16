@@ -531,7 +531,7 @@ class TwrEnv:
     def _reward_jump_ref(self):
         """跳び方の手本: 合図から ref_s[0] 秒は脚を縮め切り, 次の ref_s[1] 秒は伸ばし切る腰の行動を褒める。
         ノイズの小さい滑らかな方策は, 縮めてから伸ばす 2 段の動きに偶然たどり着かないので, 行動そのものに手がかりを出す。
-        (力ずくで縮め 0.2 s → 伸ばし 0.2 s で車輪が約 86 mm 浮く。着地は方策が覚える)"""
+        (手本の時間は cfg の jump_ref_s)"""
         t0, t1 = self.rc.get("jump_ref_s", [0.2, 0.2])
         e = self.jump_elapsed
         d = torch.where(e < t0, 1.0, -1.0) * self.crouch_sign
