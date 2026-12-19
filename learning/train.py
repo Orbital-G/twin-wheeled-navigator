@@ -28,6 +28,7 @@ def main():
     ap.add_argument("--resume", action="store_true", help="logs/<exp>/ の最新チェックポイントから続ける")
     ap.add_argument("--init_from", default=None, help="results/<exp>/model.pt の actor から始める (critic は作り直す)")
     ap.add_argument("--init_std", type=float, default=None, help="--init_from の行動のばらつきをこの値まで広げる (縮み切った探索を戻す)")
+    ap.add_argument("--init_level", type=float, default=None, help="hurdle: 段階づけの level をこの値から始める (--init_from hurdle で続ける時)")
     ap.add_argument("--no_eval", action="store_true")
     ap.add_argument("--no_dr", action="store_true", help="ドメインランダム化と外乱なし (exp balance, 比較用)")
     a = ap.parse_args()
@@ -57,6 +58,8 @@ def main():
         from twr.nav import NavEnv
         env = NavEnv(n, cfgs)
         print("[train] low level:", cfgs["nav"]["low_level"], "head", round(env.top_nom, 3), "half width", round(env.half_w, 3))
+        if a.init_level is not None:
+            env.level = a.init_level
     else:
         env = TwrEnv(n, cfgs)
         print("[train] model:", env.info.summary())

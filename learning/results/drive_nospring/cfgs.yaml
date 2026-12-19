@@ -81,6 +81,7 @@ command:
     interval_s: 4.0
     window_s: 0.7
     min_gap_s: 0.8
+    land_after_s: 0.06
 reward:
   tracking_sigma: 0.1
   scales:
@@ -91,7 +92,7 @@ reward:
     lin_vel_z: -1.0
     base_height: -80.0
     hip_sym: -0.5
-    action_rate: -0.01
+    action_rate: -0.1
     wheel_torque: -0.02
     termination: -200.0
     tracking_height: 2.0
@@ -99,7 +100,14 @@ reward:
     jump_air: 4.0
     air_no_cmd: -2.0
     yaw_rate_sq: -0.1
+    hip_torque: -0.5
+    action_clip: -0.5
+    jump_ref: 4.0
   height_sigma: 0.001
+  smooth_free_jump: true
+  jump_ref_s:
+  - 0.06
+  - 0.1
 train:
   algorithm:
     class_name: PPO
