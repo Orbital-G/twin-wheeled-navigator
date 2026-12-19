@@ -1,0 +1,245 @@
+{
+ "parts": [
+  {
+   "name": "R1",
+   "value": "330 Ω",
+   "pins": [
+    "C8-R7",
+    "C8-R10"
+   ]
+  },
+  {
+   "name": "R2",
+   "value": "47 Ω",
+   "pins": [
+    "C15-R10",
+    "C18-R10"
+   ]
+  },
+  {
+   "name": "R3",
+   "value": "47 Ω",
+   "pins": [
+    "C15-R7",
+    "C18-R7"
+   ]
+  },
+  {
+   "name": "R4",
+   "value": "47 Ω",
+   "pins": [
+    "C15-R4",
+    "C18-R4"
+   ]
+  },
+  {
+   "name": "C1",
+   "value": "10 µF",
+   "pins": [
+    "C17-R9",
+    "C18-R9"
+   ]
+  }
+ ],
+ "leds": [
+  {
+   "name": "LED1 (上, データの 1 番目)",
+   "row": 11,
+   "pins": {
+    "DIN": "C10-R11",
+    "VDD": "C11-R11",
+    "GND": "C12-R11",
+    "DOUT": "C13-R11"
+   }
+  },
+  {
+   "name": "LED2 (中)",
+   "row": 7,
+   "pins": {
+    "DIN": "C10-R7",
+    "VDD": "C11-R7",
+    "GND": "C12-R7",
+    "DOUT": "C13-R7"
+   }
+  },
+  {
+   "name": "LED3 (下)",
+   "row": 3,
+   "pins": {
+    "DIN": "C10-R3",
+    "VDD": "C11-R3",
+    "GND": "C12-R3",
+    "DOUT": "C13-R3"
+   }
+  }
+ ],
+ "xiao": {
+  "5V": "C7-R4",
+  "GND": "C7-R5",
+  "3V3": "C7-R6",
+  "D10": "C7-R7",
+  "D9": "C7-R8",
+  "D8": "C7-R9",
+  "D7": "C7-R10",
+  "D0": "C1-R4",
+  "D1": "C1-R5",
+  "D2": "C1-R6",
+  "D3": "C1-R7",
+  "D4": "C1-R8",
+  "D5": "C1-R9",
+  "D6": "C1-R10"
+ },
+ "wires": [
+  {
+   "kind": "bridge",
+   "net": "5V0",
+   "path": [
+    "C7-R4",
+    "C8-R4"
+   ]
+  },
+  {
+   "kind": "bare",
+   "net": "5V0",
+   "path": [
+    "C8-R4",
+    "C8-R2",
+    "C16-R2",
+    "C16-R3",
+    "C17-R3",
+    "C17-R4",
+    "C18-R4",
+    "C18-R11"
+   ]
+  },
+  {
+   "kind": "bridge",
+   "net": "GND",
+   "path": [
+    "C7-R5",
+    "C8-R5"
+   ]
+  },
+  {
+   "kind": "bare",
+   "net": "GND",
+   "path": [
+    "C8-R5",
+    "C12-R5"
+   ]
+  },
+  {
+   "kind": "bare",
+   "net": "GND",
+   "path": [
+    "C12-R3",
+    "C12-R13"
+   ]
+  },
+  {
+   "kind": "bare",
+   "net": "GND",
+   "path": [
+    "C12-R9",
+    "C17-R9"
+   ]
+  },
+  {
+   "kind": "bridge",
+   "net": "DATA",
+   "path": [
+    "C7-R7",
+    "C8-R7"
+   ]
+  },
+  {
+   "kind": "bare",
+   "net": "DATA",
+   "path": [
+    "C8-R10",
+    "C8-R11",
+    "C10-R11"
+   ]
+  },
+  {
+   "kind": "ins",
+   "net": "DATA",
+   "path": [
+    "C13-R11",
+    "C10-R7"
+   ]
+  },
+  {
+   "kind": "ins",
+   "net": "DATA",
+   "path": [
+    "C13-R7",
+    "C10-R3"
+   ]
+  },
+  {
+   "kind": "ins",
+   "net": "VDD",
+   "path": [
+    "C15-R10",
+    "C11-R11"
+   ]
+  },
+  {
+   "kind": "ins",
+   "net": "VDD",
+   "path": [
+    "C15-R7",
+    "C11-R7"
+   ]
+  },
+  {
+   "kind": "ins",
+   "net": "VDD",
+   "path": [
+    "C15-R4",
+    "C11-R3"
+   ]
+  },
+  {
+   "kind": "bridge",
+   "net": "5V0",
+   "path": [
+    "C8-R1",
+    "C8-R2"
+   ]
+  },
+  {
+   "kind": "ins",
+   "net": "GND",
+   "path": [
+    "C7-R1",
+    "C12-R4"
+   ]
+  },
+  {
+   "kind": "ins",
+   "net": "SDA",
+   "path": [
+    "C6-R1",
+    "C1-R8"
+   ]
+  },
+  {
+   "kind": "ins",
+   "net": "SCL",
+   "path": [
+    "C5-R1",
+    "C1-R9"
+   ]
+  },
+  {
+   "kind": "ins",
+   "net": "FP_INT",
+   "path": [
+    "C4-R1",
+    "C1-R7"
+   ]
+  }
+ ]
+}
