@@ -227,8 +227,8 @@ HURDLE = {
     # 終わった試行の越えた関門の数 (移動平均) が up を超えたら上げ, down を割ったら下げる
     "curriculum": {"bar_h": [0.28, 0.34], "bar_width": [0.55, 0.60], "up": 1.5, "down": 0.7, "step": 0.01},
     "camera": {
-        "pos": [0.1125, 0.0, -0.0405],  # 胴体の座標 (前パネルのレンズ)
-        "hfov_deg": 54.0, "vfov_deg": 41.0,  # OV5647 (KEYESTUDIO 5MP)
+        "pos": [0.109, 0.035, 0.017],   # 胴体の座標 (v0.19: 顔のロボットの左, レンズの台の前面。cad/face19.py の CAM)
+        "hfov_deg": 54.0, "vfov_deg": 41.0,  # OV5647 (Raspberry Pi Camera Rev 1.3)
         "range": [0.15, 2.5],      # m (10 cm のタグを 640 x 480 で)
         "max_incidence_deg": 65.0,
         "drop_prob": 0.15,         # 見えているのに検出できない割合 (ブレ)
@@ -272,8 +272,9 @@ SMOOTH = {"command": {"jump": {"land_after_s": 0.06}},   # 縮める勢いで車
 # 膝のばねを外した機体 (ばねが壊れた, 付けない時の保険)。腰のモータだけで脚を支える
 NOSPRING = {"env": {"knee_spring": False}}
 
-TASKS = {"balance": [], "drive": [DRIVE], "terrain": [DRIVE, TERRAIN], "slope": [DRIVE, SLOPE],
-         "drive_nospring": [DRIVE, NOSPRING], "drive_smooth": [DRIVE, SMOOTH]}  # 既定に順に重ねる
+# slope と drive_nospring も振り切らない drive_smooth の罰を重ねる (2026-12-19, v0.19 から)
+TASKS = {"balance": [], "drive": [DRIVE], "terrain": [DRIVE, TERRAIN], "slope": [DRIVE, SMOOTH, SLOPE],
+         "drive_nospring": [DRIVE, SMOOTH, NOSPRING], "drive_smooth": [DRIVE, SMOOTH]}  # 既定に順に重ねる
 
 
 def default_cfgs(task="balance"):
