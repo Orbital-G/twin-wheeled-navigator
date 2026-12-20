@@ -8,7 +8,7 @@
 #include <stdint.h>
 
 #define PROTOCOL_VERSION 2
-#define FW_VERSION 2
+#define FW_VERSION 3   // 3: エンコーダを AS5048A (SPI) に
 
 enum : uint8_t {
   T_HELLO = 0x01,

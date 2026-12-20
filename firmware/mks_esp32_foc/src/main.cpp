@@ -10,12 +10,13 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <SimpleFOC.h>
-#include <Wire.h>
 #include <esp_random.h>
 
+#include "as5048a.h"
 #include "protocol.h"
 
-// ---------------------------------------------------------------- ボード (MKS-ESP32FOC V1.0 / V2.0) 仮: MKS の例のピン
+// ---------------------------------------------------------------- ボード (MKS-ESP32FOC V1.0) PWM と電流は MKS の例のピン
+// EN は V1.0 ではどこにもつながっていない (EG2133 に EN が無い)。SimpleFOC に渡すだけ
 #define M0_PWM_A 32
 #define M0_PWM_B 33
 #define M0_PWM_C 25
@@ -24,10 +25,18 @@
 #define M1_PWM_B 27
 #define M1_PWM_C 14
 #define M1_EN 12
-#define M0_I2C_SDA 19
-#define M0_I2C_SCL 18
-#define M1_I2C_SDA 23
-#define M1_I2C_SCL 5
+// エンコーダ AS5048A (SPI)。端子 J1 (ENCODER_0) / J2 (ENCODER_1) の SCL → CLK, SDA → MISO, I → CSn (V1.0 の回路図)。
+// MOSI はセンサの側で 3.3V につなぐ。ESP32 の MOSI にはボードのどこにもつながっていないピン (IO4, IO21) を渡す
+#define M0_ENC_CLK 18   // SCL_0
+#define M0_ENC_MISO 19  // SDA_0
+#define M0_ENC_CS 15    // I_0
+#define M0_ENC_MOSI 4   // 未接続
+#define M1_ENC_CLK 5    // SCL_1
+#define M1_ENC_MISO 23  // SDA_1
+#define M1_ENC_CS 13    // I_1
+#define M1_ENC_MOSI 21  // 未接続
+#define ENC_SPI_HZ 1000000  // AS5048A は 10 MHz まで。線が長い (股関節は脚の外) ので遅めにしておく
+#define ENC_BAD_STREAK 20   // 続けてこの回数読めなければセンサの故障とする
 #define M0_ADC_A 39  // 電流 (INA181, 50 倍)
 #define M0_ADC_B 36
 #define M1_ADC_A 35
@@ -58,10 +67,10 @@
 BLDCMotor motor[2] = {BLDCMotor(M0_POLE_PAIRS), BLDCMotor(M1_POLE_PAIRS)};
 BLDCDriver3PWM driver[2] = {BLDCDriver3PWM(M0_PWM_A, M0_PWM_B, M0_PWM_C, M0_EN),
                             BLDCDriver3PWM(M1_PWM_A, M1_PWM_B, M1_PWM_C, M1_EN)};
-MagneticSensorI2C sensor[2] = {MagneticSensorI2C(AS5048_I2C), MagneticSensorI2C(AS5048_I2C)};
+AS5048A sensor[2] = {AS5048A(VSPI, M0_ENC_CLK, M0_ENC_MISO, M0_ENC_MOSI, M0_ENC_CS, ENC_SPI_HZ),
+                     AS5048A(HSPI, M1_ENC_CLK, M1_ENC_MISO, M1_ENC_MOSI, M1_ENC_CS, ENC_SPI_HZ)};
 InlineCurrentSense cs[2] = {InlineCurrentSense(M0_SHUNT, CS_GAIN, M0_ADC_A, M0_ADC_B),
                             InlineCurrentSense(M1_SHUNT, CS_GAIN, M1_ADC_A, M1_ADC_B)};
-TwoWire i2c[2] = {TwoWire(0), TwoWire(1)};
 Preferences prefs;
 
 // ---------------------------------------------------------------- 状態
@@ -209,9 +218,9 @@ static void poll_serial() {
 }
 
 // ---------------------------------------------------------------- 起動
-static void init_motor(int i, int sda, int scl, float vlimit, float phase_r) {
-  i2c[i].begin(sda, scl, 400000UL);
-  sensor[i].init(&i2c[i]);
+static void init_motor(int i, float vlimit, float phase_r) {
+  sensor[i].init();
+  if (sensor[i].bad_streak) flags |= F_SENSOR_ERR;
   motor[i].linkSensor(&sensor[i]);
   driver[i].voltage_power_supply = SUPPLY_V;
   driver[i].init();
@@ -255,8 +264,8 @@ void setup() {
   prefs.begin("twin", false);
   side = prefs.getChar("side", '?');
   boot_id = esp_random() | 1;
-  init_motor(0, M0_I2C_SDA, M0_I2C_SCL, M0_VOLTAGE_LIMIT, M0_PHASE_R);
-  init_motor(1, M1_I2C_SDA, M1_I2C_SCL, M1_VOLTAGE_LIMIT, M1_PHASE_R);
+  init_motor(0, M0_VOLTAGE_LIMIT, M0_PHASE_R);
+  init_motor(1, M1_VOLTAGE_LIMIT, M1_PHASE_R);
   t_prev_us = t_pd_us = t_stream_us = micros();
   send_info();
 }
@@ -266,7 +275,7 @@ static void control_1khz(float dt) {
   // 角度と角速度 (関節側)
   for (int i = 0; i < 2; i++) {
     float th = sensor[i].getAngle();
-    if (!isfinite(th)) {
+    if (!isfinite(th) || sensor[i].bad_streak >= ENC_BAD_STREAK) {
       flags |= F_SENSOR_ERR;
       continue;
     }
