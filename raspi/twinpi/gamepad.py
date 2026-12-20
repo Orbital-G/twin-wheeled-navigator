@@ -12,6 +12,7 @@ Linux のドライバ (hid-playstation) が出す入力イベントを evdev で
   十字 ↑ / ↓          車高を 1 段ずつ上げる / 下げる
   L1                  車高を立ち姿勢の高さに戻す
   ×                   ジャンプ
+  △                   自律走行を始める / やめる (run.py --nav の時)
   OPTIONS             開始と停止 (止まっている時は開始: 手で立てて持ってから。走っている時は停止: モータを切るので手で受ける)
 """
 from __future__ import annotations
@@ -71,6 +72,8 @@ class DualSenseMapper:
                     self.events.append({"cmd": "toggle"})
                 elif code == BUTTONS[b["jump"]] and self.has_jump:
                     self.events.append({"jump": 1})
+                elif "nav" in b and code == BUTTONS[b["nav"]]:
+                    self.events.append({"cmd": "nav"})
                 elif code == BUTTONS[b["height_reset"]]:
                     self.h_base = self.h_nom
             elif value == 0:

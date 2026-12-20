@@ -64,6 +64,12 @@ DRIVE = [
 ]
 DRIVE_DURATION = 31.5
 
+# 自律走行 (上位の方策 + AprilTag)。開始まで DRIVE と同じ, あとは {"cmd": "nav"} だけ (DualSense の △ と同じ)
+NAV = DRIVE[:8] + [
+    (9.0, "udp", {"cmd": "nav"}),
+]
+NAV_DURATION = 45.0
+
 # udp の速度指令は 0.5 s 来ないと 0 になるので, 同じ指令を送り続ける (teleop.py と同じ)
 UDP_REPEAT_S = 0.1
 

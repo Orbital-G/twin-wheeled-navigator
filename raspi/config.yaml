@@ -72,8 +72,26 @@ dualsense:                        # 割り当ては twinpi/gamepad.py の説明
   deadzone: 0.08                  # スティックの真ん中の遊び
   height_step: 0.01               # m。十字 ↑↓ で変える車高の 1 段
   send_hz: 20
-  buttons: {toggle: options, jump: cross, fast: r1, height_reset: l1}   # 移動は左スティックだけ
+  buttons: {toggle: options, jump: cross, fast: r1, height_reset: l1, nav: triangle}   # 移動は左スティックだけ
 
 logging:
   enabled: true
   dir: ~/twin_logs                # 走らせるたびに 1 ファイル (npz)
+
+nav:                              # 自律走行 (上位の方策 + AprilTag)。run.py --nav で使う
+  exp: hurdle                     # 上位の方策 learning/results/<exp>/policy.npz。下位はその meta の low_level (policy.exp を上書き)
+  tag_size: 0.10                  # m (タグの黒い枠の外の辺, tag36h11)
+  camera:
+    size: [640, 480]
+    fps: 15
+    pos: [0.109, 0.035, 0.017]    # 胴体の座標 (v0.19 の顔のロボットの左)
+    pitch_deg: 0.0                # 下を向いていれば正
+    # K: [[fx, 0, cx], [0, fy, cy], [0, 0, 1]]   # 仮: 書かなければ画角 (54 x 41 度) から。チェッカーボードで測ったら書く
+    # dist: [k1, k2, p1, p2, k3]
+  # 関門の順に。tags: タグの番号 → レーンの真ん中から左へ (m) か [左へ, 前へ]。タグの面はロボットの来る方へ向ける
+  # cross: 関門 (タグの並び) からレーンに沿ってこれだけ進んだら越えたとみなす (坂は山の長さ + 0.05, 角材は奥行き + 0.05)
+  course:                         # 仮: 実物のコースが決まったら直す (寸法は学習の範囲: learning/twr/cfg.py の HURDLE)
+    - {kind: hurdle, height: 0.24, cross: 0.05, tags: {0: 0.29, 1: -0.29}}   # height: バーの下の端
+    - {kind: hurdle, height: 0.23, cross: 0.05, tags: {2: 0.28, 3: -0.28}}
+    - {kind: slope, height: 0.05, cross: 1.12, tags: {4: 0.35}}              # height: 山の高さ
+    - {kind: jump, height: 0.03, cross: 0.09, tags: {5: -0.35}}              # height: 角材の高さ

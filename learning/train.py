@@ -88,9 +88,8 @@ def main():
     shutil.copy(last, out / "model.pt")
     runner.export_policy_to_jit(str(out), "policy.pt")
     save_yaml(out / "cfgs.yaml", cfgs)
-    if a.task != "hurdle":
-        from tools.export_policy import export as export_npz
-        export_npz(a.exp)  # Raspberry Pi 用 (numpy だけで動く policy.npz)
+    from tools.export_policy import export as export_npz, export_nav
+    (export_nav if a.task == "hurdle" else export_npz)(a.exp)  # Raspberry Pi 用 (numpy だけで動く policy.npz)
     summary = {"exp": a.exp, "date": now(), "commit": git_rev(), "machine": machine(), "num_envs": n,
                "iterations": int(last.stem.split("_")[1]), "train_minutes": round(train_min, 1),
                "model": cfgs["env"]["model"] if "env" in cfgs else cfgs["nav"]["low_level"]}

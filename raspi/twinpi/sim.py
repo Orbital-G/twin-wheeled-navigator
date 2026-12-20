@@ -22,9 +22,17 @@ from .config import ROOT, SIDES, imu_rotation
 class World:
     PD_DT = 0.001  # MKS の PD の周期
 
-    def __init__(self, cfg, model_path=None, seed=0, knee_spring=True):
+    def __init__(self, cfg, model_path=None, seed=0, knee_spring=True, course=None):
         self.cfg = cfg
-        self.m = mujoco.MjModel.from_xml_path(str(model_path or ROOT / "hardware/model/twin.xml"))
+        path = str(model_path or ROOT / "hardware/model/twin.xml")
+        self.course = None
+        if course is not None:   # 自律走行のコース (twinpi/sim_course.py) と顔のカメラを足す
+            from .sim_course import add_course
+            spec = mujoco.MjSpec.from_file(path)
+            self.course = add_course(spec, course)
+            self.m = spec.compile()
+        else:
+            self.m = mujoco.MjModel.from_xml_path(path)
         self.d = mujoco.MjData(self.m)
         self.rng = np.random.default_rng(seed)
         self.t = 0.0
@@ -125,6 +133,18 @@ class World:
             if self.floor in g and any(self.m.geom_bodyid[x] in self.wheel_bodies for x in g):
                 return False
         return True
+
+    def hurdle_contact(self):
+        """ハードル (柱かバー) に何かが触れている。"""
+        if self.course is None:
+            return False
+        ids = getattr(self, "_hurdle_ids", None)
+        if ids is None:
+            ids = self._hurdle_ids = {self.m.geom(n).id for n in self.course.hurdle_geoms}
+        return any(int(self.d.contact[i].geom1) in ids or int(self.d.contact[i].geom2) in ids for i in range(self.d.ncon))
+
+    def base_pos(self):
+        return self.d.xpos[self.base].copy()
 
     def base_height(self):
         return float(self.d.xpos[self.base][2])
@@ -339,13 +359,13 @@ class MockLed:
         pass
 
 
-def make_sim_robot(cfg, meta, seed=0, true_sign=None):
+def make_sim_robot(cfg, meta, seed=0, true_sign=None, course=None):
     """(robot, world, clock) を作る。true_sign: {'R': (hip, wheel), 'L': ...} 実機のモータの向き (既定は config と同じ)。"""
     from .gpio_io import MockGpio
     from .mks import MksLink
     from .robot import Robot
 
-    world = World(cfg, seed=seed, knee_spring=meta.get("knee_spring", True))
+    world = World(cfg, seed=seed, knee_spring=meta.get("knee_spring", True), course=course)
     clock = SimClock(world)
     links = {}
     for s in SIDES:

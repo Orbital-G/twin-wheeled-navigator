@@ -253,6 +253,19 @@ SUBSYSTEM=="leds", KERNEL=="input*:rgb:indicator", RUN+="/bin/chmod 666 /sys%p/m
 
 **ジャンプについて**: 跳ぶ力は脚の hip (5010 + 5:1、1.2 N·m) だけ。MuJoCo で胴体の傾きを押さえて試すと、車輪が約 37 mm、0.2 s 浮く (`learning/tools/check_jump.py`)。段差を越えるほどではなく、小さく跳ねる程度。着地で hip と 4 節リンクに衝撃がかかるので、実機で初めて試す時は柔らかい床で、低い車高から。
 
+## 自律走行 (AprilTag)
+
+上位の方策 (`learning/results/hurdle`) が, 顔のカメラで見た AprilTag (tag36h11) とオドメトリから次の関門の位置を推定し, 下位の方策 (slope) に速さ・旋回・車高・ジャンプを指示する。
+
+```bash
+sudo apt install -y python3-opencv python3-picamera2
+python3 raspi/run.py --nav          # 走り出してから DualSense の △ (か {"cmd": "nav"}) で始める / やめる
+python raspi/run.py --sim --nav     # Mac: MuJoCo にコースとタグを置き, 描いたカメラの画像で通しで走る
+```
+
+- コース (関門の順, タグの番号と位置, 高さ) は `config.yaml` の `nav.course`。今の値は仮。
+- カメラの内部の値 (`nav.camera.K`, `dist`) はチェッカーボードで測って書く (書かなければ画角から)。
+
 ## 記録
 
 `run.py` を止めるたびに `~/twin_logs/<日時>.npz` を残す。中身は 1 周期ごとの次の値:

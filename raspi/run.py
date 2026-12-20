@@ -7,6 +7,10 @@
 シミュレーション (Mac。実機の代わりに MuJoCo, 人の操作は twinpi/scenario.py の FULL):
   python raspi/run.py --sim               # 状態の移り変わりと結果を表示
   python raspi/run.py --sim --record      # learning/media/raspi_sim.mp4 に録画
+
+自律走行 (上位の方策 + AprilTag, config.yaml の nav):
+  python3 raspi/run.py --nav              # 実機。カメラを開き, {"cmd": "nav"} か DualSense の △ で始める / やめる
+  python raspi/run.py --sim --nav --record   # MuJoCo にコースとタグを置き, 顔のカメラの画像からタグを探して走る
 """
 from __future__ import annotations
 
@@ -22,7 +26,7 @@ import tempfile
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from twinpi.config import load_config, policy_path, SIDES  # noqa: E402
+from twinpi.config import ROOT, load_config, policy_path, SIDES  # noqa: E402
 from twinpi.controller import Controller, RealClock, run_loop  # noqa: E402
 from twinpi.policy import NumpyPolicy  # noqa: E402
 
@@ -43,7 +47,14 @@ def realtime_setup():
     return ", ".join(msgs)
 
 
-def run_real(cfg, policy):
+def load_nav(cfg):
+    """上位の方策を読み, 下位の方策を その meta の low_level にそろえる。(cfg, 下位, 上位) を返す。"""
+    nav_pol = NumpyPolicy(ROOT / "learning" / "results" / cfg["nav"]["exp"] / "policy.npz")
+    cfg["policy"]["exp"] = nav_pol.meta["low_level"]
+    return cfg, NumpyPolicy(policy_path(cfg)), nav_pol
+
+
+def run_real(cfg, policy, nav_pol=None):
     from twinpi.commands import UdpCommands
     from twinpi.gpio_io import open_gpio
     from twinpi.mks import open_links
@@ -77,8 +88,14 @@ def run_real(cfg, policy):
             print("[dualsense] 使えない:", e)
     from twinpi.gamepad import MultiCommands
     cmds = MultiCommands(sources)
-    ctrl = Controller(cfg, policy, robot, cmds, clock)
-    print("[run]", realtime_setup(), "| policy:", policy.path, flush=True)
+    nav = None
+    if nav_pol is not None:
+        from twinpi.nav import Navigator
+        from twinpi.tags import PiTagCamera
+        nav = Navigator(nav_pol, cfg["nav"], camera=PiTagCamera(cfg["nav"], nav_pol.meta["camera"]))
+    ctrl = Controller(cfg, policy, robot, cmds, clock, nav=nav)
+    print("[run]", realtime_setup(), "| policy:", policy.path, "| nav:", None if nav_pol is None else nav_pol.path,
+          flush=True)
 
     stop = {"flag": False}
     signal.signal(signal.SIGTERM, lambda *_: stop.__setitem__("flag", True))
@@ -88,6 +105,8 @@ def run_real(cfg, policy):
     finally:
         robot.close()
         cmds.close()
+        if nav is not None:
+            nav.camera.close()
         if cfg["logging"]["enabled"]:
             name = datetime.datetime.now().strftime("%Y%m%d_%H%M%S") + ".npz"
             p = ctrl.save_log(pathlib.Path(cfg["logging"]["dir"]).expanduser() / name)
@@ -188,6 +207,122 @@ def run_sim(cfg, policy, record=False, duration=None, seed=0, verbose=True):
     return res, track
 
 
+def run_sim_nav(cfg, policy, nav_pol, record=False, duration=None, seed=0, verbose=True, course=None):
+    """シミュレーションで自律走行: コースとタグを置き, 顔のカメラの画像 → タグの検出 → 上位の方策 → 下位の方策。"""
+    from twinpi.nav import Navigator
+    from twinpi.scenario import NAV, NAV_DURATION, InjectCommands, Scenario
+    from twinpi.sim import make_sim_robot
+    from twinpi.sim_course import COURSE, SimTagCamera
+
+    course = course or COURSE
+    tmp = tempfile.mkdtemp(prefix="twin_sim_")
+    cfg = dict(cfg)
+    cfg["calibration"] = dict(cfg["calibration"], file=os.path.join(tmp, "calib.yaml"))
+    robot, world, clock = make_sim_robot(cfg, policy.meta, seed=seed, course=course)
+    # タグの並びはシミュレーションのコースのもの (config.yaml の course は実物のコース用)
+    nav_cfg = dict(cfg["nav"], course=world.course.nav_course, tag_size=course["tag_size"],
+                   camera=dict(cfg["nav"].get("camera") or {}, pitch_deg=0.0))
+    camera = SimTagCamera(world, course["tag_size"])
+    nav = Navigator(nav_pol, nav_cfg, camera=camera)
+    cmds = InjectCommands()
+    ctrl = Controller(cfg, policy, robot, cmds, clock, verbose=verbose, nav=nav)
+    scen = Scenario(NAV, world, robot.gpio.mock, cmds)
+    duration = duration or NAV_DURATION
+    cx = world.course.cross_x
+
+    renderer = cam = None
+    frames, fps = [], 30
+    if record:
+        import mujoco
+        renderer = mujoco.Renderer(world.m, 360, 640)
+        cam = mujoco.MjvCamera()
+        cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
+        cam.trackbodyid = world.base
+        cam.distance, cam.elevation, cam.azimuth = 1.3, -18, 125
+    t_frame = 0.0
+    true_cross, hits, track = [], 0, {"t": [], "xy": [], "gate": [], "est": [], "true": []}
+    was_hit = False
+    t_end = None
+    while world.t < duration:
+        scen.apply(world.t, ctrl.state)
+        ctrl.step()
+        p = world.base_pos()
+        k = len(true_cross)
+        if k < len(cx) and p[0] > cx[k]:
+            true_cross.append(round(world.t, 2))
+        h = world.hurdle_contact()
+        hits += int(h and not was_hit)
+        was_hit = h
+        if nav.tracker.finished and t_end is None:
+            t_end = world.t
+        if t_end is not None and world.t > t_end + 2.0:
+            break
+        if ctrl.state == "RUNNING" and nav.active:
+            rel = nav.tracker.relative(nav.odom.pose())
+            g = min(nav.tracker.target, len(cx) - 1)
+            yaw = math.atan2(*world.d.xmat[world.base].reshape(3, 3)[[1, 0], 0])
+            dx, dy = world.course.gate_x[g] - p[0], -p[1]
+            track["t"].append(world.t)
+            track["xy"].append(p[:2].copy())
+            track["gate"].append(nav.tracker.target)
+            track["est"].append(rel[:2] if rel is not None else np.full(2, np.nan))
+            track["true"].append([math.cos(yaw) * dx + math.sin(yaw) * dy, -math.sin(yaw) * dx + math.cos(yaw) * dy])
+        if renderer is not None and world.t >= t_frame:
+            t_frame += 1 / fps
+            renderer.update_scene(world.d, cam)
+            frames.append(_overlay_nav(renderer.render().copy(), world, ctrl, nav, camera))
+        clock.sleep_until(_next_tick(world.t, ctrl.dt))
+
+    falls = sum(1 for e in ctrl.events if e[2] == "IDLE" and e[3].startswith("転倒"))
+    est, true = np.array(track["est"]), np.array(track["true"])
+    ok = np.isfinite(est[:, 0]) if len(est) else np.zeros(0, bool)
+    res = {
+        "events": ctrl.events,
+        "gates_nav": nav.tracker.target,                 # Pi が数えた越えた関門
+        "gates_true": len(true_cross),                   # 本当に越えた関門 (胴体の x)
+        "true_cross_t": true_cross,
+        "nav_cross_t": [round(t, 2) for t, _ in nav.tracker.crossed],
+        "finished_t": None if t_end is None else round(t_end, 2),
+        "hurdle_hits": hits,
+        "falls": falls,
+        "est_err_m": round(float(np.linalg.norm(est[ok] - true[ok], axis=1).mean()), 3) if ok.any() else None,
+        "overruns": ctrl.overruns,
+    }
+    if record and frames:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "learning" / "tools"))
+        from media import save_video
+        save_video(f"raspi_sim_{nav_pol.meta['exp']}", frames, fps,
+                   {"policy": f"{nav_pol.meta['exp']} + {policy.meta['exp']}", "engine": "mujoco", "camera": "rendered"},
+                   note=f"Pi のコードを MuJoCo で動かした自律走行。顔のカメラの画像 (MuJoCo で描いた AprilTag) を Pi と同じ検出に通し, "
+                        f"上位の方策 → 下位の方策。越えた関門 {res['gates_true']}/4 (Pi の数え {res['gates_nav']}), "
+                        f"ハードルに当たった {hits} 回, 転倒 {falls} 回, 関門の推定の誤差 {res['est_err_m']} m")
+    return res, track
+
+
+def _overlay_nav(img, world, ctrl, nav, camera):
+    import cv2
+    img = np.ascontiguousarray(img)
+    if camera.last_img is not None:   # 右上に顔のカメラ (見つけたタグに枠)
+        v = cv2.resize(np.ascontiguousarray(camera.last_img), (192, 144))
+        for tg in camera.last_tags:
+            uv = camera.K @ tg.t
+            u, w_ = int(uv[0] / uv[2] * 192 / 640), int(uv[1] / uv[2] * 144 / 480)
+            cv2.circle(v, (u, w_), 7, (0, 255, 0), 2)
+            cv2.putText(v, str(tg.id), (u + 8, w_), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 255, 0), 1, cv2.LINE_AA)
+        img[6:150, -198:-6] = v
+    gates = ["hurdle1", "hurdle2", "slope", "jump", "done"]
+    tr = nav.tracker
+    rel = tr.relative(nav.odom.pose())
+    lines = [f"t={world.t:5.1f}s  {ctrl.state}  nav={'on' if nav.active else 'off'}  target={gates[min(tr.target, 4)]}"
+             + ("  JUMP" if ctrl.jump_phase(world.t) > 0 else "") + ("  HIT" if world.hurdle_contact() else ""),
+             f"cmd vx={ctrl.cmd[0]:+.2f} wz={ctrl.cmd[1]:+.2f} h={ctrl.h_cmd:.3f}"
+             + ("" if rel is None else f" | gate est x={rel[0]:+.2f} y={rel[1]:+.2f}")]
+    for k, s in enumerate(lines):
+        cv2.putText(img, s, (8, img.shape[0] - 30 + 18 * k), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1,
+                    cv2.LINE_AA)
+    return img
+
+
 def _next_tick(t, dt):
     return (math.floor(t / dt + 1e-6) + 1) * dt
 
@@ -215,18 +350,26 @@ def main():
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--duration", type=float, default=None)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--nav", action="store_true", help="自律走行 (config.yaml の nav)")
     a = ap.parse_args()
     cfg = load_config(a.config)
     if a.exp:
         cfg["policy"]["exp"] = a.exp
-    policy = NumpyPolicy(policy_path(cfg))
+    nav_pol = None
+    if a.nav:
+        cfg, policy, nav_pol = load_nav(cfg)
+    else:
+        policy = NumpyPolicy(policy_path(cfg))
     if a.sim:
-        res, _ = run_sim(cfg, policy, record=a.record, duration=a.duration, seed=a.seed)
+        if nav_pol is not None:
+            res, _ = run_sim_nav(cfg, policy, nav_pol, record=a.record, duration=a.duration, seed=a.seed)
+        else:
+            res, _ = run_sim(cfg, policy, record=a.record, duration=a.duration, seed=a.seed)
         for k, v in res.items():
             if k != "events":
                 print(f"  {k}: {v}")
     else:
-        run_real(cfg, policy)
+        run_real(cfg, policy, nav_pol)
 
 
 if __name__ == "__main__":

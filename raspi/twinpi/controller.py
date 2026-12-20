@@ -4,7 +4,7 @@
   INIT        起動直後。動かさずにジャイロのずれを測り, MKS の返事を待つ
   NEED_CALIB  股関節の原点が無い。脚をいっぱいに縮めて押さえ, キャリブのボタンを長押し (3 秒)
   IDLE        モータは切れている。手で立てて持ち, キャリブのボタンを短く押す (か PC から start) と開始
-  RUNNING     方策で倒立
+  RUNNING     方策で倒立。nav (上位の方策) があれば {"cmd": "nav"} で自律走行を始める / やめる
   ESTOP       緊急停止 (MKS の電源が無い)。解除しても IDLE に戻るだけで, 自分では動き出さない
   FAULT       MKS / IMU の異常。直れば IDLE に戻る (動き出すにはボタンか start が要る)
 
@@ -41,8 +41,9 @@ class RealClock:
 
 
 class Controller:
-    def __init__(self, cfg, policy, robot, commands, clock, verbose=True):
+    def __init__(self, cfg, policy, robot, commands, clock, verbose=True, nav=None):
         self.cfg, self.policy, self.robot, self.commands, self.clock = cfg, policy, robot, commands, clock
+        self.nav = nav            # twinpi.nav.Navigator (上位の方策)。指令を自分で出す間は人の速度の指令を無視する
         self.meta = policy.meta
         self.dt = float(self.meta["control_dt"])
         self.obs_builder = ObsBuilder(self.meta)
@@ -99,6 +100,8 @@ class Controller:
         self.events.append((round(t, 3), self.state, new, reason))
         if self.verbose:
             print(f"[{t:8.2f}] {self.state} -> {new}  {reason}", flush=True)
+        if self.nav is not None and self.nav.active:
+            self.nav.stop()
         if new == "RUNNING":
             self.last_action[:] = 0.0
             self.cmd[:] = 0.0
@@ -195,7 +198,10 @@ class Controller:
         want_start = btn == "short" and self.state != "RUNNING"
         want_stop = btn == "short" and self.state == "RUNNING"
         want_calib = btn == "long"
+        nav_on = self.nav is not None and self.nav.active
         for m in msgs:
+            if nav_on and ("vx" in m or "wz" in m or "h" in m or "jump" in m):
+                continue
             if "vx" in m or "wz" in m:
                 self.cmd_target = np.clip([float(m.get("vx", 0.0)), float(m.get("wz", 0.0))], self.cmd_lo, self.cmd_hi)
                 self.t_cmd = now
@@ -213,6 +219,8 @@ class Controller:
             want_stop |= c == "toggle" and self.state == "RUNNING"
             if c == "status":
                 self.commands.reply(self.status(s))
+            if c == "nav" and self.nav is not None and self.state == "RUNNING":
+                self._toggle_nav(now)
 
         power_ok = self.robot.gpio.motor_power_ok()
         st = self.state
@@ -281,7 +289,10 @@ class Controller:
 
         # 出力
         if self.state == "RUNNING":
-            self._update_command(now, dt)
+            if self.nav is not None and self.nav.active:
+                self._nav_command(now, dt, s)
+            else:
+                self._update_command(now, dt)
             rs = RobotState(ang_vel=s.gyro - self.bias, gravity=self.att.gravity(), hip_pos=s.hip_q,
                             hip_vel=s.hip_dq, wheel_vel=s.wheel_dq)
             obs = self.obs_builder(rs, self.command_vector(now) - self.cmd_offset, self.last_action)
@@ -306,6 +317,40 @@ class Controller:
         self.cmd += np.clip(self.cmd_target - self.cmd, -step, step)
         hs = self.c["height_rate"] * dt
         self.h_cmd += float(np.clip(self.h_target - self.h_cmd, -hs, hs))
+
+    def _toggle_nav(self, now):
+        if self.nav.active:
+            self.nav.stop()
+            self.cmd_target[:] = 0.0
+            self.h_target = self.h_cmd
+            msg = "自律走行をやめた"
+        else:
+            self.nav.start(now)
+            msg = "自律走行を始めた"
+        if self.verbose:
+            print(f"[{now:8.2f}] {msg}", flush=True)
+        self.commands.reply({"state": self.state, "msg": msg})
+
+    def _nav_command(self, now, dt, s):
+        """上位の方策の指令をそのまま使う (学習でも下位の指令を直接書いていて, 変化の上限は無い)。"""
+        out = self.nav.update(now, dt, s.hip_q, s.hip_dq, s.wheel_dq, s.gyro - self.bias, self.att.gravity(),
+                              self.jump_phase(now))
+        self.t_cmd = now
+        if out is None:
+            return
+        if out.finished:
+            self.cmd[:] = 0.0
+            self.cmd_target[:] = 0.0
+            self.h_target = self.h_cmd
+            if self.verbose:
+                print(f"[{now:8.2f}] 自律走行: 全部の関門を越えた", flush=True)
+            self.commands.reply({"state": self.state, "msg": "自律走行: 全部の関門を越えた"})
+            return
+        self.cmd[:] = [out.vx, out.wz]
+        self.cmd_target[:] = self.cmd
+        self.h_cmd = self.h_target = float(np.clip(out.h, *self.h_range))
+        if out.jump and "jump" in self.cmd_names and now - self.t_jump > self.jump_window + self.jump_gap:
+            self.t_jump = now
 
     def jump_phase(self, now):
         """合図から jump_window の間 1 → 0 (学習の観測と同じ)。"""
@@ -357,13 +402,15 @@ class Controller:
         import json
         np.savez_compressed(path, data=np.array(self.log, dtype=np.float32), columns=np.array(self.LOG_COLUMNS),
                             states=np.array(STATES), events=np.array(json.dumps(self.events, ensure_ascii=False)),
-                            policy=np.array(str(self.policy.path)))
+                            policy=np.array(str(self.policy.path)),
+                            **({"nav": np.array(self.nav.log, dtype=np.float32)} if self.nav is not None and self.nav.log else {}))
         return path
 
     def status(self, s=None):
         return {"state": self.state, "msg": self.reason, "tilt_deg": round(math.degrees(self.att.tilt()), 1),
                 "cmd": [round(float(x), 2) for x in self.cmd], "h": round(self.h_cmd, 3),
                 "calibrated": self.calib is not None, "commands": self.cmd_names,
+                "nav": None if self.nav is None else {"active": self.nav.active, "gate": self.nav.tracker.target},
                 "vbat": None if s is None or not math.isfinite(s.vbat) else round(s.vbat, 2),
                 "overruns": self.overruns}
 
