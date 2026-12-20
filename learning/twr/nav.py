@@ -389,6 +389,9 @@ class NavEnv:
         self.low._reset_idx(m)
         self.low._update_state()
         self._course(m)
+        self.episode_length_buf.zero_()   # 学習の init_at_random_ep_len の残りで評価が早く時間切れにならないように
+        self.actions.zero_()
+        self.last_actions.zero_()
         self._update_estimate()
         return self.get_observations()
 
