@@ -8,7 +8,7 @@
 #include <stdint.h>
 
 #define PROTOCOL_VERSION 2
-#define FW_VERSION 4   // 3: エンコーダを AS5048A (SPI) に / 4: 2 個で CLK と MISO を共有する配線 (ENC_SHARED_BUS) を既定に
+#define FW_VERSION 5   // 3: エンコーダを AS5048A (SPI) に / 4: 2 個で CLK と MISO を共有する配線 (ENC_SHARED_BUS) を既定に / 5: 股関節の原点合わせの電圧を 0.6 V に
 
 enum : uint8_t {
   T_HELLO = 0x01,

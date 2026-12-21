@@ -69,6 +69,10 @@
 #define M1_VOLTAGE_LIMIT 10.0f
 #define M0_PHASE_R 0.15f     // Ω (電圧で動かす時だけ使う)
 #define M1_PHASE_R 5.6f
+// 電気角の原点を測る時 (最初の起動) と電流センサの向きを調べる時にかける電圧。
+// 5010 は相抵抗が約 0.15 Ω なので 2 V だと相に 10 A 前後流れ, MKS (1 相 6 A まで) を壊すおそれがある
+#define M0_ALIGN_V 0.6f      // 股関節: 約 2〜4 A
+#define M1_ALIGN_V 2.0f      // 車輪 (GM3506, 約 3 Ω): 1 A 以下
 // 電流を測らずに電圧で動かす時は 1 (電流センサの調整が済むまでの逃げ道)
 #ifndef TORQUE_BY_VOLTAGE
 #define TORQUE_BY_VOLTAGE 0
@@ -235,7 +239,7 @@ static void poll_serial() {
 }
 
 // ---------------------------------------------------------------- 起動
-static void init_motor(int i, float vlimit, float phase_r) {
+static void init_motor(int i, float vlimit, float phase_r, float align_v) {
   sensor[i].init();
   if (sensor[i].bad_streak) flags |= F_SENSOR_ERR;
   motor[i].linkSensor(&sensor[i]);
@@ -243,7 +247,7 @@ static void init_motor(int i, float vlimit, float phase_r) {
   driver[i].init();
   motor[i].linkDriver(&driver[i]);
   cs[i].linkDriver(&driver[i]);
-  motor[i].voltage_sensor_align = 2.0f;
+  motor[i].voltage_sensor_align = align_v;
   motor[i].voltage_limit = vlimit;
   motor[i].phase_resistance = phase_r;
   motor[i].controller = MotionControlType::torque;
@@ -289,8 +293,8 @@ void setup() {
   digitalWrite(M1_ENC_BUS_CS, HIGH);
   enc_spi.begin(ENC_BUS_CLK, ENC_BUS_MISO, ENC_BUS_MOSI, -1);
 #endif
-  init_motor(0, M0_VOLTAGE_LIMIT, M0_PHASE_R);
-  init_motor(1, M1_VOLTAGE_LIMIT, M1_PHASE_R);
+  init_motor(0, M0_VOLTAGE_LIMIT, M0_PHASE_R, M0_ALIGN_V);
+  init_motor(1, M1_VOLTAGE_LIMIT, M1_PHASE_R, M1_ALIGN_V);
   t_prev_us = t_pd_us = t_stream_us = micros();
   send_info();
 }

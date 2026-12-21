@@ -224,7 +224,7 @@ class SimTransport:
 
 class FakeMks:
     """MKS のファーム (firmware/mks_esp32_foc/src/main.cpp) と同じ計算をする。"""
-    FW_VERSION = 4
+    FW_VERSION = 5
 
     def __init__(self, world, side, sign=(1, -1), sensor_gear=(1.0, 1.0), seed=0):
         self.world, self.side = world, side
