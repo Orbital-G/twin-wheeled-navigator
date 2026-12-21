@@ -21,6 +21,46 @@
 | [`firmware/`](firmware/mks_esp32_foc/README.md) | MKS ESP32 FOC のファームウェア (SimpleFOC)：股関節の PD と車輪のトルク |
 
 
+## Raspberry Pi の準備
+
+Raspberry Pi 4 に Raspberry Pi OS Lite (64 bit, bookworm) を入れる。ユーザー名は `pi`、ホスト名は `twin` にする (`twin.local` で届く)。Pi に torch や pip のパッケージは入れない (全部 apt)。
+
+**1. パッケージとリポジトリ**
+
+```bash
+sudo apt update
+sudo apt install -y git i2c-tools python3-numpy python3-yaml python3-serial python3-smbus2 \
+    python3-gpiozero python3-lgpio python3-evdev      # 制御, DualSense
+sudo apt install -y python3-opencv python3-picamera2  # 自律走行 (カメラと AprilTag)
+sudo usermod -aG dialout,i2c,gpio,input,video pi
+git clone https://github.com/Orbital-G/twin-wheeled-navigator.git ~/twin-wheeled-navigator
+```
+
+**2. `/boot/firmware/config.txt` の最後に足す**
+
+```
+dtparam=i2c_arm=on
+dtparam=i2c_arm_baudrate=400000
+enable_uart=1
+dtoverlay=gpio-poweroff,gpiopin=17,active_low=0
+```
+
+**3. `/boot/firmware/cmdline.txt`** の行の最後に ` isolcpus=3` を足す (CPU 3 を制御だけに使う)。
+
+**4. 再起動して確かめる**
+
+```bash
+i2cdetect -y 1                 # 6a (IMU) と 40 (INA226)
+ls /dev/ttyUSB*                # MKS が 2 つ
+rpicam-hello --list-cameras    # 顔のカメラ (Rev 1.3, ov5647)
+```
+
+**5. DualSense** (使う時): Bluetooth でペアリングする (`bluetoothctl`)。
+
+**6. 自動起動**: 実機で最初に確かめることが済んでから `raspi/systemd/` を入れる。
+
+MKS のファームは Pi ではなく Mac / PC の PlatformIO で書き込む ([`firmware/`](firmware/mks_esp32_foc/README.md))。ペアリング、自動起動、最初に確かめることの順番は [`raspi/README.md`](raspi/README.md)。
+
 ## 現状
 
 - シミュレーション上で倒立 + 速度・旋回指令への追従を学習済み。ドメインランダム化と外乱あり (`learning/media/balance_dr.mp4`)

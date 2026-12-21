@@ -125,30 +125,7 @@ python -m pytest raspi/tests          # テスト (約 40 秒)
 
 ## Pi の準備
 
-Raspberry Pi OS Lite (64 bit, bookworm)。ユーザー名は `pi`、ホスト名は `twin` とする (`twin.local` で届く)。
-
-```bash
-sudo apt update
-sudo apt install -y git python3-numpy python3-yaml python3-serial python3-smbus2 python3-gpiozero python3-lgpio \
-    python3-evdev i2c-tools
-sudo usermod -aG dialout,i2c,gpio,input pi
-git clone https://github.com/Orbital-G/twin-wheeled-navigator.git ~/twin-wheeled-navigator
-```
-
-`/boot/firmware/config.txt` の最後に足す:
-
-```
-dtparam=i2c_arm=on
-dtparam=i2c_arm_baudrate=400000
-enable_uart=1                                  # J9 のデバッグ UART
-dtoverlay=gpio-poweroff,gpiopin=17,active_low=0  # 止まったら PWR_KILL で電源を切る
-```
-
-`/boot/firmware/cmdline.txt` の行の最後に ` isolcpus=3` を足す (CPU 3 を制御だけに使う)。
-
-再起動したら確かめる:
-- `i2cdetect -y 1` で `6a` (IMU) と `40` (INA226) が出るか
-- `ls /dev/ttyUSB*` で MKS が 2 つ出るか
+OS とパッケージの入れ方は [トップの README](../README.md#raspberry-pi-の準備)。
 
 自動で起動する設定は、最初に確かめることが全部済んでから入れる:
 
