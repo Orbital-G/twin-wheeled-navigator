@@ -73,7 +73,10 @@ class PadInput:
         try:
             if self.sdlc.is_controller(index):
                 c = self.sdlc.Controller(index)
-                self.pads[c.as_joystick().get_instance_id()] = c
+                iid = c.as_joystick().get_instance_id()
+                if iid in self.pads:      # 起動時に開いたものに, つながった知らせがもう一度来る
+                    return
+                self.pads[iid] = c
                 print(f"[pad] つながった: {c.name}", flush=True)
         except Exception as e:  # noqa: BLE001
             print("[pad] 開けない:", e)
