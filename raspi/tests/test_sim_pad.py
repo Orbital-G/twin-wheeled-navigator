@@ -1,7 +1,11 @@
 """run.py --sim --pad: pygame のコントローラのイベントが Pi と同じ指示になるか (pygame が無ければ飛ばす)。"""
 import os
+import pathlib
+import sys
 
 import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 pygame = pytest.importorskip("pygame")
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
