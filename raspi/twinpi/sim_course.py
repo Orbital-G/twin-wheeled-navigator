@@ -68,6 +68,13 @@ def _add_tag(spec, tag_id, pos, size):
 SOLID = {"contype": 1, "conaffinity": 1, "friction": [1.0, 0.01, 0.001], "condim": 3}
 
 
+def add_face_camera(spec, cam_pos=(0.109, 0.035, 0.017), cam_fovy=41.0):
+    """顔のカメラ ("face"): 胴体の +x を向き, 画像の上が胴体の +z (MuJoCo のカメラは -z を見て +y が上)。"""
+    q = np.zeros(4)
+    mujoco.mju_mat2Quat(q, np.array([[0, 0, -1], [-1, 0, 0], [0, 1, 0]], dtype=np.float64).reshape(-1))
+    spec.body("base").add_camera(name="face", pos=list(cam_pos), quat=q, fovy=cam_fovy)
+
+
 def add_course(spec, c=COURSE, cam_pos=(0.109, 0.035, 0.017), cam_fovy=41.0):
     """spec (twin.xml の MjSpec) にコースと顔のカメラ (胴体の "face") を足す。CourseInfo を返す。"""
     W = c["lane_width"]
@@ -118,10 +125,7 @@ def add_course(spec, c=COURSE, cam_pos=(0.109, 0.035, 0.017), cam_fovy=41.0):
     nav.append({"kind": "slope", "height": H, "cross": 2 * L + T + 0.05, "tags": {ids[2][0]: c["tag_side"]}})
     _add_tag(spec, ids[3][0], (xj, -c["tag_side"], c["tag_z"][3]), s)
     nav.append({"kind": "jump", "height": jh, "cross": jd + 0.05, "tags": {ids[3][0]: -c["tag_side"]}})
-    # 顔のカメラ: 胴体の +x を向き, 画像の上が胴体の +z (MuJoCo のカメラは -z を見て +y が上)
-    q = np.zeros(4)
-    mujoco.mju_mat2Quat(q, np.array([[0, 0, -1], [-1, 0, 0], [0, 1, 0]], dtype=np.float64).reshape(-1))
-    spec.body("base").add_camera(name="face", pos=list(cam_pos), quat=q, fovy=cam_fovy)
+    add_face_camera(spec, cam_pos, cam_fovy)
     return CourseInfo(gate_x=[x1, x2, xs, xj], cross_x=[x1 + 0.05, x2 + 0.05, xs + 2 * L + T + 0.05, xj + jd + 0.05],
                       nav_course=nav, hurdle_geoms=set(hurdle_names))
 

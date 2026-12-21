@@ -11,6 +11,7 @@ Pi と同じ操作:
 シミュレーションだけの操作:
   ○        起こして手で持つ (転んだ時。持っている間に OPTIONS で開始すると手を離す)
   □        前から押す
+画面: 右上に顔のカメラ, その下に各モータの電流の見込み (関節トルク / (減速比 x トルク定数))
   右スティック  見る向き (--no-look で使わない。壊れたコントローラ用)      R2  引いて広く映す      PS  終わる
 キーボード (コントローラが無い時): 矢印 = 左スティック, Shift = R1, Space = ×, Enter = OPTIONS, C = L2,
   PageUp / PageDown = 十字 ↑↓, R = ○, P = □, N = △, F = 全画面, Esc = 終わる
@@ -199,7 +200,7 @@ def run_sim_pad(cfg, policy, nav_pol=None, seed=0, size=(1280, 720), fullscreen=
     if nav_pol is not None:
         from .sim_course import COURSE
         course = COURSE
-    robot, world, clock = make_sim_robot(cfg, policy.meta, seed=seed, course=course)
+    robot, world, clock = make_sim_robot(cfg, policy.meta, seed=seed, course=course, face_camera=True)
 
     pygame.init()
     W, H = size
@@ -217,6 +218,7 @@ def run_sim_pad(cfg, policy, nav_pol=None, seed=0, size=(1280, 720), fullscreen=
                        camera=dict(cfg["nav"].get("camera") or {}, pitch_deg=0.0))
         camera = SimTagCamera(world, course["tag_size"])
         nav = Navigator(nav_pol, nav_cfg, camera=camera)
+    face = FaceView(world, camera)
     ctrl = Controller(cfg, policy, robot, pad, clock, verbose=True, nav=nav)
     # 起動の手順 (持つ → 脚を縮めてキャリブのボタンを 3 秒) は自動で。あとは OPTIONS で開始
     boot = Scenario(FULL[:5], world, robot.gpio.mock, InjectCommands())
@@ -234,6 +236,7 @@ def run_sim_pad(cfg, policy, nav_pol=None, seed=0, size=(1280, 720), fullscreen=
 
     t_wall0 = time.perf_counter()
     prev_state, was_jump, release_at = None, False, None
+    amps = MotorAmps(cfg)
     while not pad.quit:
         pad.pump()
         if pad.fullscreen != bool(screen.get_flags() & pygame.FULLSCREEN):
@@ -261,6 +264,7 @@ def run_sim_pad(cfg, policy, nav_pol=None, seed=0, size=(1280, 720), fullscreen=
         while world.t < target:
             boot.apply(world.t, ctrl.state)
             ctrl.step()
+            amps.add(world.motor_currents())
             if ctrl.state == "RUNNING" and world.hold:
                 release_at = release_at if release_at is not None else world.t + 0.2
                 if world.t >= release_at:      # 動き出したら手を離す
@@ -278,14 +282,90 @@ def run_sim_pad(cfg, policy, nav_pol=None, seed=0, size=(1280, 720), fullscreen=
         img = renderer.render()
         surf = pygame.image.frombuffer(img.tobytes(), (W, H), "RGB")
         screen.blit(surf, (0, 0))
-        _hud(screen, f_big, f_small, ctrl, world, pad, nav, camera)
+        amps.frame(tick.get_time() / 1000.0)
+        face.update()
+        _hud(screen, f_big, f_small, ctrl, world, pad, nav, face, amps)
         pygame.display.flip()
         tick.tick(60)
     pygame.quit()
     return ctrl
 
 
-def _hud(screen, f_big, f_small, ctrl, world, pad, nav, camera):
+class FaceView:
+    """顔のカメラの画像 (操作している時も出す)。--nav の時はタグを探しているカメラ (SimTagCamera) の画像と見つけたタグ,
+    そうでなければ自分で 15 fps で描く。"""
+
+    def __init__(self, world, tag_camera=None, fps=15.0, size=(640, 480)):
+        import mujoco
+        self.world, self.tag_camera = world, tag_camera
+        self.img, self.tags, self.K = None, [], None
+        if tag_camera is None:
+            m = world.m
+            m.vis.map.znear = 0.03 / m.stat.extent       # 顔の部品を写さない (SimTagCamera と同じ)
+            self.cam = m.camera("face").id
+            self.renderer = mujoco.Renderer(m, size[1], size[0])
+            self.dt, self.t_next = 1.0 / fps, 0.0
+
+    def update(self):
+        if self.tag_camera is not None:
+            c = self.tag_camera
+            self.img, self.tags, self.K = c.last_img, c.last_tags, c.K
+        elif self.world.t >= self.t_next:
+            self.t_next = self.world.t + self.dt
+            self.renderer.update_scene(self.world.d, camera=self.cam)
+            self.img = self.renderer.render().copy()
+
+
+class MotorAmps:
+    """各モータの電流の見込み (A)。表示の 1 コマの間の実効値と, ゆっくり下がる最大値。"""
+    NAMES = [("hip_R", "股関節 R"), ("hip_L", "股関節 L"), ("wheel_R", "車輪 R"), ("wheel_L", "車輪 L")]
+    MKS_A = 6.0      # MKS ESP32 FOC の 1 相の目安 (ファームの M0_ALIGN_V の説明と同じ)
+
+    def __init__(self, cfg):
+        self.i_max = {k: float(cfg["mks"][k.split("_")[0]]["i_max"]) for k, _ in self.NAMES}
+        self.sq = {k: 0.0 for k, _ in self.NAMES}
+        self.n = 0
+        self.rms = {k: 0.0 for k, _ in self.NAMES}
+        self.peak = {k: 0.0 for k, _ in self.NAMES}
+
+    def add(self, cur):
+        for k in self.sq:
+            self.sq[k] += cur.get(k, 0.0) ** 2
+        self.n += 1
+
+    def frame(self, dt):
+        if self.n:
+            for k in self.sq:
+                self.rms[k] = math.sqrt(self.sq[k] / self.n)
+                self.sq[k] = 0.0
+            self.n = 0
+        for k in self.peak:
+            self.peak[k] = max(self.rms[k], self.peak[k] - 4.0 * dt)   # 1 秒に 4 A ずつ下がる
+
+
+def _draw_amps(screen, font, amps, x, y, w=440):
+    import pygame
+    pygame.draw.rect(screen, (0, 0, 0), (x, y, w, 32 + 30 * len(amps.NAMES) + 28))
+    screen.blit(font.render("モータの電流 (見込み, A)", True, (255, 255, 255)), (x + 8, y + 4))
+    bx, bw = x + 92, w - 92 - 112
+    for k, (key, label) in enumerate(amps.NAMES):
+        yy = y + 32 + 30 * k
+        a, pk, im = amps.rms[key], amps.peak[key], amps.i_max[key]
+        col = (230, 50, 40) if a > amps.MKS_A else (240, 170, 40) if a > 0.5 * min(im, amps.MKS_A) else (60, 200, 90)
+        screen.blit(font.render(label, True, (230, 230, 230)), (x + 8, yy))
+        pygame.draw.rect(screen, (70, 70, 70), (bx, yy + 4, bw, 16))
+        pygame.draw.rect(screen, col, (bx, yy + 4, int(bw * min(a / im, 1.0)), 16))
+        px = bx + int(bw * min(pk / im, 1.0))
+        pygame.draw.line(screen, (255, 255, 255), (px, yy + 2), (px, yy + 21), 2)      # 最大値
+        if im > amps.MKS_A:                                                              # MKS の目安
+            mx = bx + int(bw * amps.MKS_A / im)
+            pygame.draw.line(screen, (230, 50, 40), (mx, yy + 2), (mx, yy + 21), 1)
+        screen.blit(font.render(f"{a:4.1f} / {pk:4.1f}", True, (230, 230, 230)), (bx + bw + 10, yy))
+    screen.blit(font.render("実効値 / 最大 (白線)。赤線は MKS の目安 6 A", True, (170, 170, 170)),
+                (x + 8, y + 32 + 30 * len(amps.NAMES)))
+
+
+def _hud(screen, f_big, f_small, ctrl, world, pad, nav, face, amps):
     import pygame
     W, H = screen.get_size()
     st = ctrl.state
@@ -298,16 +378,28 @@ def _hud(screen, f_big, f_small, ctrl, world, pad, nav, camera):
         text += "   自律走行"
     screen.blit(f_big.render(text, True, (255, 255, 255), (0, 0, 0)), (42, 16))
     vb, wb = world.base_vel_body()
-    info = (f"指令 前後 {ctrl.cmd[0]:+.2f} m/s  旋回 {ctrl.cmd[1]:+.2f} rad/s  車高 {ctrl.h_cmd * 100:.1f} cm"
-            f"   |   実際 {vb[0]:+.2f} m/s  {wb[2]:+.2f} rad/s")
-    screen.blit(f_small.render(info, True, (255, 255, 255), (0, 0, 0)), (16, 58))
+    lines = [f"指令  前後 {ctrl.cmd[0]:+.2f} m/s   旋回 {ctrl.cmd[1]:+.2f} rad/s   車高 {ctrl.h_cmd * 100:.1f} cm",
+             f"実際  前後 {vb[0]:+.2f} m/s   旋回 {wb[2]:+.2f} rad/s   車高 {world.base_height() * 100:.1f} cm"]
+    for k, line in enumerate(lines):
+        screen.blit(f_small.render(line, True, (255, 255, 255), (0, 0, 0)), (16, 58 + 26 * k))
     pad_txt = "コントローラ: つながっている" if pad.connected else "コントローラ: なし (キーボードで操作できる)"
-    screen.blit(f_small.render(pad_txt, True, (200, 200, 200), (0, 0, 0)), (16, 84))
+    screen.blit(f_small.render(pad_txt, True, (200, 200, 200), (0, 0, 0)), (16, 110))
     helps = ["OPTIONS 開始/停止   左スティック 移動   R1 速く   L2 しゃがむ   十字 車高   × ジャンプ",
              "○ 起こす   □ 押す" + ("   右スティック 見る向き" if pad.look else "") + "   R2 広く" + ("   △ 自律走行" if nav is not None else "") + "   PS 終わる"]
     for k, s in enumerate(helps):
         screen.blit(f_small.render(s, True, (230, 230, 230), (0, 0, 0)), (16, H - 56 + 26 * k))
-    if camera is not None and camera.last_img is not None:   # 顔のカメラ
-        v = pygame.image.frombuffer(np.ascontiguousarray(camera.last_img).tobytes(),
-                                    camera.last_img.shape[1::-1], "RGB")
-        screen.blit(pygame.transform.smoothscale(v, (256, 192)), (W - 272, 16))
+    fw, fh = 461, 346                                         # 顔のカメラ (前の 256 x 192 の 1.8 倍)
+    fx, fy = W - fw - 16, 16
+    if face.img is not None:
+        img = face.img
+        v = pygame.image.frombuffer(np.ascontiguousarray(img).tobytes(), img.shape[1::-1], "RGB")
+        screen.blit(pygame.transform.smoothscale(v, (fw, fh)), (fx, fy))
+        for tg in face.tags:                                  # 見つけたタグ (--nav)
+            uv = face.K @ tg.t
+            if uv[2] > 0:
+                u, w_ = fx + int(uv[0] / uv[2] * fw / img.shape[1]), fy + int(uv[1] / uv[2] * fh / img.shape[0])
+                pygame.draw.circle(screen, (0, 255, 0), (u, w_), 14, 3)
+                screen.blit(f_small.render(str(tg.id), True, (0, 255, 0)), (u + 16, w_ - 10))
+        pygame.draw.rect(screen, (255, 255, 255), (fx, fy, fw, fh), 2)
+        screen.blit(f_small.render("顔のカメラ", True, (255, 255, 255), (0, 0, 0)), (fx + 6, fy + 4))
+    _draw_amps(screen, f_small, amps, fx, fy + fh + 12, w=fw)

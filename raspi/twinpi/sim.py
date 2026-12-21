@@ -22,7 +22,7 @@ from .config import ROOT, SIDES, imu_rotation
 class World:
     PD_DT = 0.001  # MKS の PD の周期
 
-    def __init__(self, cfg, model_path=None, seed=0, knee_spring=True, course=None):
+    def __init__(self, cfg, model_path=None, seed=0, knee_spring=True, course=None, face_camera=False):
         self.cfg = cfg
         path = str(model_path or ROOT / "hardware/model/twin.xml")
         self.course = None
@@ -30,6 +30,11 @@ class World:
             from .sim_course import add_course
             spec = mujoco.MjSpec.from_file(path)
             self.course = add_course(spec, course)
+            self.m = spec.compile()
+        elif face_camera:        # コース無しで顔のカメラだけ (run.py --sim --pad)
+            from .sim_course import add_face_camera
+            spec = mujoco.MjSpec.from_file(path)
+            add_face_camera(spec)
             self.m = spec.compile()
         else:
             self.m = mujoco.MjModel.from_xml_path(path)
@@ -134,6 +139,16 @@ class World:
         tau = R @ (30.0 * err - 1.5 * w)
         self.d.xfrc_applied[self.base, :3] += f
         self.d.xfrc_applied[self.base, 3:] += tau
+
+    def motor_currents(self):
+        """各モータの電流の見込み (A, モータ側の q 軸電流 = トルクを作る電流)。{"hip_R": .., "wheel_R": .., ...}
+        MKS が出している関節トルク / (減速比 x トルク定数)。MKS が設定を受け取る前は 0。"""
+        out = {}
+        for s, f in self.mks.items():
+            for i, j in enumerate(("hip", "wheel")):
+                c = f.cfg[i] if f.cfg else None
+                out[f"{j}_{s}"] = 0.0 if c is None else f.tau[i] / (c.gear * c.kt)
+        return out
 
     def push(self, force_xyz, duration=0.1):
         self.push_force = np.asarray(force_xyz, dtype=np.float64)
@@ -373,13 +388,13 @@ class MockLed:
         pass
 
 
-def make_sim_robot(cfg, meta, seed=0, true_sign=None, course=None):
+def make_sim_robot(cfg, meta, seed=0, true_sign=None, course=None, face_camera=False):
     """(robot, world, clock) を作る。true_sign: {'R': (hip, wheel), 'L': ...} 実機のモータの向き (既定は config と同じ)。"""
     from .gpio_io import MockGpio
     from .mks import MksLink
     from .robot import Robot
 
-    world = World(cfg, seed=seed, knee_spring=meta.get("knee_spring", True), course=course)
+    world = World(cfg, seed=seed, knee_spring=meta.get("knee_spring", True), course=course, face_camera=face_camera)
     clock = SimClock(world)
     links = {}
     for s in SIDES:
