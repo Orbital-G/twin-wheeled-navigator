@@ -12,14 +12,19 @@
 
 class AS5048A : public Sensor {
  public:
-  // mosi はボードのどこにもつながっていないピンを渡す (-1 だと Arduino-ESP32 2.0 が HSPI 13 / VSPI 23 を勝手に使う)
+  // 1 個で 1 つの SPI を使う時。mosi はボードのどこにもつながっていないピンを渡す
+  // (-1 だと Arduino-ESP32 2.0 が HSPI 13 / VSPI 23 を勝手に使う)
   AS5048A(uint8_t bus, int8_t sck, int8_t miso, int8_t mosi, int8_t cs, uint32_t hz)
-      : spi_(bus), sck_(sck), miso_(miso), mosi_(mosi), cs_(cs), settings_(hz, MSBFIRST, SPI_MODE1) {}
+      : own_(bus), shared_(nullptr), sck_(sck), miso_(miso), mosi_(mosi), cs_(cs), settings_(hz, MSBFIRST, SPI_MODE1) {}
+
+  // 2 個で CLK と MISO を共有する時。shared は呼ぶ側で begin しておく (全部の CS を High にしてから)
+  AS5048A(SPIClass *shared, int8_t cs, uint32_t hz)
+      : own_(VSPI), shared_(shared), sck_(-1), miso_(-1), mosi_(-1), cs_(cs), settings_(hz, MSBFIRST, SPI_MODE1) {}
 
   void init() override {
     pinMode(cs_, OUTPUT);
     digitalWrite(cs_, HIGH);
-    spi_.begin(sck_, miso_, mosi_, -1);
+    if (!shared_) own_.begin(sck_, miso_, mosi_, -1);
     for (int k = 0; k < 20 && read_word() < 0; k++) delay(1);   // 起動の直後
     Sensor::init();
   }
@@ -42,23 +47,26 @@ class AS5048A : public Sensor {
  private:
   uint16_t frame() {
     digitalWrite(cs_, LOW);
-    uint16_t r = spi_.transfer16(0xFFFF);
+    uint16_t r = spi().transfer16(0xFFFF);
     digitalWrite(cs_, HIGH);
     return r;
   }
 
   int32_t read_word() {
-    spi_.beginTransaction(settings_);
+    spi().beginTransaction(settings_);
     frame();                    // 角度の読み出しを頼む
     delayMicroseconds(1);       // CSn が High の時間 350 ns 以上
     uint16_t r = frame();       // その答え
-    spi_.endTransaction();
+    spi().endTransaction();
     if (r == 0x0000 || r == 0xFFFF) return -1;           // MISO が浮いている, センサが無い
     if (__builtin_popcount(r) & 1) return -1;             // 偶数パリティ (16 ビット全体)
     return r & 0x3FFF;
   }
 
-  SPIClass spi_;
+  // 自分の中を指すポインタは持たない (配列の初期化でコピーされると古い方を指してしまう)
+  SPIClass &spi() { return shared_ ? *shared_ : own_; }
+  SPIClass own_;        // 1 個で使う時の SPI (共有の時は使わない)
+  SPIClass *shared_;    // 共有の SPI (1 個で使う時は nullptr)
   int8_t sck_, miso_, mosi_, cs_;
   SPISettings settings_;
 };

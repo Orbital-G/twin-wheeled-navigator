@@ -4,19 +4,36 @@
 
 | モータ | 端子 | つなぐもの | エンコーダ | 電流の検出 |
 |---|---|---|---|---|
-| 0 | J4 | 股関節 5010 + 5:1 | AS5048A (SPI, 端子 J1: CLK 18 / MISO 19 / CSn 15) | R20, R26 を 2 mΩ に替えた → IO39, IO36 |
-| 1 | J5 | 車輪 GM3506 | AS5048A (SPI, 端子 J2: CLK 5 / MISO 23 / CSn 13) | 10 mΩ のまま → IO35, IO34 |
+| 0 | J4 | 股関節 5010 + 5:1 | AS5048A (SPI, CLK 18 / MISO 19 を車輪と共有, CSn 5) | R20, R26 を 2 mΩ に替えた → IO39, IO36 |
+| 1 | J5 | 車輪 GM3506 | AS5048A (SPI, CLK 18 / MISO 19 を股関節と共有, CSn 23) | 10 mΩ のまま → IO35, IO34 |
 
 ## エンコーダの線 (AS5048A, SPI)
 
-MKS ESP32 FOC V1.0 のエンコーダ端子 J1, J2 は 6 ピン (5V, 3.3V, SDA, SCL, I, GND)。信号が 3 本しかないので, MOSI はセンサの側で 3.3V につなぐ。
+MKS ESP32 FOC V1.0 のエンコーダ端子 J1, J2 は 6 ピン (5V, 3.3V, SDA, SCL, I, GND)。MOSI はセンサの側で 3.3V につなぐ。
+
+**既定 (`ENC_SHARED_BUS=1`, FW v4 から, 実機の配線)**: 2 個で CLK と MISO を共有し, CS だけ分ける。
+
+| 端子のピン | 股関節の AS5048A | 車輪の AS5048A |
+|---|---|---|
+| J1 の 3.3V | VDD3V3 と VDD5V と **MOSI** | VDD3V3 と VDD5V と **MOSI** |
+| J1 の SCL (SCL_0, IO18) | CLK | CLK |
+| J1 の SDA (SDA_0, IO19) | MISO | MISO |
+| J1 の GND | GND | GND |
+| J2 の SCL (SCL_1, IO5) | CSn | — |
+| J2 の SDA (SDA_1, IO23) | — | CSn |
+| 5V, I, J2 の 3.3V / GND | つながない | つながない |
+
+- IO5 は起動時の状態を決めるピン (ストラッピング) だが, CSn は入力なので起動に影響しない。
+- 起動時は両方の CS を High にしてから SPI を始める (片方の CS が浮いていると 2 個の MISO がぶつかる)。
+
+**1 個に 1 つの端子 (`-DENC_SHARED_BUS=0`, FW v3 の配線)**:
 
 | 端子のピン | AS5048A |
 |---|---|
 | 3.3V | VDD3V3 と VDD5V (3.3 V で動かす。MISO の電圧が ESP32 に合う) と **MOSI** |
-| SCL | CLK |
-| SDA | MISO |
-| I | CSn |
+| SCL | CLK (J1: IO18, J2: IO5) |
+| SDA | MISO (J1: IO19, J2: IO23) |
+| I | CSn (J1: IO15, J2: IO13) |
 | GND | GND |
 | 5V | つながない |
 

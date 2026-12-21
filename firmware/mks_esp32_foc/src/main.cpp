@@ -25,8 +25,20 @@
 #define M1_PWM_B 27
 #define M1_PWM_C 14
 #define M1_EN 12
-// エンコーダ AS5048A (SPI)。端子 J1 (ENCODER_0) / J2 (ENCODER_1) の SCL → CLK, SDA → MISO, I → CSn (V1.0 の回路図)。
-// MOSI はセンサの側で 3.3V につなぐ。ESP32 の MOSI にはボードのどこにもつながっていないピン (IO4, IO21) を渡す
+// エンコーダ AS5048A (SPI)。MOSI はどちらの配線でもセンサの側で 3.3V につなぐ。
+// ENC_SHARED_BUS 1 (既定, 実機の配線): 2 個で CLK と MISO を共有する
+//   端子 J1 の SCL_0 (IO18) → 両方の CLK,  SDA_0 (IO19) → 両方の MISO,  3.3V / GND → 両方
+//   端子 J2 の SCL_1 (IO5) → 股関節の CSn,  SDA_1 (IO23) → 車輪の CSn
+// ENC_SHARED_BUS 0: 1 個に 1 つの端子。J1 (ENCODER_0) / J2 (ENCODER_1) の SCL → CLK, SDA → MISO, I → CSn
+// ESP32 の MOSI にはボードのどこにもつながっていないピン (IO4, IO21) を渡す
+#ifndef ENC_SHARED_BUS
+#define ENC_SHARED_BUS 1
+#endif
+#define ENC_BUS_CLK 18      // 共有の時: SCL_0
+#define ENC_BUS_MISO 19     // 共有の時: SDA_0
+#define ENC_BUS_MOSI 4      // 共有の時: 未接続
+#define M0_ENC_BUS_CS 5     // 共有の時: SCL_1 (股関節)
+#define M1_ENC_BUS_CS 23    // 共有の時: SDA_1 (車輪)
 #define M0_ENC_CLK 18   // SCL_0
 #define M0_ENC_MISO 19  // SDA_0
 #define M0_ENC_CS 15    // I_0
@@ -67,8 +79,13 @@
 BLDCMotor motor[2] = {BLDCMotor(M0_POLE_PAIRS), BLDCMotor(M1_POLE_PAIRS)};
 BLDCDriver3PWM driver[2] = {BLDCDriver3PWM(M0_PWM_A, M0_PWM_B, M0_PWM_C, M0_EN),
                             BLDCDriver3PWM(M1_PWM_A, M1_PWM_B, M1_PWM_C, M1_EN)};
+#if ENC_SHARED_BUS
+SPIClass enc_spi(VSPI);
+AS5048A sensor[2] = {AS5048A(&enc_spi, M0_ENC_BUS_CS, ENC_SPI_HZ), AS5048A(&enc_spi, M1_ENC_BUS_CS, ENC_SPI_HZ)};
+#else
 AS5048A sensor[2] = {AS5048A(VSPI, M0_ENC_CLK, M0_ENC_MISO, M0_ENC_MOSI, M0_ENC_CS, ENC_SPI_HZ),
                      AS5048A(HSPI, M1_ENC_CLK, M1_ENC_MISO, M1_ENC_MOSI, M1_ENC_CS, ENC_SPI_HZ)};
+#endif
 InlineCurrentSense cs[2] = {InlineCurrentSense(M0_SHUNT, CS_GAIN, M0_ADC_A, M0_ADC_B),
                             InlineCurrentSense(M1_SHUNT, CS_GAIN, M1_ADC_A, M1_ADC_B)};
 Preferences prefs;
@@ -264,6 +281,14 @@ void setup() {
   prefs.begin("twin", false);
   side = prefs.getChar("side", '?');
   boot_id = esp_random() | 1;
+#if ENC_SHARED_BUS
+  // 共有の線: 先に両方の CS を High にしてから SPI を始める (片方の CS が浮いていると MISO がぶつかる)
+  pinMode(M0_ENC_BUS_CS, OUTPUT);
+  digitalWrite(M0_ENC_BUS_CS, HIGH);
+  pinMode(M1_ENC_BUS_CS, OUTPUT);
+  digitalWrite(M1_ENC_BUS_CS, HIGH);
+  enc_spi.begin(ENC_BUS_CLK, ENC_BUS_MISO, ENC_BUS_MOSI, -1);
+#endif
   init_motor(0, M0_VOLTAGE_LIMIT, M0_PHASE_R);
   init_motor(1, M1_VOLTAGE_LIMIT, M1_PHASE_R);
   t_prev_us = t_pd_us = t_stream_us = micros();
