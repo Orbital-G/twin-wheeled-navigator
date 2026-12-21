@@ -34,13 +34,17 @@ MKS ESP32 FOC V1.0 のエンコーダ端子 J1, J2 は 6 ピン (5V, 3.3V, SDA, 
 
 ## 書き込み
 
-PlatformIO を使う (VS Code の拡張機能か `pip install platformio`)。
+ふだんは **Pi から書く**。ビルドしたものを GitHub Releases の `fw-v<版>` に置いてあり, スクリプトが落として, つないである MKS 全部に書く (esptool)。股関節の電気角の原点と左右の設定は消えない。
 
 ```bash
-cd firmware/mks_esp32_foc
-pio run                                          # ビルドだけ
-pio run -t upload --upload-port /dev/ttyUSB0     # 書き込み (Mac なら /dev/cu.usbserial-*)
+sudo apt install -y esptool          # 一度だけ
+cd ~/twin-wheeled-navigator && git pull
+raspi/tools/flash_mks.sh             # 版はリポジトリの src/protocol.h の FW_VERSION に合わせる
 ```
+
+MKS が書き込みに入らない時は, BOOT ボタンを押したまま RST を押して離す。
+
+**ファームを直した時** (Mac): `src/protocol.h` の `FW_VERSION` を上げてコミットし, `./release.sh` でビルドして Releases に置く。ビルドは PlatformIO (`~/.platformio`)。手元で直接書くなら `pio run -t upload --upload-port /dev/cu.usbserial-*`。
 
 版は次のとおりにそろえてある (2026-12-20 にビルドを確認、RAM 7.5%、Flash 23.5%):
 - espressif32 6.0.1 (Arduino-ESP32 2.0.6)

@@ -30,7 +30,7 @@ Raspberry Pi 4 に Raspberry Pi OS Lite (64 bit, bookworm) を入れる。Raspbe
 ```bash
 sudo apt update
 sudo apt install -y git i2c-tools python3-numpy python3-yaml python3-serial python3-smbus2 \
-    python3-gpiozero python3-lgpio python3-evdev python3-opencv python3-picamera2
+    python3-gpiozero python3-lgpio python3-evdev python3-opencv python3-picamera2 esptool
 sudo usermod -aG dialout,i2c,gpio,input,video pi
 git clone https://github.com/Orbital-G/twin-wheeled-navigator.git ~/twin-wheeled-navigator
 ```
@@ -59,7 +59,13 @@ rpicam-hello --list-cameras    # 顔のカメラ (ov5647) が出る
 cd ~/twin-wheeled-navigator && git pull
 ```
 
-**4. DualSense** (一度だけ)。PS ボタンと Create ボタンを、ライトが速く点滅するまで同時に長押ししてから:
+**4. MKS のファームを書く** (MKS 2 枚を USB でつないで)
+
+```bash
+cd ~/twin-wheeled-navigator && raspi/tools/flash_mks.sh
+```
+
+**5. DualSense** (一度だけ)。PS ボタンと Create ボタンを、ライトが速く点滅するまで同時に長押ししてから:
 
 ```bash
 bluetoothctl --timeout 20 scan on | grep -i dualsense   # 出たアドレスを下の MAC に入れる
@@ -69,7 +75,7 @@ echo 'SUBSYSTEM=="leds", KERNEL=="input*:rgb:indicator", RUN+="/bin/chmod 666 /s
     | sudo tee /etc/udev/rules.d/99-dualsense.rules   # ライトバーの色を変えるため
 ```
 
-**5. 自動起動** ([`raspi/README.md`](raspi/README.md) の「最初に確かめること」が済んでから)
+**6. 自動起動** ([`raspi/README.md`](raspi/README.md) の「最初に確かめること」が済んでから)
 
 ```bash
 sudo cp ~/twin-wheeled-navigator/raspi/systemd/*.service /etc/systemd/system/
@@ -77,7 +83,7 @@ sudo systemctl enable --now twin-power.service twin.service
 journalctl -u twin -f          # 様子を見る (Ctrl-C で抜ける)
 ```
 
-MKS のファームの書き込みは [`firmware/`](firmware/mks_esp32_foc/README.md)。
+ファームの中身と直し方は [`firmware/`](firmware/mks_esp32_foc/README.md)。
 
 ## 現状
 

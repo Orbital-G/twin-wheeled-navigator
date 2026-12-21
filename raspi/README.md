@@ -34,6 +34,7 @@
 | `twinpi/sim.py`, `scenario.py` | Mac 用。MuJoCo の世界と、MKS のファームの真似 (FakeMks)、人の操作の台本 |
 | `power.py` | 電源ボタンで Pi を正しく落とす |
 | `tools/check_imu.py` | IMU の向きを確かめる |
+| `tools/flash_mks.sh` | MKS にファームを書く (Releases から落とす) |
 | `tools/check_mks.py` | MKS の左右を決める、モータとエンコーダの向きを確かめる |
 | `tools/teleop.py` | PC のキーボードで動かす |
 | `tools/show_log.py` | 走らせた記録をグラフにする (Mac) |
@@ -138,7 +139,7 @@ journalctl -u twin -f                            # 様子を見る
 
 ## 最初に確かめること (この順で)
 
-**1. MKS のファーム**: [`../firmware/mks_esp32_foc/README.md`](../firmware/mks_esp32_foc/README.md) のとおり書き込む。そのあと左右を決める:
+**1. MKS のファーム**: `raspi/tools/flash_mks.sh` で書き込む (トップの README の「Raspberry Pi の準備」)。そのあと左右を決める:
 
 ```bash
 python3 raspi/tools/check_mks.py                              # 見つかったポートと side
