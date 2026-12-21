@@ -23,43 +23,61 @@
 
 ## Raspberry Pi の準備
 
-Raspberry Pi 4 に Raspberry Pi OS Lite (64 bit, bookworm) を入れる。ユーザー名は `pi`、ホスト名は `twin` にする (`twin.local` で届く)。Pi に torch や pip のパッケージは入れない (全部 apt)。
+Raspberry Pi 4 に Raspberry Pi OS Lite (64 bit, bookworm) を入れる。Raspberry Pi Imager の設定で、ユーザー名を `pi`、ホスト名を `twin` (`twin.local` で届く) にし、Wi-Fi と SSH を有効にしておく。Pi に torch や pip のパッケージは入れない (全部 apt)。以下は Pi に SSH で入ってそのまま貼り付ける。
 
 **1. パッケージとリポジトリ**
 
 ```bash
 sudo apt update
 sudo apt install -y git i2c-tools python3-numpy python3-yaml python3-serial python3-smbus2 \
-    python3-gpiozero python3-lgpio python3-evdev      # 制御, DualSense
-sudo apt install -y python3-opencv python3-picamera2  # 自律走行 (カメラと AprilTag)
+    python3-gpiozero python3-lgpio python3-evdev python3-opencv python3-picamera2
 sudo usermod -aG dialout,i2c,gpio,input,video pi
 git clone https://github.com/Orbital-G/twin-wheeled-navigator.git ~/twin-wheeled-navigator
 ```
 
-**2. `/boot/firmware/config.txt` の最後に足す**
+**2. 起動の設定** (I2C, UART, 止まったら電源を切るピン, CPU 3 を制御だけに使う)
 
-```
+```bash
+sudo tee -a /boot/firmware/config.txt <<'EOF'
+
+# TWIN
 dtparam=i2c_arm=on
 dtparam=i2c_arm_baudrate=400000
 enable_uart=1
 dtoverlay=gpio-poweroff,gpiopin=17,active_low=0
+EOF
+grep -q isolcpus=3 /boot/firmware/cmdline.txt || sudo sed -i '1 s/$/ isolcpus=3/' /boot/firmware/cmdline.txt
+sudo reboot
 ```
 
-**3. `/boot/firmware/cmdline.txt`** の行の最後に ` isolcpus=3` を足す (CPU 3 を制御だけに使う)。
-
-**4. 再起動して確かめる**
+**3. 再起動したら確かめる**
 
 ```bash
-i2cdetect -y 1                 # 6a (IMU) と 40 (INA226)
-ls /dev/ttyUSB*                # MKS が 2 つ
-rpicam-hello --list-cameras    # 顔のカメラ (Rev 1.3, ov5647)
+i2cdetect -y 1                 # 6a (IMU) と 40 (INA226) が出る
+ls /dev/ttyUSB*                # MKS が 2 つ出る
+rpicam-hello --list-cameras    # 顔のカメラ (ov5647) が出る
+cd ~/twin-wheeled-navigator && git pull
 ```
 
-**5. DualSense** (使う時): Bluetooth でペアリングする (`bluetoothctl`)。
+**4. DualSense** (一度だけ)。PS ボタンと Create ボタンを、ライトが速く点滅するまで同時に長押ししてから:
 
-**6. 自動起動**: 実機で最初に確かめることが済んでから `raspi/systemd/` を入れる。
+```bash
+bluetoothctl --timeout 20 scan on | grep -i dualsense   # 出たアドレスを下の MAC に入れる
+MAC=XX:XX:XX:XX:XX:XX
+bluetoothctl pair $MAC && bluetoothctl trust $MAC && bluetoothctl connect $MAC
+echo 'SUBSYSTEM=="leds", KERNEL=="input*:rgb:indicator", RUN+="/bin/chmod 666 /sys%p/multi_intensity /sys%p/brightness"' \
+    | sudo tee /etc/udev/rules.d/99-dualsense.rules   # ライトバーの色を変えるため
+```
 
-MKS のファームは Pi ではなく Mac / PC の PlatformIO で書き込む ([`firmware/`](firmware/mks_esp32_foc/README.md))。ペアリング、自動起動、最初に確かめることの順番は [`raspi/README.md`](raspi/README.md)。
+**5. 自動起動** ([`raspi/README.md`](raspi/README.md) の「最初に確かめること」が済んでから)
+
+```bash
+sudo cp ~/twin-wheeled-navigator/raspi/systemd/*.service /etc/systemd/system/
+sudo systemctl enable --now twin-power.service twin.service
+journalctl -u twin -f          # 様子を見る (Ctrl-C で抜ける)
+```
+
+MKS のファームの書き込みは [`firmware/`](firmware/mks_esp32_foc/README.md)。
 
 ## 現状
 
