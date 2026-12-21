@@ -36,3 +36,19 @@ def test_pad_events_to_commands():
     assert cmd["h"] == pytest.approx(pad.map.h_lo, abs=1e-3)             # L2 を引き切ると一番低い
     assert pad.sim_actions == ["pickup"]                                 # ○ は起こす (シミュレーションだけ)
     pygame.quit()
+
+
+def test_no_look_ignores_right_stick():
+    """--no-look: 右スティックが壊れて勝手に値を出しても見る向きは動かない。"""
+    cfg = load_config(None)
+    cfg["policy"]["exp"] = "drive_smooth"
+    meta = NumpyPolicy(policy_path(cfg)).meta
+    pygame.init()
+    pygame.display.set_mode((64, 64))
+    for look, moved in ((True, True), (False, False)):
+        pad = PadInput(cfg, meta, lambda: 0.0, look=look)
+        pygame.event.post(pygame.event.Event(pygame.CONTROLLERAXISMOTION, axis=pygame.CONTROLLER_AXIS_RIGHTX, value=32767))
+        pygame.event.post(pygame.event.Event(pygame.CONTROLLERAXISMOTION, axis=pygame.CONTROLLER_AXIS_RIGHTY, value=-32768))
+        pad.pump()
+        assert bool(pad.right.any()) == moved
+    pygame.quit()

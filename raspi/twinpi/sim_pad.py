@@ -11,7 +11,7 @@ Pi と同じ操作:
 シミュレーションだけの操作:
   ○        起こして手で持つ (転んだ時。持っている間に OPTIONS で開始すると手を離す)
   □        前から押す
-  右スティック  見る向き      R2  引いて広く映す      PS  終わる
+  右スティック  見る向き (--no-look で使わない。壊れたコントローラ用)      R2  引いて広く映す      PS  終わる
 キーボード (コントローラが無い時): 矢印 = 左スティック, Shift = R1, Space = ×, Enter = OPTIONS, C = L2,
   PageUp / PageDown = 十字 ↑↓, R = ○, P = □, N = △, F = 全画面, Esc = 終わる
 """
@@ -38,7 +38,7 @@ FONT = "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc"
 class PadInput:
     """pygame のコントローラとキーボード → Pi と同じ指示 (DualSense.poll と同じ形)。シミュレーションだけの操作は sim_actions に溜める。"""
 
-    def __init__(self, cfg, meta, clock):
+    def __init__(self, cfg, meta, clock, look=True):
         import pygame
         import pygame._sdl2.controller as sdlc
         self.pg, self.sdlc = pygame, sdlc
@@ -50,6 +50,7 @@ class PadInput:
         self.pads = {}
         self.sim_actions = []
         self.right = np.zeros(2)          # 右スティック (見る向き)
+        self.look = look                  # False なら右スティックを読まない (壊れて勝手に値が出る時)
         self.zoom = 0.0                   # R2 (0〜1, 引いて広く映す)
         self.quit = False
         self.fullscreen = False
@@ -118,6 +119,8 @@ class PadInput:
                     self.map.handle(EV_ABS, ABS_Z, int(max(v, 0) / 128.5))
                 elif ev.axis == pg.CONTROLLER_AXIS_TRIGGERRIGHT:
                     self.zoom = max(v, 0) / 32767.0
+                elif ev.axis in (pg.CONTROLLER_AXIS_RIGHTX, pg.CONTROLLER_AXIS_RIGHTY) and not self.look:
+                    pass
                 elif ev.axis == pg.CONTROLLER_AXIS_RIGHTX:
                     self.right[0] = v / 32767.0
                 elif ev.axis == pg.CONTROLLER_AXIS_RIGHTY:
@@ -181,7 +184,7 @@ def _upright_hold(world):
     world.hold = True
 
 
-def run_sim_pad(cfg, policy, nav_pol=None, seed=0, size=(1280, 720), fullscreen=False):
+def run_sim_pad(cfg, policy, nav_pol=None, seed=0, size=(1280, 720), fullscreen=False, look=True):
     import mujoco
     import pygame
 
@@ -203,7 +206,7 @@ def run_sim_pad(cfg, policy, nav_pol=None, seed=0, size=(1280, 720), fullscreen=
     flags = pygame.FULLSCREEN if fullscreen else 0
     screen = pygame.display.set_mode((W, H), flags)
     pygame.display.set_caption("TWIN シミュレーション (DualSense)")
-    pad = PadInput(cfg, policy.meta, clock.now)
+    pad = PadInput(cfg, policy.meta, clock.now, look=look)
     pad.fullscreen = fullscreen
 
     nav = camera = None
@@ -301,7 +304,7 @@ def _hud(screen, f_big, f_small, ctrl, world, pad, nav, camera):
     pad_txt = "コントローラ: つながっている" if pad.connected else "コントローラ: なし (キーボードで操作できる)"
     screen.blit(f_small.render(pad_txt, True, (200, 200, 200), (0, 0, 0)), (16, 84))
     helps = ["OPTIONS 開始/停止   左スティック 移動   R1 速く   L2 しゃがむ   十字 車高   × ジャンプ",
-             "○ 起こす   □ 押す   右スティック 見る向き   R2 広く" + ("   △ 自律走行" if nav is not None else "") + "   PS 終わる"]
+             "○ 起こす   □ 押す" + ("   右スティック 見る向き" if pad.look else "") + "   R2 広く" + ("   △ 自律走行" if nav is not None else "") + "   PS 終わる"]
     for k, s in enumerate(helps):
         screen.blit(f_small.render(s, True, (230, 230, 230), (0, 0, 0)), (16, H - 56 + 26 * k))
     if camera is not None and camera.last_img is not None:   # 顔のカメラ

@@ -15,6 +15,7 @@
 PS5 のコントローラでシミュレーションを動かす (Mac, 発表会のデモ。操作は twinpi/sim_pad.py):
   python raspi/run.py --sim --pad              # 方策は drive_smooth (--exp で変える)
   python raspi/run.py --sim --pad --nav        # コースを置き, △ で自律走行
+  python raspi/run.py --sim --pad --no-look    # 右スティック (見る向き) を使わない (壊れたコントローラ用)
 """
 from __future__ import annotations
 
@@ -357,6 +358,7 @@ def main():
     ap.add_argument("--nav", action="store_true", help="自律走行 (config.yaml の nav)")
     ap.add_argument("--pad", action="store_true", help="--sim を PS5 のコントローラで実時間で動かす (窓に映す)")
     ap.add_argument("--fullscreen", action="store_true", help="--pad の窓を全画面に (F キーでも切り替え)")
+    ap.add_argument("--no-look", action="store_true", help="--pad で右スティック (見る向き) を使わない (壊れたコントローラ用)")
     a = ap.parse_args()
     cfg = load_config(a.config)
     if a.exp:
@@ -370,7 +372,7 @@ def main():
         policy = NumpyPolicy(policy_path(cfg))
     if a.sim and a.pad:
         from twinpi.sim_pad import run_sim_pad
-        run_sim_pad(cfg, policy, nav_pol, seed=a.seed, fullscreen=a.fullscreen)
+        run_sim_pad(cfg, policy, nav_pol, seed=a.seed, fullscreen=a.fullscreen, look=not a.no_look)
     elif a.sim:
         if nav_pol is not None:
             res, _ = run_sim_nav(cfg, policy, nav_pol, record=a.record, duration=a.duration, seed=a.seed)

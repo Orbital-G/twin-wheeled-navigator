@@ -92,6 +92,7 @@ pip install pygame                          # 一度だけ (conda env garage)
 python raspi/run.py --sim --pad             # 方策は drive_smooth。起動の 6 秒はキャリブ, そのあと OPTIONS で開始
 python raspi/run.py --sim --pad --nav       # コースを置き, △ で自律走行
 python raspi/run.py --sim --pad --fullscreen
+python raspi/run.py --sim --pad --no-look    # 右スティックを使わない (壊れて勝手に値が出るコントローラ用。見る向きは動かない)
 ```
 
 DualSense は Mac のシステム設定 → Bluetooth でつなぐ (PS ボタンと Create ボタンをライトが速く点滅するまで長押し)。USB の線でもよい。
