@@ -11,7 +11,7 @@ Pi と同じ操作:
 シミュレーションだけの操作:
   ○        起こして手で持つ (転んだ時。持っている間に OPTIONS で開始すると手を離す)
   □        前から押す
-画面: 右上に顔のカメラ, その下に各モータの電流の見込み (関節トルク / (減速比 x トルク定数))
+画面: 右上に顔のカメラ, 左上 (状態の下) に各モータの電流の見込み (関節トルク / (減速比 x トルク定数))
   右スティック  見る向き (--no-look で使わない。壊れたコントローラ用)      R2  引いて広く映す      PS  終わる
 キーボード (コントローラが無い時): 矢印 = 左スティック, Shift = R1, Space = ×, Enter = OPTIONS, C = L2,
   PageUp / PageDown = 十字 ↑↓, R = ○, P = □, N = △, F = 全画面, Esc = 終わる
@@ -402,4 +402,4 @@ def _hud(screen, f_big, f_small, ctrl, world, pad, nav, face, amps):
                 screen.blit(f_small.render(str(tg.id), True, (0, 255, 0)), (u + 16, w_ - 10))
         pygame.draw.rect(screen, (255, 255, 255), (fx, fy, fw, fh), 2)
         screen.blit(f_small.render("顔のカメラ", True, (255, 255, 255), (0, 0, 0)), (fx + 6, fy + 4))
-    _draw_amps(screen, f_small, amps, fx, fy + fh + 12, w=fw)
+    _draw_amps(screen, f_small, amps, 16, 142, w=fw)              # 左上 (状態と指令の下)
