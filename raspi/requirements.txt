@@ -2,6 +2,7 @@
 #   sudo apt install python3-numpy python3-yaml python3-serial python3-smbus2 python3-gpiozero python3-lgpio python3-evdev
 #   自律走行 (run.py --nav): sudo apt install python3-opencv python3-picamera2
 # Mac でシミュレーションとテストをする時は conda env garage に入っているもの (numpy, PyYAML, mujoco) と pytest
+# PS5 のコントローラでシミュレーションを動かす時 (run.py --sim --pad) は pygame も (Mac だけ)
 numpy
 PyYAML
 pyserial

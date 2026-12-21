@@ -1,0 +1,38 @@
+"""run.py --sim --pad: pygame のコントローラのイベントが Pi と同じ指示になるか (pygame が無ければ飛ばす)。"""
+import os
+
+import pytest
+
+pygame = pytest.importorskip("pygame")
+os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+
+from twinpi.config import load_config, policy_path  # noqa: E402
+from twinpi.policy import NumpyPolicy  # noqa: E402
+from twinpi.sim_pad import PadInput  # noqa: E402
+
+
+def test_pad_events_to_commands():
+    cfg = load_config(None)
+    cfg["policy"]["exp"] = "drive_smooth"
+    meta = NumpyPolicy(policy_path(cfg)).meta
+    pygame.init()
+    pygame.display.set_mode((64, 64))
+    t = {"now": 0.0}
+    pad = PadInput(cfg, meta, lambda: t["now"])
+    post = pygame.event.post
+    post(pygame.event.Event(pygame.CONTROLLERAXISMOTION, axis=pygame.CONTROLLER_AXIS_LEFTY, value=-32768))
+    post(pygame.event.Event(pygame.CONTROLLERAXISMOTION, axis=pygame.CONTROLLER_AXIS_LEFTX, value=32767))
+    post(pygame.event.Event(pygame.CONTROLLERAXISMOTION, axis=pygame.CONTROLLER_AXIS_TRIGGERLEFT, value=32767))
+    post(pygame.event.Event(pygame.CONTROLLERBUTTONDOWN, button=pygame.CONTROLLER_BUTTON_START))
+    post(pygame.event.Event(pygame.CONTROLLERBUTTONDOWN, button=pygame.CONTROLLER_BUTTON_A))
+    post(pygame.event.Event(pygame.CONTROLLERBUTTONDOWN, button=pygame.CONTROLLER_BUTTON_B))
+    pad.pump()
+    out = pad.poll()
+    assert {"cmd": "toggle"} in out and {"jump": 1} in out
+    cmd = out[-1]
+    k = cfg["dualsense"]["slow_ratio"]
+    assert cmd["vx"] == pytest.approx(pad.map.vx_max * k, abs=0.01)      # 上に倒すと前
+    assert cmd["wz"] == pytest.approx(-pad.map.wz_max * k, abs=0.01)     # 右に倒すと右回り
+    assert cmd["h"] == pytest.approx(pad.map.h_lo, abs=1e-3)             # L2 を引き切ると一番低い
+    assert pad.sim_actions == ["pickup"]                                 # ○ は起こす (シミュレーションだけ)
+    pygame.quit()

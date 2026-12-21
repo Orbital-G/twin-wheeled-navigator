@@ -11,6 +11,10 @@
 自律走行 (上位の方策 + AprilTag, config.yaml の nav):
   python3 raspi/run.py --nav              # 実機。カメラを開き, {"cmd": "nav"} か DualSense の △ で始める / やめる
   python raspi/run.py --sim --nav --record   # MuJoCo にコースとタグを置き, 顔のカメラの画像からタグを探して走る
+
+PS5 のコントローラでシミュレーションを動かす (Mac, 発表会のデモ。操作は twinpi/sim_pad.py):
+  python raspi/run.py --sim --pad              # 方策は drive_smooth (--exp で変える)
+  python raspi/run.py --sim --pad --nav        # コースを置き, △ で自律走行
 """
 from __future__ import annotations
 
@@ -351,16 +355,23 @@ def main():
     ap.add_argument("--duration", type=float, default=None)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--nav", action="store_true", help="自律走行 (config.yaml の nav)")
+    ap.add_argument("--pad", action="store_true", help="--sim を PS5 のコントローラで実時間で動かす (窓に映す)")
+    ap.add_argument("--fullscreen", action="store_true", help="--pad の窓を全画面に (F キーでも切り替え)")
     a = ap.parse_args()
     cfg = load_config(a.config)
     if a.exp:
         cfg["policy"]["exp"] = a.exp
+    elif a.pad and not a.nav:
+        cfg["policy"]["exp"] = "drive_smooth"
     nav_pol = None
     if a.nav:
         cfg, policy, nav_pol = load_nav(cfg)
     else:
         policy = NumpyPolicy(policy_path(cfg))
-    if a.sim:
+    if a.sim and a.pad:
+        from twinpi.sim_pad import run_sim_pad
+        run_sim_pad(cfg, policy, nav_pol, seed=a.seed, fullscreen=a.fullscreen)
+    elif a.sim:
         if nav_pol is not None:
             res, _ = run_sim_nav(cfg, policy, nav_pol, record=a.record, duration=a.duration, seed=a.seed)
         else:

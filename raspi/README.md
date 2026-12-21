@@ -85,6 +85,17 @@ python raspi/run.py --sim --exp drive --record   # 車高とジャンプ (DualSe
 python -m pytest raspi/tests          # テスト (約 40 秒)
 ```
 
+**PS5 のコントローラで動かす** (発表会のデモ用)。MuJoCo を実時間で回して窓に映す。Pi と同じ割り当て (下の「DualSense で動かす」) に加えて, ○ で起こす (転んだ時), □ で押す, 右スティックで見る向き, R2 で引いて広く映す, PS で終わる。コントローラが無い時はキーボード (矢印, Space でジャンプ, Enter で開始 / 停止, R で起こす, F で全画面) で動かせる。
+
+```bash
+pip install pygame                          # 一度だけ (conda env garage)
+python raspi/run.py --sim --pad             # 方策は drive_smooth。起動の 6 秒はキャリブ, そのあと OPTIONS で開始
+python raspi/run.py --sim --pad --nav       # コースを置き, △ で自律走行
+python raspi/run.py --sim --pad --fullscreen
+```
+
+DualSense は Mac のシステム設定 → Bluetooth でつなぐ (PS ボタンと Create ボタンをライトが速く点滅するまで長押し)。USB の線でもよい。
+
 **シミュレーションの中身**: Pi のコード (`controller`, `robot`, `mks`, `protocol`) は実機と同じものを使う。外側だけを差し替える。
 - **MuJoCo の世界**: 学習の Genesis とは別の物理エンジン。
 - **FakeMks**: MKS のファームと同じ計算をし、通信も同じバイト列でやり取りする。
