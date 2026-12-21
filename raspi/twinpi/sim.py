@@ -33,6 +33,7 @@ class World:
             self.m = spec.compile()
         else:
             self.m = mujoco.MjModel.from_xml_path(path)
+        self._widen_floor()
         self.d = mujoco.MjData(self.m)
         self.rng = np.random.default_rng(seed)
         self.t = 0.0
@@ -64,6 +65,19 @@ class World:
         self.knee_q = [self.m.jnt_qposadr[self.m.joint(f"knee_passive_{s}").id] for s in "RL"]
         self.knee_v = [self.m.jnt_dofadr[self.m.joint(f"knee_passive_{s}").id] for s in "RL"]
         self.reset()
+
+    def _widen_floor(self, half=30.0):
+        """床を描く範囲を広げる (twin.xml は 6 m 四方。当たりは平面なのでもとから無限)。マスの大きさは変えない。
+        照明は真上からの平行光にして, 遠くまで同じ明るさにする。"""
+        m = self.m
+        fl = m.geom("floor").id
+        old = float(m.geom_size[fl, 0])
+        if m.geom_matid[fl] >= 0:
+            m.mat_texrepeat[m.geom_matid[fl]] *= half / old
+        m.geom_size[fl, :2] = half
+        if m.nlight:
+            m.light_type[:] = mujoco.mjtLightType.mjLIGHT_DIRECTIONAL
+        m.vis.map.zfar = max(m.vis.map.zfar, 2 * half / m.stat.extent)
 
     def reset(self, tilt=0.0):
         mujoco.mj_resetData(self.m, self.d)

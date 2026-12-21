@@ -64,6 +64,10 @@ def _add_tag(spec, tag_id, pos, size):
                rgba=[0.6, 0.6, 0.6, 1], contype=0, conaffinity=0)
 
 
+# 当たる物。twin.xml の既定 (<default> の geom) は contype 0 (見た目だけ) なので, 足した物にははっきり書く
+SOLID = {"contype": 1, "conaffinity": 1, "friction": [1.0, 0.01, 0.001], "condim": 3}
+
+
 def add_course(spec, c=COURSE, cam_pos=(0.109, 0.035, 0.017), cam_fovy=41.0):
     """spec (twin.xml の MjSpec) にコースと顔のカメラ (胴体の "face") を足す。CourseInfo を返す。"""
     W = c["lane_width"]
@@ -80,13 +84,13 @@ def add_course(spec, c=COURSE, cam_pos=(0.109, 0.035, 0.017), cam_fovy=41.0):
         for sgn in (1, -1):
             n = f"hurdle{k}_post{'L' if sgn > 0 else 'R'}"
             spec.worldbody.add_geom(name=n, type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[r, (bh + 0.06) / 2, 0],
-                                    pos=[x, sgn * (bw / 2 + r), (bh + 0.06) / 2], rgba=[0.9, 0.5, 0.1, 1])
+                                    pos=[x, sgn * (bw / 2 + r), (bh + 0.06) / 2], rgba=[0.9, 0.5, 0.1, 1], **SOLID)
             hurdle_names.append(n)
         n = f"hurdle{k}_bar"
         q = np.zeros(4)
         mujoco.mju_axisAngle2Quat(q, np.array([1.0, 0, 0]), math.pi / 2)
         spec.worldbody.add_geom(name=n, type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[r, bw / 2 + 2 * r, 0],
-                                pos=[x, 0, bh + r], quat=q, rgba=[0.9, 0.2, 0.1, 1])
+                                pos=[x, 0, bh + r], quat=q, rgba=[0.9, 0.2, 0.1, 1], **SOLID)
         hurdle_names.append(n)
     # 坂の山 (台形の柱)
     hump = spec.add_mesh(name="hump")
@@ -94,11 +98,11 @@ def add_course(spec, c=COURSE, cam_pos=(0.109, 0.035, 0.017), cam_fovy=41.0):
     for y in (-W / 2, W / 2):
         vs += [xs, y, 0, xs + L, y, H, xs + L + T, y, H, xs + 2 * L + T, y, 0]
     hump.uservert = vs
-    spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_MESH, meshname="hump", rgba=[0.55, 0.6, 0.7, 1])
+    spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_MESH, meshname="hump", rgba=[0.55, 0.6, 0.7, 1], **SOLID)
     # 角材
     jh, jd = c["jump_height"], c["jump_depth"]
     spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, size=[jd / 2, W / 2, jh / 2],
-                            pos=[xj + jd / 2, 0, jh / 2], rgba=[0.7, 0.5, 0.3, 1])
+                            pos=[xj + jd / 2, 0, jh / 2], rgba=[0.7, 0.5, 0.3, 1], **SOLID)
     # タグ
     s = c["tag_size"]
     ids = c["tag_ids"]
