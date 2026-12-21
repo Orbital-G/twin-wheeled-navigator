@@ -95,11 +95,11 @@
   "note": "Pi のコードを MuJoCo で動かした (DualSense と同じ指示: 走る, ハンドル, しゃがむ, 伸びる, ジャンプ)。転倒 0 回, 車高誤差 0.0059 m, ジャンプ (滞空 / 高さ): 0.13 s / 3.7 cm, 0.13 s / 3.7 cm, 0.14 s / 3.7 cm"
  },
  "raspi_sim_hurdle": {
-  "commit": "cd7bfd4+dirty",
-  "date": "2026-12-20 13:22",
+  "commit": "30ce877",
+  "date": "2026-12-21 20:45",
   "policy": "hurdle + slope",
   "engine": "mujoco",
   "camera": "rendered",
-  "note": "Pi のコードを MuJoCo で動かした自律走行。顔のカメラの画像 (MuJoCo で描いた AprilTag) を Pi と同じ検出に通し, 上位の方策 → 下位の方策。越えた関門 4/4 (Pi の数え 4), ハードルに当たった 0 回, 転倒 0 回, 関門の推定の誤差 0.038 m"
+  "note": "Pi のコードを MuJoCo で動かした自律走行。顔のカメラの画像 (MuJoCo で描いた AprilTag) を Pi と同じ検出に通し, 上位の方策 → 下位の方策。越えた関門 4/4 (Pi の数え 4), ハードルに当たった 0 回, 転倒 0 回, 関門の推定の誤差 0.065 m"
  }
 }
