@@ -218,7 +218,7 @@ def run_sim_pad(cfg, policy, nav_pol=None, seed=0, size=(1280, 720), fullscreen=
                        camera=dict(cfg["nav"].get("camera") or {}, pitch_deg=0.0))
         camera = SimTagCamera(world, course["tag_size"])
         nav = Navigator(nav_pol, nav_cfg, camera=camera)
-    face = FaceView(world, camera)
+    face = FaceView(world, camera, nav)
     ctrl = Controller(cfg, policy, robot, pad, clock, verbose=True, nav=nav)
     # 起動の手順 (持つ → 脚を縮めてキャリブのボタンを 3 秒) は自動で。あとは OPTIONS で開始
     boot = Scenario(FULL[:5], world, robot.gpio.mock, InjectCommands())
@@ -295,9 +295,9 @@ class FaceView:
     """顔のカメラの画像 (操作している時も出す)。--nav の時はタグを探しているカメラ (SimTagCamera) の画像と見つけたタグ,
     そうでなければ自分で 15 fps で描く。"""
 
-    def __init__(self, world, tag_camera=None, fps=15.0, size=(640, 480)):
+    def __init__(self, world, tag_camera=None, nav=None, fps=15.0, size=(640, 480)):
         import mujoco
-        self.world, self.tag_camera = world, tag_camera
+        self.world, self.tag_camera, self.nav = world, tag_camera, nav
         self.img, self.tags, self.K = None, [], None
         if tag_camera is None:
             m = world.m
@@ -309,6 +309,8 @@ class FaceView:
     def update(self):
         if self.tag_camera is not None:
             c = self.tag_camera
+            if not self.nav.active:     # 自律走行の間は Navigator が描いて探す。手で操作している間はここで (結果は捨てる)
+                c.poll()
             self.img, self.tags, self.K = c.last_img, c.last_tags, c.K
         elif self.world.t >= self.t_next:
             self.t_next = self.world.t + self.dt
@@ -345,9 +347,9 @@ class MotorAmps:
 
 def _draw_amps(screen, font, amps, x, y, w=440):
     import pygame
-    pygame.draw.rect(screen, (0, 0, 0), (x, y, w, 32 + 30 * len(amps.NAMES) + 28))
-    screen.blit(font.render("モータの電流 (見込み, A)", True, (255, 255, 255)), (x + 8, y + 4))
-    bx, bw = x + 92, w - 92 - 112
+    pygame.draw.rect(screen, (0, 0, 0), (x, y, w, 32 + 30 * len(amps.NAMES) + 4))
+    screen.blit(font.render("モータの電流", True, (255, 255, 255)), (x + 8, y + 4))
+    bx, bw = x + 92, w - 92 - 82
     for k, (key, label) in enumerate(amps.NAMES):
         yy = y + 32 + 30 * k
         a, pk, im = amps.rms[key], amps.peak[key], amps.i_max[key]
@@ -360,9 +362,7 @@ def _draw_amps(screen, font, amps, x, y, w=440):
         if im > amps.MKS_A:                                                              # MKS の目安
             mx = bx + int(bw * amps.MKS_A / im)
             pygame.draw.line(screen, (230, 50, 40), (mx, yy + 2), (mx, yy + 21), 1)
-        screen.blit(font.render(f"{a:4.1f} / {pk:4.1f}", True, (230, 230, 230)), (bx + bw + 10, yy))
-    screen.blit(font.render("実効値 / 最大 (白線)。赤線は MKS の目安 6 A", True, (170, 170, 170)),
-                (x + 8, y + 32 + 30 * len(amps.NAMES)))
+        screen.blit(font.render(f"{a:4.1f}[A]", True, (230, 230, 230)), (bx + bw + 10, yy))
 
 
 def _hud(screen, f_big, f_small, ctrl, world, pad, nav, face, amps):
