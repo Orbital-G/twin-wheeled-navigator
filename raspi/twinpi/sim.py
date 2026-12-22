@@ -388,8 +388,18 @@ class MockLed:
         pass
 
 
+def sim_config(cfg):
+    """シミュレーション用の設定: 股関節の電流の上限は mks.hip.sim_i_max (あれば)。実機の i_max (MKS V2.0 で 3 A) では跳べないので,
+    発表のデモなどシミュレーションは前の版 (12 A) で動かす。cfg は書き換えずに写しを返す。"""
+    hip = cfg["mks"]["hip"]
+    if "sim_i_max" not in hip:
+        return cfg
+    return dict(cfg, mks=dict(cfg["mks"], hip=dict(hip, i_max=float(hip["sim_i_max"]))))
+
+
 def make_sim_robot(cfg, meta, seed=0, true_sign=None, course=None, face_camera=False):
     """(robot, world, clock) を作る。true_sign: {'R': (hip, wheel), 'L': ...} 実機のモータの向き (既定は config と同じ)。"""
+    cfg = sim_config(cfg)
     from .gpio_io import MockGpio
     from .mks import MksLink
     from .robot import Robot

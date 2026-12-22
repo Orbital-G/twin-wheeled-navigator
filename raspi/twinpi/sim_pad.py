@@ -245,7 +245,8 @@ def run_sim_pad(cfg, policy, nav_pol=None, seed=0, size=(1280, 720), fullscreen=
 
     t_wall0 = time.perf_counter()
     prev_state, was_jump, release_at = None, False, None
-    amps = MotorAmps(cfg)
+    from .sim import sim_config
+    amps = MotorAmps(sim_config(cfg))
     while not pad.quit:
         pad.pump()
         if pad.fullscreen != bool(screen.get_flags() & pygame.FULLSCREEN):

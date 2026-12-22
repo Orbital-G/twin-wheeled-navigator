@@ -48,6 +48,7 @@ mks:
     sign: {R: 1, L: -1}           # 仮: モータの正転 → 関節の正の向き。tools/check_joints.py で確かめる
     kt: 0.0265                    # 仮: N·m/A (5010 360KV なら 60/(2π·360))
     i_max: 3.0                    # A。MKS V2.0 のシャント 10 mΩ で測れるのは約 ±3.3 A (1 相 6 A の定格の内側)
+    sim_i_max: 12.0               # A。Mac のシミュレーション (run.py --sim, --pad) だけはこちら (前の版。ジャンプは約 9 A 要る)
     vel_tf: 0.002                 # s
   wheel:                          # モータ 1 (J5)
     gear: 1.0
