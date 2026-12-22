@@ -21,7 +21,7 @@ import time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from twinpi import protocol as P  # noqa: E402
 from twinpi.config import SIDES, hip_window_lo, load_calib, load_config, policy_path  # noqa: E402
-from twinpi.mks import MksLink, SerialTransport, open_links  # noqa: E402
+from twinpi.mks import BOOT_WAIT_S, MksLink, SerialTransport, open_links  # noqa: E402
 from twinpi.policy import NumpyPolicy  # noqa: E402
 from twinpi.robot import Robot  # noqa: E402
 
@@ -64,11 +64,14 @@ def main():
         link = MksLink(tr, a.port)
         tr.attach(link)
         if a.clear_align:
+            link.wait_info(timeout=BOOT_WAIT_S)   # 開いた時の再起動を待つ
             tr.write(P.frame(P.T_CLEAR_ALIGN))
             time.sleep(0.2)
             tr.write(P.frame(P.T_REBOOT))
             print("消して再起動した。起動の時にモータが少し回る (脚と車輪を浮かせておく)")
         if a.set_side:
+            if link.wait_info(timeout=BOOT_WAIT_S) is None:   # 開いた時の再起動を待ってから送る
+                sys.exit("返事なし")
             link.set_side(a.set_side)
             time.sleep(0.3)
             info = link.wait_info()

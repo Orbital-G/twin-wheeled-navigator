@@ -7,6 +7,7 @@ MksLink はバイト列の出入り口 (transport) を差し替えられる:
 from __future__ import annotations
 
 import glob
+import os
 import threading
 import time
 
@@ -135,10 +136,22 @@ class SerialTransport:
 def candidate_ports():
     """MKS がつながっていそうなポート。by-path (挿した USB の口で決まる名前) を優先。"""
     ports = sorted(glob.glob("/dev/serial/by-path/*"))
-    return ports or sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
+    # Debian 13 (trixie) の udev は同じ口に usb- と usbv2- の 2 つの名前を作る。同じ実体は 1 つだけにする
+    # (開くたびに MKS V2.0 が再起動するので, 2 回開くと最初の link が死ぬ)
+    seen, uniq = set(), []
+    for p in ports:
+        real = os.path.realpath(p)
+        if real not in seen:
+            seen.add(real)
+            uniq.append(p)
+    return uniq or sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
 
 
-def open_links(ports=None, timeout=1.0):
+# MKS V2.0 はポートを開くと (CH340 の DTR/RTS で) 再起動し, initFOC を終えてから返事をする。数秒待つ
+BOOT_WAIT_S = 6.0
+
+
+def open_links(ports=None, timeout=BOOT_WAIT_S):
     """各ポートで HELLO を送り, MKS が答えた side ('R' / 'L') で振り分ける。{'R': link, 'L': link}"""
     found, unknown = {}, []
     for port in (ports or candidate_ports()):
