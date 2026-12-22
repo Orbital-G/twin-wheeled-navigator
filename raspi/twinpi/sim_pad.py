@@ -13,8 +13,9 @@ Pi と同じ操作:
   □        前から押す
 画面: 右上に顔のカメラ, 左上 (状態の下) に各モータの電流の見込み (関節トルク / (減速比 x トルク定数))
   右スティック  見る向き (--no-look で使わない。壊れたコントローラ用)      R2  引いて広く映す      PS  終わる
+  R3 (右スティックの押し込み)  後ろから追いかけるカメラ ⇔ ふつうのカメラ
 キーボード (コントローラが無い時): 矢印 = 左スティック, Shift = R1, Space = ×, Enter = OPTIONS, C = L2,
-  PageUp / PageDown = 十字 ↑↓, R = ○, P = □, N = △, F = 全画面, Esc = 終わる
+  PageUp / PageDown = 十字 ↑↓, L = L1, R = ○, P = □, N = △, V = R3, F = 全画面, Esc = 終わる
 """
 from __future__ import annotations
 
@@ -53,6 +54,7 @@ class PadInput:
         self.right = np.zeros(2)          # 右スティック (見る向き)
         self.look = look                  # False なら右スティックを読まない (壊れて勝手に値が出る時)
         self.zoom = 0.0                   # R2 (0〜1, 引いて広く映す)
+        self.chase = False                # R3: 後ろから追いかけるカメラ
         self.quit = False
         self.fullscreen = False
         C = pygame
@@ -60,7 +62,7 @@ class PadInput:
                     C.CONTROLLER_BUTTON_Y: BTN_NORTH, C.CONTROLLER_BUTTON_LEFTSHOULDER: BTN_TL,
                     C.CONTROLLER_BUTTON_RIGHTSHOULDER: BTN_TR, C.CONTROLLER_BUTTON_BACK: BTN_SELECT,
                     C.CONTROLLER_BUTTON_START: BTN_START, C.CONTROLLER_BUTTON_GUIDE: BTN_MODE}
-        self.keys_btn = {C.K_SPACE: BTN_SOUTH, C.K_RETURN: BTN_START, C.K_r: BTN_EAST, C.K_p: BTN_WEST,
+        self.keys_btn = {C.K_SPACE: BTN_SOUTH, C.K_RETURN: BTN_START, C.K_r: BTN_EAST, C.K_p: BTN_WEST, C.K_l: BTN_TL,
                          C.K_n: BTN_NORTH, C.K_LSHIFT: BTN_TR, C.K_RSHIFT: BTN_TR}
         for i in range(sdlc.get_count()):
             self._add(i)
@@ -135,6 +137,8 @@ class PadInput:
                     self.map.handle(EV_ABS, ABS_HAT0Y, -1)
                 elif ev.button == pg.CONTROLLER_BUTTON_DPAD_DOWN and down:
                     self.map.handle(EV_ABS, ABS_HAT0Y, 1)
+                elif ev.button == pg.CONTROLLER_BUTTON_RIGHTSTICK and down:
+                    self.chase = not self.chase
                 elif ev.button in self.btn:
                     self._key(self.btn[ev.button], down)
             elif ev.type in (pg.KEYDOWN, pg.KEYUP):
@@ -143,6 +147,8 @@ class PadInput:
                     self.quit = True
                 elif down and ev.key == pg.K_f:
                     self.fullscreen = not self.fullscreen
+                elif down and ev.key == pg.K_v:
+                    self.chase = not self.chase
                 elif down and ev.key == pg.K_PAGEUP:
                     self.map.handle(EV_ABS, ABS_HAT0Y, -1)
                 elif down and ev.key == pg.K_PAGEDOWN:
@@ -254,10 +260,18 @@ def run_sim_pad(cfg, policy, nav_pol=None, seed=0, size=(1280, 720), fullscreen=
                 world.push(-4.0 * R[:, 0], 0.1)
         pad.sim_actions.clear()
         # 見る向き (右スティック)
-        cam.azimuth -= 90.0 * pad.right[0] / 30.0 if abs(pad.right[0]) > 0.15 else 0.0
+        dt_f = min(tick.get_time() / 1000.0, 0.1)
+        if pad.chase:   # R3: ロボットの真後ろから進む向きを見る (向きに少し遅れてついていく)
+            R = world.d.xmat[world.base].reshape(3, 3)
+            yaw = math.degrees(math.atan2(R[1, 0], R[0, 0]))
+            err = (yaw - cam.azimuth + 180.0) % 360.0 - 180.0
+            cam.azimuth += err * min(1.0, 4.0 * dt_f)
+            cam.elevation += (-15.0 - cam.elevation) * min(1.0, 4.0 * dt_f)
+        else:
+            cam.azimuth -= 90.0 * pad.right[0] * dt_f if abs(pad.right[0]) > 0.15 else 0.0
+            if abs(pad.right[1]) > 0.15:
+                cam.elevation = float(np.clip(cam.elevation + 60.0 * pad.right[1] * dt_f, -80, -3))
         cam.distance = dist0 * (1.0 + 1.5 * pad.zoom)
-        if abs(pad.right[1]) > 0.15:
-            cam.elevation = float(np.clip(cam.elevation + 60.0 * pad.right[1] / 30.0, -80, -3))
 
         # 実時間に追いつくまで進める (遅れが大きい時は 0.1 s だけ)
         target = time.perf_counter() - t_wall0
@@ -387,8 +401,10 @@ def _hud(screen, f_big, f_small, ctrl, world, pad, nav, face, amps):
         screen.blit(f_small.render(line, True, (255, 255, 255), (0, 0, 0)), (16, 58 + 26 * k))
     pad_txt = "コントローラ: つながっている" if pad.connected else "コントローラ: なし (キーボードで操作できる)"
     screen.blit(f_small.render(pad_txt, True, (200, 200, 200), (0, 0, 0)), (16, 110))
-    helps = ["OPTIONS 開始/停止   左スティック 移動   R1 速く   L2 しゃがむ   十字 車高   × ジャンプ",
-             "○ 起こす   □ 押す" + ("   右スティック 見る向き" if pad.look else "") + "   R2 広く" + ("   △ 自律走行" if nav is not None else "") + "   PS 終わる"]
+    helps = ["OPTIONS 開始/停止   左スティック 移動   R1 速く   L2 しゃがむ   十字 車高   L1 車高を戻す   × ジャンプ",
+             "○ 起こす   □ 押す" + ("   右スティック 見る向き" if pad.look else "") + "   R2 広く"
+             + ("   R3 カメラ: 後ろから" if not pad.chase else "   R3 カメラ: ふつう") + ("   △ 自律走行" if nav is not None else "")
+             + "   PS 終わる"]
     for k, s in enumerate(helps):
         screen.blit(f_small.render(s, True, (230, 230, 230), (0, 0, 0)), (16, H - 56 + 26 * k))
     fw, fh = 461, 346                                         # 顔のカメラ (前の 256 x 192 の 1.8 倍)
