@@ -77,7 +77,7 @@ def run_real(cfg, policy, nav_pol=None):
         link.clock = clock.now
     imu = LSM6DSO32(cfg["imu"]["bus"], cfg["imu"]["addr"])
     bat = None
-    if cfg["battery"]["enabled"]:
+    if cfg["battery"]["enabled"] and cfg["battery"].get("source", "ina226") == "ina226":
         try:
             bat = INA226(cfg["imu"]["bus"], cfg["battery"]["addr"], cfg["battery"]["shunt_ohm"])
         except Exception as e:  # noqa: BLE001

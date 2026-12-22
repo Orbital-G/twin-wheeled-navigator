@@ -15,16 +15,31 @@
 #include "as5048a.h"
 #include "protocol.h"
 
-// ---------------------------------------------------------------- ボード (MKS-ESP32FOC V1.0) PWM と電流は MKS の例のピン
-// EN は V1.0 ではどこにもつながっていない (EG2133 に EN が無い)。SimpleFOC に渡すだけ
+// ---------------------------------------------------------------- ボード (MKS-ESP32FOC V2.0 / V1.0) PWM と電流は MKS の例のピン
+// MKS_V2 1 (既定, FW v6 から): V2.0。0: V1.0
+//   V2.0 の IO12 は 2 つのモータのゲート駆動 12 V (U3) の ON/OFF。片方の disable で両方止まらないよう,
+//   SimpleFOC には EN を渡さず, 起動時に High にしたままにする (止める時は PWM 0 = 下側 ON, V1.0 と同じ)
+//   V2.0 は電源電圧を IO13 で測れる (1 k / 7.5 k の分圧, 8.5 倍)
+//   V1.0 の EN はどこにもつながっていない (EG2133 に EN が無い)。SimpleFOC に渡すだけ
+#ifndef MKS_V2
+#define MKS_V2 1
+#endif
 #define M0_PWM_A 32
 #define M0_PWM_B 33
 #define M0_PWM_C 25
-#define M0_EN 22
 #define M1_PWM_A 26
 #define M1_PWM_B 27
 #define M1_PWM_C 14
+#if MKS_V2
+#define GATE_EN 12           // V2.0: ゲート駆動 12 V の EN (両モータ共通)
+#define VBUS_ADC 13          // V2.0: VIN_MEA
+#define VBUS_DIV 8.5f
+#define M0_EN NOT_SET
+#define M1_EN NOT_SET
+#else
+#define M0_EN 22
 #define M1_EN 12
+#endif
 // エンコーダ AS5048A (SPI)。MOSI はどちらの配線でもセンサの側で 3.3V につなぐ。
 // ENC_SHARED_BUS 1 (既定, 実機の配線): 2 個で CLK と MISO を共有する
 //   端子 J1 の SCL_0 (IO18) → 両方の CLK,  SDA_0 (IO19) → 両方の MISO,  3.3V / GND → 両方
@@ -62,8 +77,17 @@
 #define M0_GEAR_TO_SENSOR 5    // モータの回転 / センサの回転 (センサがモータ軸なら 1)
 #define M0_POLE_PAIRS (M0_MOTOR_POLE_PAIRS * M0_GEAR_TO_SENSOR)
 #define M1_POLE_PAIRS 11     // GM3506 (24N22P)
-#define M0_SHUNT 0.002f      // 股関節の J4 は R20, R26 を 2 mΩ に替えた
+// シャント (電流 = ADC の電圧 / (シャント x 50))。基板の印字 R010 = 0.010, R006 = 0.006
+#ifndef M0_SHUNT
+#if MKS_V2
+#define M0_SHUNT 0.010f      // V2.0 はそのまま (INA240A2, 両方向。測れるのは約 ±3.3 A)
+#else
+#define M0_SHUNT 0.002f      // V1.0 の股関節の J4 は R20, R26 を 2 mΩ に替えた
+#endif
+#endif
+#ifndef M1_SHUNT
 #define M1_SHUNT 0.010f
+#endif
 #define CS_GAIN 50.0f
 #define M0_VOLTAGE_LIMIT 12.0f
 #define M1_VOLTAGE_LIMIT 10.0f
@@ -282,6 +306,11 @@ static void init_motor(int i, float vlimit, float phase_r, float align_v) {
 void setup() {
   Serial.setRxBufferSize(1024);
   Serial.begin(921600);
+#if MKS_V2
+  pinMode(GATE_EN, OUTPUT);
+  digitalWrite(GATE_EN, HIGH);  // ゲート駆動の 12 V を入れる (原点合わせより前に)
+  delay(20);
+#endif
   prefs.begin("twin", false);
   side = prefs.getChar("side", '?');
   boot_id = esp_random() | 1;
@@ -358,7 +387,13 @@ static void stream_state() {
   s.boot_id = boot_id;
   s.t_us = micros();
   s.flags = flags;
-  s.vbus = SUPPLY_V;  // MKS に電圧を測る回路が無いので設定値
+#if MKS_V2
+  static float vbus_f = SUPPLY_V;
+  vbus_f += 0.05f * (analogReadMilliVolts(VBUS_ADC) * VBUS_DIV / 1000.0f - vbus_f);
+  s.vbus = vbus_f;
+#else
+  s.vbus = SUPPLY_V;  // V1.0 は MKS に電圧を測る回路が無いので設定値
+#endif
   for (int i = 0; i < 2; i++) {
     s.m[i].q = q[i];
     s.m[i].dq = dq[i];

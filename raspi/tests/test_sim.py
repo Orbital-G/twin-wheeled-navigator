@@ -126,6 +126,7 @@ def test_drive_scenario():
     """drive の方策 (車高とジャンプ): 走る, ハンドル, しゃがむ, 伸びる, ジャンプ 3 回。転ばずに跳ぶ。"""
     cfg = load_config()
     cfg["policy"]["exp"] = "drive"
+    cfg["mks"]["hip"]["i_max"] = 12.0   # ジャンプは 12 A 要る (V1.0 で R20, R26 を 2 mΩ に替えた時)。MKS V2.0 の 3 A では跳べない
     path = policy_path(cfg)
     if not path.exists():
         pytest.skip("learning/results/drive/policy.npz が無い")

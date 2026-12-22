@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+import math
+
 import numpy as np
 
 from . import protocol as P
@@ -98,6 +100,7 @@ class Robot:
             out.gyro, out.acc = self.R_imu @ g, self.R_imu @ a
         except Exception:  # noqa: BLE001  I2C の一時的な失敗
             out.imu_ok = False
+        vbus = [float("nan")] * len(SIDES)
         for i, s in enumerate(SIDES):
             st, age = self.links[s].latest()
             out.mks_age[i] = age
@@ -107,6 +110,7 @@ class Robot:
             out.wheel_dq[i] = st.motors[1].dq
             out.hip_tau[i], out.wheel_tau[i] = st.motors[0].tau, st.motors[1].tau
             out.mks_flags[i], out.mks_boot[i] = st.flags, st.boot_id
+            vbus[i] = st.vbus
         if self.battery is not None and out.t - self._bat_t > 0.1:  # 10 Hz で十分
             try:
                 self._bat = self.battery.read()
@@ -114,6 +118,9 @@ class Robot:
                 self._bat = (float("nan"), float("nan"))
             self._bat_t = out.t
         out.vbat, out.ibat = self._bat
+        if self.battery is None and self.cfg["battery"].get("source", "ina226") == "mks":
+            v = [x for x in vbus if math.isfinite(x)]   # INA226 が無い時は MKS V2.0 の電源電圧 (低い方)
+            out.vbat, out.ibat = (min(v) if v else float("nan")), float("nan")
         return out
 
     # ---------------------------------------------------------------- 書く
