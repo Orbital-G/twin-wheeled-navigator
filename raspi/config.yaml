@@ -29,8 +29,8 @@ imu:
   mahony_ki: 0.02
 
 battery:
-  enabled: true
-  source: mks                   # ina226: 統合基板の INA226 / mks: MKS V2.0 が測る電源電圧 (左右の低い方。電流は無し)
+  enabled: false                # FW v8 から MKS は電圧を測らない (統合基板の INA226 も無い)。電池はリポのアラーム (残量ブザー) で見る
+  source: mks                   # ina226: 統合基板の INA226 / mks: MKS が返す電源電圧 (左右の低い方。電流は無し)
   addr: 0x40
   shunt_ohm: 0.002
   cells: 4                        # 仮: 4S リポ (5 V は約 11.0 V で止まる)

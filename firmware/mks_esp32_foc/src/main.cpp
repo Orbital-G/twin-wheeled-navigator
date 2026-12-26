@@ -62,7 +62,7 @@
 #define M1_ENC_MISO 23  // SDA_1
 #define M1_ENC_CS 13    // I_1
 #define M1_ENC_MOSI 21  // 未接続
-#define ENC_SPI_HZ 1000000  // AS5048A は 10 MHz まで。線が長い (股関節は脚の外) ので遅めにしておく
+#define ENC_SPI_HZ 500000   // AS5048A は 10 MHz まで。線が長く, モータを回すと雑音が乗るので遅めにしておく
 #define ENC_BAD_STREAK 20   // 続けてこの回数読めなければセンサの故障とする
 #define M0_ADC_A 39  // 電流 (INA181, 50 倍)
 #define M0_ADC_B 36
@@ -388,9 +388,9 @@ static void stream_state() {
   s.t_us = micros();
   s.flags = flags;
 #if MKS_V2
-  static float vbus_f = SUPPLY_V;
-  vbus_f += 0.05f * (analogReadMilliVolts(VBUS_ADC) * VBUS_DIV / 1000.0f - vbus_f);
-  s.vbus = vbus_f;
+  // IO13 (ADC2) を Arduino の analogRead で読むと, SimpleFOC が電流を読む ADC の設定とぶつかり,
+  // モータを ON にした途端にファームが止まった (FW v6)。電圧は測らず設定値を返す
+  s.vbus = SUPPLY_V;
 #else
   s.vbus = SUPPLY_V;  // V1.0 は MKS に電圧を測る回路が無いので設定値
 #endif

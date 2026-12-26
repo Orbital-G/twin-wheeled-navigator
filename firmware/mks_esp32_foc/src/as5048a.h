@@ -37,6 +37,22 @@ class AS5048A : public Sensor {
       if (bad_streak < 0xFFFF) bad_streak++;
       return -1.0f;
     }
+    // モータを回すと雑音で, パリティを通ってしまう読み違いがたまに出る。前の値から 30 deg 以上飛んだ値は
+    // 3 回までは捨てる (1 回の読みの間にそれだけ回ることは無い)。4 回続いたら本当に動いたとみなす
+    if (have_last_) {
+      int32_t d = v - last_;
+      if (d > 8192) d -= 16384;
+      if (d < -8192) d += 16384;
+      if ((d > 1365 || d < -1365) && jump_run_ < 3) {
+        jump_run_++;
+        bad++;
+        if (bad_streak < 0xFFFF) bad_streak++;
+        return -1.0f;
+      }
+    }
+    jump_run_ = 0;
+    last_ = v;
+    have_last_ = true;
     bad_streak = 0;
     return (float)v * (_2PI / 16384.0f);
   }
@@ -69,4 +85,7 @@ class AS5048A : public Sensor {
   SPIClass *shared_;    // 共有の SPI (1 個で使う時は nullptr)
   int8_t sck_, miso_, mosi_, cs_;
   SPISettings settings_;
+  int32_t last_ = 0;        // 最後に使った値 (0..16383)
+  bool have_last_ = false;
+  uint8_t jump_run_ = 0;    // 続けて捨てた「飛んだ値」の数
 };

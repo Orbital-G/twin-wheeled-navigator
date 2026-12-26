@@ -8,7 +8,7 @@
 #include <stdint.h>
 
 #define PROTOCOL_VERSION 2
-#define FW_VERSION 7   // 3: エンコーダを AS5048A (SPI) に / 4: 2 個で CLK と MISO を共有する配線 (ENC_SHARED_BUS) を既定に / 5: 股関節の原点合わせの電圧を 0.6 V に / 6: MKS V2.0 (EN は IO12 共通, 電圧は IO13) を既定に / 7: 股関節の原点合わせを 0.9 V に
+#define FW_VERSION 8   // 3: エンコーダを AS5048A (SPI) に / 4: 2 個で CLK と MISO を共有する配線 (ENC_SHARED_BUS) を既定に / 5: 股関節の原点合わせの電圧を 0.6 V に / 6: MKS V2.0 (EN は IO12 共通, 電圧は IO13) を既定に / 7: 股関節の原点合わせを 0.9 V に / 8: 電圧の読みをやめる (モータ ON で止まった), エンコーダの飛んだ値を捨てる, SPI 500 kHz
 
 enum : uint8_t {
   T_HELLO = 0x01,
