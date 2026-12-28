@@ -22,6 +22,8 @@ ENV = {
     "min_base_height": 0.07,  # m
     # リセット時のばらつき
     "init_hip_noise": 0.15,   # rad
+    # 立ち姿勢の hip 角。リセットの hip はこのまわりでばらつかせ, 罰 hip_pos はここからのずれ。0 = モデルの立ち姿勢
+    "hip_stance": 0.0,        # rad
     "init_tilt_noise": 0.15,  # rad (pitch, roll)
     "init_vel_noise": 0.2,    # m/s, rad/s
     "drop_margin": 0.003,     # m (車輪を床からこれだけ浮かせて置く)
@@ -272,9 +274,14 @@ SMOOTH = {"command": {"jump": {"land_after_s": 0.06}},   # 縮める勢いで車
 # 膝のばねを外した機体 (ばねが壊れた, 付けない時の保険)。腰のモータだけで脚を支える
 NOSPRING = {"env": {"knee_spring": False}}
 
+# 低い姿勢 (hip 1.1 rad) で立つ。ばねを外し, hip のトルクが ±0.4 N·m しか出ない実機 (MKS V2.0) 用。モデルは twin_real.xml
+# ばねなしで体重を支える hip のトルクは 1.1 rad で約 0.2 N·m (伸ばすほど増え, 0.3 rad では約 0.6 N·m)
+LOW = {"env": {"model": "hardware/model/twin_real.xml", "hip_stance": 1.1, "hip_action_offset": 1.1}}
+
 # slope と drive_nospring も振り切らない drive_smooth の罰を重ねる (2026-12-19, v0.19 から)
 TASKS = {"balance": [], "drive": [DRIVE], "terrain": [DRIVE, TERRAIN], "slope": [DRIVE, SMOOTH, SLOPE],
-         "drive_nospring": [DRIVE, SMOOTH, NOSPRING], "drive_smooth": [DRIVE, SMOOTH]}  # 既定に順に重ねる
+         "drive_nospring": [DRIVE, SMOOTH, NOSPRING], "drive_smooth": [DRIVE, SMOOTH],
+         "balance_low": [NOSPRING, LOW]}  # 既定に順に重ねる
 
 
 def default_cfgs(task="balance"):

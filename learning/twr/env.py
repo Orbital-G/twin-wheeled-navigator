@@ -149,7 +149,8 @@ class TwrEnv:
         sc = {"vx": s["lin_vel"], "wz": s["yaw_rate"], "height": s.get("height", 10.0), "jump": 1.0}
         self.cmd_offset = t([off[k] for k in self.cmd_names])
         self.cmd_scale = t([sc[k] for k in self.cmd_names])
-        self.hip_offset = float(self.ec.get("hip_action_offset", 0.0))
+        self.hip_stance = float(self.ec.get("hip_stance", 0.0))
+        self.hip_offset = float(self.ec.get("hip_action_offset", self.hip_stance))
 
     def _alloc(self):
         n, z = self.num_envs, lambda *s: torch.zeros((self.num_envs, *s), dtype=gs.tc_float, device=gs.device)
@@ -370,7 +371,8 @@ class TwrEnv:
         n, ec = self.num_envs, self.ec
         qpos = self.init_qpos.expand(n, -1).clone()
         # hip をランダムにし、受動関節はループが閉じる値に置く
-        hip = torch.clip(_rand(-ec["init_hip_noise"], ec["init_hip_noise"], (n, 2)), self.hip_lo, self.hip_hi)
+        hip = torch.clip(self.hip_stance + _rand(-ec["init_hip_noise"], ec["init_hip_noise"], (n, 2)),
+                         self.hip_lo, self.hip_hi)
         wheel_rel = []
         for i, s in enumerate("RL"):
             qi, tb = self.q_idx[s], self.tab[s]
@@ -548,7 +550,7 @@ class TwrEnv:
         return torch.square(self.commands[:, 1] - self.base_ang_vel[:, 2])
 
     def _reward_hip_pos(self):
-        return torch.sum(torch.square(self.hip_pos), dim=-1)
+        return torch.sum(torch.square(self.hip_pos - self.hip_stance), dim=-1)
 
     def _reward_hip_sym(self):
         return torch.square(self.hip_pos[:, 0] - self.hip_pos[:, 1])

@@ -1,0 +1,101 @@
+<mujoco model="twin_real">
+  <!-- 自動生成 (cad/gen_model4.py, v015)。単位 m, kg。x 前, y 左, z 上。q=0 は立ち姿勢 (クランク角 -38.9deg) -->
+  <!-- twin.xml (v015) を実機 (2026-12, 宇﨑) に合わせて手で変えたもの:
+       hip の可動域 0.316〜1.309 rad (実機は伸ばす側の止まりが手前にある。q=0 の立ち姿勢には届かない),
+       hip のトルク上限 ±0.4 N·m (MKS V2.0 のシャント 10 mΩ: 3 A × kt 0.0265 × 減速比 5)。寸法と質量は v015 のまま -->
+  <compiler angle="radian" meshdir="meshes"/>
+  <option timestep="0.0005" integrator="implicitfast"/>
+  <default>
+    <geom contype="0" conaffinity="0" group="1"/>
+    <default class="col"><geom contype="1" conaffinity="1" group="3" friction="1.0 0.01 0.001" condim="3"/></default>
+  </default>
+  <asset>
+    <mesh name="base" file="base.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="crank_R" file="crank_R.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="coupler_R" file="coupler_R.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="wheel_R" file="wheel_R.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="rocker_R" file="rocker_R.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="crank_L" file="crank_L.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="coupler_L" file="coupler_L.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="wheel_L" file="wheel_L.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="rocker_L" file="rocker_L.stl" scale="0.001 0.001 0.001"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".85 .85 .85" rgb2=".7 .7 .7" width="256" height="256"/>
+    <material name="grid" texture="grid" texrepeat="8 8"/>
+  </asset>
+  <worldbody>
+    <light pos="0 0 2" dir="0 0 -1"/>
+    <geom name="floor" type="plane" size="3 3 0.05" material="grid" contype="1" conaffinity="1"/>
+    <body name="base" pos="0 0 0.1734">
+      <freejoint name="root"/>
+      <inertial pos="0.00575383 -6.22198e-05 -0.0012659" mass="1.23804" fullinertia="3.0007e-03 6.0371e-03 6.1698e-03 -1.3284e-05 3.6934e-04 -3.1480e-05"/>
+      <geom type="mesh" mesh="base" rgba=".6 .64 .68 1"/>
+      <geom class="col" type="box" pos="0.011 0 -0.005" size="0.101 0.055 0.059"/>
+      <site name="imu" pos="0 0 0"/>
+      <body name="crank_R" pos="-0.0502 -0.0795 0.012" quat="0 -0.333192 0 0.942859">
+        <inertial pos="0.0109895 -0.0281459 2.05394e-05" mass="0.07527" fullinertia="1.7749e-05 4.5590e-05 5.0178e-05 -1.0664e-05 -4.6993e-08 -1.2293e-08"/>
+        <joint name="hip_R" axis="0 -1 0" range="0.3160 1.3090" armature="0.00053" damping="0.02"/>
+        <geom type="mesh" mesh="crank_R" rgba=".83 .34 .16 1"/>
+        <body name="coupler_R" pos="0.0571838 0 0" quat="0.945998 0 0.324174 0">
+          <inertial pos="0.0592138 -0.00102304 -0.0638496" mass="0.18370" fullinertia="4.5410e-04 5.7149e-04 1.6757e-04 -2.4969e-05 1.8290e-04 6.2565e-05"/>
+          <joint name="knee_passive_R" axis="0 -1 0" damping="0.001"/>
+          <geom type="mesh" mesh="coupler_R" rgba=".27 .39 .41 1"/>
+          <body name="wheel_R" pos="0.0821304 0.0235 -0.120147" quat="0.78393 0 -0.620849 0">
+            <inertial pos="-1.77327e-06 -0.000238908 -5.47905e-07" mass="0.08204" fullinertia="3.1912e-05 5.8558e-05 3.1912e-05 -1.7600e-10 3.4741e-11 -4.7272e-11"/>
+            <joint name="wheel_R" axis="0 -1 0" armature="1.2e-05" damping="0.002"/>
+            <geom type="mesh" mesh="wheel_R" rgba=".2 .2 .2 1"/>
+            <geom class="col" type="cylinder" size="0.04 0.0095" quat="0.70711 -0.70711 0 0"/>
+          </body>
+        </body>
+      </body>
+      <body name="rocker_R" pos="0.00924094 -0.0795 -0.0467515" quat="0 -0.17522 0 0.984529">
+        <inertial pos="0.0637393 -0.0195 2.71425e-11" mass="0.02165" fullinertia="1.4857e-07 4.7087e-05 4.7044e-05 -8.8390e-22 3.1800e-11 1.4081e-23"/>
+        <joint name="spring_R" axis="0 -1 0" stiffness="0.0" springref="0.3523" damping="0.002"/>
+        <geom type="mesh" mesh="rocker_R" rgba=".88 .63 .13 1"/>
+      </body>
+      <body name="crank_L" pos="-0.0502 0.0795 0.012" quat="0 -0.333192 0 0.942859">
+        <inertial pos="0.0109895 0.0281459 2.05394e-05" mass="0.07527" fullinertia="1.7749e-05 4.5590e-05 5.0178e-05 1.0664e-05 -4.6993e-08 1.2293e-08"/>
+        <joint name="hip_L" axis="0 -1 0" range="0.3160 1.3090" armature="0.00053" damping="0.02"/>
+        <geom type="mesh" mesh="crank_L" rgba=".83 .34 .16 1"/>
+        <body name="coupler_L" pos="0.0571838 0 0" quat="0.945998 0 0.324174 0">
+          <inertial pos="0.0592138 0.00102304 -0.0638496" mass="0.18370" fullinertia="4.5410e-04 5.7149e-04 1.6757e-04 2.4969e-05 1.8290e-04 -6.2565e-05"/>
+          <joint name="knee_passive_L" axis="0 -1 0" damping="0.001"/>
+          <geom type="mesh" mesh="coupler_L" rgba=".27 .39 .41 1"/>
+          <body name="wheel_L" pos="0.0821304 -0.0235 -0.120147" quat="0.78393 0 -0.620849 0">
+            <inertial pos="-1.77327e-06 0.000238908 -5.47905e-07" mass="0.08204" fullinertia="3.1912e-05 5.8558e-05 3.1912e-05 1.7600e-10 3.4741e-11 4.7272e-11"/>
+            <joint name="wheel_L" axis="0 -1 0" armature="1.2e-05" damping="0.002"/>
+            <geom type="mesh" mesh="wheel_L" rgba=".2 .2 .2 1"/>
+            <geom class="col" type="cylinder" size="0.04 0.0095" quat="0.70711 -0.70711 0 0"/>
+          </body>
+        </body>
+      </body>
+      <body name="rocker_L" pos="0.00924094 0.0795 -0.0467515" quat="0 -0.17522 0 0.984529">
+        <inertial pos="0.0637393 0.0195 2.71425e-11" mass="0.02165" fullinertia="1.4857e-07 4.7087e-05 4.7044e-05 7.6289e-22 3.1800e-11 -1.0048e-23"/>
+        <joint name="spring_L" axis="0 -1 0" stiffness="0.0" springref="0.3523" damping="0.002"/>
+        <geom type="mesh" mesh="rocker_L" rgba=".88 .63 .13 1"/>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="base" body2="wheel_L"/><exclude body1="base" body2="wheel_R"/>
+  </contact>
+  <equality>
+    <connect name="loop_D_R" body1="coupler_R" body2="rocker_R" anchor="0.06863 0 0" solref="0.002 1"/>
+    <connect name="loop_D_L" body1="coupler_L" body2="rocker_L" anchor="0.06863 0 0" solref="0.002 1"/>
+  </equality>
+  <actuator>
+    <motor name="hip_R" joint="hip_R" ctrlrange="-0.4 0.4" ctrllimited="true"/>
+    <motor name="hip_L" joint="hip_L" ctrlrange="-0.4 0.4" ctrllimited="true"/>
+    <motor name="wheel_R" joint="wheel_R" ctrlrange="-0.15 0.15" ctrllimited="true"/>
+    <motor name="wheel_L" joint="wheel_L" ctrlrange="-0.15 0.15" ctrllimited="true"/>
+  </actuator>
+  <custom>
+    <!-- 膝のばね (TESS-77244 + 紐)。片側だけの力なので関節のばねにしていない。シミュレーションでは毎ステップ
+         s = R (qe - q) - slack (q = knee_passive), s > 0 の時 qfrc_applied[knee_passive] += R (Fi + k s) を足す。値: R (m), k (N/m), Fi (N), qe (rad), slack (m) -->
+    <numeric name="knee_spring" data="0.01250 2069.0 15.691 0.59519 0.00744"/>
+  </custom>
+  <sensor>
+    <framequat name="imu_quat" objtype="site" objname="imu"/>
+    <gyro name="imu_gyro" site="imu"/>
+    <accelerometer name="imu_acc" site="imu"/>
+  </sensor>
+</mujoco>
