@@ -34,8 +34,9 @@ def _rand(lo, hi, shape):
 
 def _interp(x, xp, fp):
     """1 次元の線形補間 (torch)。xp は等間隔。fp: (n,) or (n, k)。"""
-    i = ((x - xp[0]) / (xp[1] - xp[0])).clamp(0, len(xp) - 1 - 1e-6)
-    i0 = i.floor().long()
+    i = ((x - xp[0]) / (xp[1] - xp[0])).clamp(0, len(xp) - 1)
+    # 上の端ちょうど (float32 では len-1-1e-6 も len-1 に丸まる) でも i0+1 が表の外に出ないように
+    i0 = i.floor().long().clamp(0, len(xp) - 2)
     w = (i - i0).unsqueeze(-1) if fp.dim() > 1 else (i - i0)
     return fp[i0] * (1 - w) + fp[i0 + 1] * w
 
