@@ -9,13 +9,23 @@ env:
   hip_kd: 0.3
   max_tilt: 0.8
   min_base_height: 0.07
+  body_box:
+    pos:
+    - 0.011
+    - 0.0
+    - -0.005
+    half:
+    - 0.101
+    - 0.055
+    - 0.059
+  body_clearance: 0.005
   init_hip_noise: 0.15
-  hip_stance: 1.1
+  hip_stance: 1.0
   init_tilt_noise: 0.15
   init_vel_noise: 0.2
   drop_margin: 0.003
   knee_spring: false
-  hip_action_offset: 1.1
+  hip_action_offset: 1.0
 domain_rand:
   enabled: true
   base_mass_add:

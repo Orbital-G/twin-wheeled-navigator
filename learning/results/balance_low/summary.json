@@ -1,15 +1,15 @@
 {
  "exp": "balance_low",
- "date": "2026-12-29 06:18",
- "commit": "eb5b730+dirty",
+ "date": "2026-12-29 09:42",
+ "commit": "716c78f",
  "machine": "gpu04 (Linux, NVIDIA RTX A4500)",
  "num_envs": 4096,
- "iterations": 1499,
- "train_minutes": 17.5,
+ "iterations": 2998,
+ "train_minutes": 16.5,
  "model": "hardware/model/twin_real.xml",
  "eval_seconds": 10.0,
  "eval_envs": 4096,
- "fall_rate": 0.0259,
- "lin_vel_abs_err": 0.1046,
- "yaw_rate_abs_err": 0.0861
+ "fall_rate": 0.2141,
+ "lin_vel_abs_err": 0.1412,
+ "yaw_rate_abs_err": 0.0844
 }

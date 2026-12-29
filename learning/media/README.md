@@ -6,6 +6,7 @@
 |---|---|---|---|---|
 | [balance.mp4](balance.mp4) | 2026-12-03 15:15 | 4e4f5c5 | policy_commit=8482efe, iters=599, model=twin | 指令列を流した録画。転倒 0 回。評価: 転倒率 0.0098, 速度誤差 0.0606 m/s, 旋回誤差 0.0769 rad/s |
 | [balance_dr.mp4](balance_dr.mp4) | 2026-12-04 01:00 | 7e594ff | policy_commit=7e594ff, iters=2999, model=twin | 指令列を流した録画。転倒 0 回。評価: 転倒率 0.0254, 速度誤差 0.0792 m/s, 旋回誤差 0.1104 rad/s |
+| [balance_low.mp4](balance_low.mp4) | 2026-12-29 09:45 | 716c78f | policy_commit=716c78f, iters=2998, model=twin_real | 指令列を流した録画。転倒 1 回。評価: 転倒率 0.2141, 速度誤差 0.1412 m/s, 旋回誤差 0.0844 rad/s |
 | [check_jump.mp4](check_jump.mp4) | 2026-12-07 10:02 | 92e316c+dirty | engine=mujoco, speed=1/4 | 脚の力だけで跳べるか (胴体の傾きは押さえる, 1/4 倍速)。balance のゲインでは車輪が 12.6 mm, drive のゲインでは 76.9 mm / 0.335 s 浮く |
 | [drive.mp4](drive.mp4) | 2026-12-14 09:45 | b976635 | policy_commit=b301b35, iters=3998, model=twin | 指令列を流した録画。転倒 0 回。評価: 転倒率 0.1099, 速度誤差 0.1462 m/s, 旋回誤差 0.2107 rad/s, 車高誤差 0.0057 m。録画のジャンプ 3 回: 車輪の浮き 5.8, 5.7, 8.3 cm, 滞空の合計 0.45 s |
 | [drive_nospring.mp4](drive_nospring.mp4) | 2026-12-20 08:28 | a02c724 | policy_commit=bd0c264, iters=1499, model=twin | 指令列を流した録画。転倒 0 回。評価: 転倒率 0.0493, 速度誤差 0.1016 m/s, 旋回誤差 0.0887 rad/s, 車高誤差 0.0041 m。録画のジャンプ 3 回: 車輪の浮き 0.1, 2.4, 3.8 cm, 滞空の合計 0.20 s |
