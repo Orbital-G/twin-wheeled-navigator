@@ -20,6 +20,9 @@ ENV = {
     # 終了条件
     "max_tilt": 0.8,          # rad (胴体の傾き)
     "min_base_height": 0.07,  # m
+    # 胴体の箱 (base の当たり判定, base 座標の中心と半分の寸法) の一番低い角が床からこれ未満なら転倒。None = 見ない
+    "body_box": {"pos": [0.011, 0.0, -0.005], "half": [0.101, 0.055, 0.059]},
+    "body_clearance": None,   # m
     # リセット時のばらつき
     "init_hip_noise": 0.15,   # rad
     # 立ち姿勢の hip 角。リセットの hip はこのまわりでばらつかせ, 罰 hip_pos はここからのずれ。0 = モデルの立ち姿勢
@@ -276,7 +279,9 @@ NOSPRING = {"env": {"knee_spring": False}}
 
 # 低い姿勢 (hip 1.1 rad) で立つ。ばねを外し, hip のトルクが ±0.4 N·m しか出ない実機 (MKS V2.0) 用。モデルは twin_real.xml
 # ばねなしで体重を支える hip のトルクは 1.1 rad で約 0.2 N·m (伸ばすほど増え, 0.3 rad では約 0.6 N·m)
-LOW = {"env": {"model": "hardware/model/twin_real.xml", "hip_stance": 1.1, "hip_action_offset": 1.1}}
+# 低い姿勢では前に約 22 deg 傾くと胴体の前の角が床に着く。床をこすって進むのを覚えないよう, 角が床に着いたら転倒にする
+LOW = {"env": {"model": "hardware/model/twin_real.xml", "hip_stance": 1.1, "hip_action_offset": 1.1,
+               "body_clearance": 0.005}}
 
 # slope と drive_nospring も振り切らない drive_smooth の罰を重ねる (2026-12-19, v0.19 から)
 TASKS = {"balance": [], "drive": [DRIVE], "terrain": [DRIVE, TERRAIN], "slope": [DRIVE, SMOOTH, SLOPE],

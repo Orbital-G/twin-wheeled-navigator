@@ -266,10 +266,26 @@ class TwrEnv:
         v = hf[ij[..., 0].clamp(0, n0 - 1), ij[..., 1].clamp(0, n1 - 1)]
         return torch.where(inside, v, torch.zeros_like(v))
 
+    def body_bottom_clearance(self):
+        """胴体の箱の下の 4 隅のうち, 一番床に近いものと床とのすきま [m]。"""
+        if not hasattr(self, "_box_corners"):
+            b = self.ec["body_box"]
+            c, h = torch.tensor(b["pos"], dtype=gs.tc_float, device=gs.device), torch.tensor(b["half"], dtype=gs.tc_float, device=gs.device)
+            sx = torch.tensor([1, 1, -1, -1], dtype=gs.tc_float, device=gs.device)
+            sy = torch.tensor([1, -1, 1, -1], dtype=gs.tc_float, device=gs.device)
+            self._box_corners = torch.stack([c[0] + sx * h[0], c[1] + sy * h[1], (c[2] - h[2]).expand(4)], -1)  # (4, 3)
+        n = self.base_pos.shape[0]
+        q = self.base_quat[:, None, :].expand(n, 4, 4).reshape(-1, 4)
+        p = transform_by_quat(self._box_corners.expand(n, 4, 3).reshape(-1, 3), q).reshape(n, 4, 3) + self.base_pos[:, None, :]
+        gz = self.ground_at(p[..., :2])
+        return (p[..., 2] - gz).min(-1).values
+
     def _check_termination(self):
         tilt = torch.acos(torch.clamp(-self.projected_gravity[:, 2], -1, 1))
         gz = self.ground_at(self.base_pos[:, :2])
         bad = (tilt > self.ec["max_tilt"]) | (self.base_pos[:, 2] - gz < self.ec["min_base_height"])
+        if self.ec.get("body_clearance") is not None:
+            bad |= self.body_bottom_clearance() < self.ec["body_clearance"]
         bad |= self.scene.rigid_solver.get_error_envs_mask().bool()
         bad |= ~torch.isfinite(self.base_pos).all(-1)
         return bad
