@@ -569,6 +569,10 @@ class TwrEnv:
     def _reward_hip_pos(self):
         return torch.sum(torch.square(self.hip_pos - self.hip_stance), dim=-1)
 
+    def _reward_hip_vel(self):
+        """腰の角速度の二乗。加速の時に脚を一気に蹴り出す動きを抑える。"""
+        return torch.sum(torch.square(self.hip_vel), dim=-1)
+
     def _reward_hip_sym(self):
         return torch.square(self.hip_pos[:, 0] - self.hip_pos[:, 1])
 

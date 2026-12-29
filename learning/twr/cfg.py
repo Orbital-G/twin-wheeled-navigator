@@ -284,7 +284,11 @@ LOW = {"env": {"model": "hardware/model/twin_real.xml", "hip_stance": 1.0, "hip_
                "body_clearance": 0.005},
        # 罰が弱い (action_rate -0.01 だけ) と, 立っている間も hip が小刻みに振れた (2026-12-30)。drive_smooth と同じ考えで
        # 出力の変化と hip のトルクに罰を足す。hip_torque は体重を支える分も罰に入るので drive_smooth (-0.5) より弱く
-       "reward": {"scales": {"action_rate": -0.1, "hip_torque": -0.2, "action_clip": -0.5}}}
+       # さらに hip_torque の罰があると, 縮め切りの止まり (1.232) に脚を預けて体重を止まりで受け, 加速の時だけ
+       # 0.4 rad ほど一気に伸ばして蹴った (2026-12-30)。立ち姿勢からのずれ (hip_pos) と腰の角速度 (hip_vel) を罰する。
+       # hip_pos -5: 止まりに預けると 0.23 rad ずれて約 0.5 /s の罰で, 預けて浮くトルクの罰 (約 0.2 /s) より重い
+       "reward": {"scales": {"action_rate": -0.1, "hip_torque": -0.2, "action_clip": -0.5,
+                             "hip_pos": -5.0, "hip_vel": -0.005}}}
 
 # slope と drive_nospring も振り切らない drive_smooth の罰を重ねる (2026-12-19, v0.19 から)
 TASKS = {"balance": [], "drive": [DRIVE], "terrain": [DRIVE, TERRAIN], "slope": [DRIVE, SMOOTH, SLOPE],
