@@ -281,7 +281,10 @@ NOSPRING = {"env": {"knee_spring": False}}
 # ばねなしで体重を支える hip のトルクは 1.1 rad で約 0.2 N·m (伸ばすほど増え, 0.3 rad では約 0.6 N·m)
 # 低い姿勢では前に約 22 deg 傾くと胴体の前の角が床に着く。床をこすって進むのを覚えないよう, 角が床に着いたら転倒にする
 LOW = {"env": {"model": "hardware/model/twin_real.xml", "hip_stance": 1.0, "hip_action_offset": 1.0,
-               "body_clearance": 0.005}}
+               "body_clearance": 0.005},
+       # 罰が弱い (action_rate -0.01 だけ) と, 立っている間も hip が小刻みに振れた (2026-12-30)。drive_smooth と同じ考えで
+       # 出力の変化と hip のトルクに罰を足す。hip_torque は体重を支える分も罰に入るので drive_smooth (-0.5) より弱く
+       "reward": {"scales": {"action_rate": -0.1, "hip_torque": -0.2, "action_clip": -0.5}}}
 
 # slope と drive_nospring も振り切らない drive_smooth の罰を重ねる (2026-12-19, v0.19 から)
 TASKS = {"balance": [], "drive": [DRIVE], "terrain": [DRIVE, TERRAIN], "slope": [DRIVE, SMOOTH, SLOPE],
