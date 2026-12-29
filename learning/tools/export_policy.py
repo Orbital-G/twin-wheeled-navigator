@@ -87,6 +87,7 @@ def export(exp: str) -> pathlib.Path:
         "wheel_radius": info.wheel_radius,
         "max_tilt": ec["max_tilt"],
         "command_ranges": {"lin_vel_x": cfgs["command"]["lin_vel_x"], "yaw_rate": cfgs["command"]["yaw_rate"]},
+        "command_accel": cfgs["command"].get("accel"),   # 学習の時の指令の変化の上限 [vx, wz] (None = 段)
         "model": cfgs["env"]["model"],
         "domain_rand": cfgs.get("domain_rand", {"enabled": False}),
     }

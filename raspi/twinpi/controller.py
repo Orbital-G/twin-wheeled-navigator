@@ -57,6 +57,8 @@ class Controller:
         self.cmd_lo = np.array([rng["lin_vel_x"][0], rng["yaw_rate"][0]])
         self.cmd_hi = np.array([rng["lin_vel_x"][1], rng["yaw_rate"][1]])
         self.cmd_rate = np.array([c["vx_accel"], c["yaw_accel"]])
+        if self.meta.get("command_accel"):   # 学習で指令をなだらかにした方策は, それより速く変えない
+            self.cmd_rate = np.minimum(self.cmd_rate, np.asarray(self.meta["command_accel"], dtype=np.float64))
         # 方策が受ける指令 (balance: vx, wz / drive: vx, wz, height, jump)
         self.cmd_names = self.meta.get("command_names", ["vx", "wz"])
         self.cmd_offset = np.asarray(self.meta.get("command_offset", [0.0] * len(self.cmd_names)))

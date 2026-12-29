@@ -132,8 +132,11 @@ def main():
                 bx, by = (float(v) for v in env.base_pos[0, :2])
                 vx, wz, name, jmp = course(t, bx, by, yaw, float(env.wheel_pos[0, :, 0].max()))
                 s = (t, vx, wz, name, None, jmp)
-            env.commands[:, 0] = vx
-            env.commands[:, 1] = wz
+            env.cmd_target[:, 0] = vx     # 指令の変化の上限がある時は env がなだらかにする
+            env.cmd_target[:, 1] = wz
+            if env.cc.get("accel") is None:
+                env.commands[:, 0] = vx
+                env.commands[:, 1] = wz
             if drive:
                 env.commands[:, env.cmd_names.index("height")] = s[4] or env.base_z0
                 if s[5] and s[0] not in started:          # 台本のジャンプの合図 (1 回だけ)

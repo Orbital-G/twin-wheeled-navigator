@@ -63,6 +63,8 @@ COMMAND = {
     "lin_vel_x": [-0.6, 0.6],   # m/s
     "yaw_rate": [-2.0, 2.0],    # rad/s
     "zero_prob": 0.15,          # 止まれの指令の割合
+    # 指令の変化の上限 [vx m/s², yaw rad/s²]。None = 指令は段で切り替わる。実機 (Pi) も指令を同じ速さで変える
+    "accel": None,
 }
 
 REWARD = {
@@ -280,7 +282,8 @@ NOSPRING = {"env": {"knee_spring": False}}
 # 低い姿勢 (hip 1.1 rad) で立つ。ばねを外し, hip のトルクが ±0.4 N·m しか出ない実機 (MKS V2.0) 用。モデルは twin_real.xml
 # ばねなしで体重を支える hip のトルクは 1.1 rad で約 0.2 N·m (伸ばすほど増え, 0.3 rad では約 0.6 N·m)
 # 低い姿勢では前に約 22 deg 傾くと胴体の前の角が床に着く。床をこすって進むのを覚えないよう, 角が床に着いたら転倒にする
-LOW = {"env": {"model": "hardware/model/twin_real.xml", "hip_stance": 1.0, "hip_action_offset": 1.0,
+LOW = {"command": {"accel": [0.5, 2.0]},   # 段の指令で急に蹴り出さないよう, 指令をなだらかに変える (Pi にも書き出す)
+       "env": {"model": "hardware/model/twin_real.xml", "hip_stance": 1.0, "hip_action_offset": 1.0,
                "body_clearance": 0.005},
        # 罰が弱い (action_rate -0.01 だけ) と, 立っている間も hip が小刻みに振れた (2026-12-30)。drive_smooth と同じ考えで
        # 出力の変化と hip のトルクに罰を足す。hip_torque は体重を支える分も罰に入るので drive_smooth (-0.5) より弱く

@@ -157,6 +157,7 @@ class TwrEnv:
         n, z = self.num_envs, lambda *s: torch.zeros((self.num_envs, *s), dtype=gs.tc_float, device=gs.device)
         self.actions, self.last_actions = z(4), z(4)
         self.commands = z(len(self.cmd_names))
+        self.cmd_target = z(2)   # vx, wz の目標。cc["accel"] がある時, commands はここへ一定の加速度で近づく
         self.jump_elapsed = torch.full((n,), 1e3, dtype=gs.tc_float, device=gs.device)  # 合図からの秒数
         self.in_air = torch.zeros(n, dtype=torch.bool, device=gs.device)
         self.wheel_clear = z()
@@ -220,6 +221,7 @@ class TwrEnv:
 
         k = int(self.cc["resampling_time_s"] / self.dt)
         self._resample_commands((self.episode_length_buf % k) == 0)
+        self.ramp_commands()
 
         self.reset_buf = self.terminated | timeout
         self.extras["time_outs"] = timeout.to(gs.tc_float)
@@ -315,11 +317,21 @@ class TwrEnv:
         return TensorDict({"policy": policy, "privileged": priv}, batch_size=[self.num_envs])
 
     # ------------------------------------------------------------------ reset
+    def ramp_commands(self):
+        """commands の vx, wz を cmd_target へ cc["accel"] の速さで近づける (実機の Pi と同じ)。"""
+        acc = self.cc.get("accel")
+        if acc is None:
+            return
+        step = torch.tensor(acc, dtype=gs.tc_float, device=gs.device) * self.dt
+        self.commands[:, :2] += torch.clamp(self.cmd_target - self.commands[:, :2], -step, step)
+
     def _resample_commands(self, mask):
         n = self.num_envs
         c = torch.stack([_rand(*self.cc["lin_vel_x"], (n,)), _rand(*self.cc["yaw_rate"], (n,))], dim=-1)
         c *= (torch.rand(n, device=gs.device) > self.cc["zero_prob"]).unsqueeze(-1)
-        self.commands[:, :2] = torch.where(mask.unsqueeze(-1), c, self.commands[:, :2])
+        self.cmd_target[:] = torch.where(mask.unsqueeze(-1), c, self.cmd_target)
+        if self.cc.get("accel") is None:
+            self.commands[:, :2] = self.cmd_target
         if "height" in self.cmd_names:
             hc = self.cc["height"]
             h = _rand(*hc["range"], (n,))
@@ -429,6 +441,8 @@ class TwrEnv:
         if self.use_dr:
             self._randomize(mask)
         self.episode_length_buf.masked_fill_(mask, 0)
+        if self.cc.get("accel") is not None:   # 止まった状態から指令をなだらかに上げる
+            self.commands[:, :2].masked_fill_(mask.unsqueeze(-1), 0.0)
         self._resample_commands(mask)
         self.jump_elapsed.masked_fill_(mask, 1e3)
         self.jump_landed.masked_fill_(mask, False)
