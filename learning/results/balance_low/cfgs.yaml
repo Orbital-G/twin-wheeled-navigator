@@ -92,9 +92,11 @@ reward:
     base_height: -30.0
     hip_pos: -0.5
     hip_sym: -0.5
-    action_rate: -0.01
+    action_rate: -0.1
     wheel_torque: -0.02
     termination: -200.0
+    hip_torque: -0.2
+    action_clip: -0.5
 train:
   algorithm:
     class_name: PPO
