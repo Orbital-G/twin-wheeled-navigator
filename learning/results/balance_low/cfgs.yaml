@@ -81,6 +81,9 @@ command:
   - -2.0
   - 2.0
   zero_prob: 0.15
+  accel:
+  - 0.5
+  - 2.0
 reward:
   tracking_sigma: 0.1
   scales:
@@ -90,13 +93,14 @@ reward:
     ang_vel_xy: -0.05
     lin_vel_z: -1.0
     base_height: -30.0
-    hip_pos: -0.5
+    hip_pos: -5.0
     hip_sym: -0.5
     action_rate: -0.1
     wheel_torque: -0.02
     termination: -200.0
     hip_torque: -0.2
     action_clip: -0.5
+    hip_vel: -0.005
 train:
   algorithm:
     class_name: PPO
